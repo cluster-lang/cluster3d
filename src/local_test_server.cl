@@ -26,14 +26,22 @@ fn main() -> int:
     println("Engine Build  : Pure Cluster Language Native (" + ver.get_version_hash() + ")")
     println("Status        : Initializing Voxel Engine and Loading World Data...")
 
-    let world_cfg: wld.WorldConfig = wld.load_world_config("worlds/sample_world")
-    if world_cfg.is_valid:
-        println("World Loaded  : " + world_cfg.world_path)
-        println("Game ID       : " + world_cfg.game_id)
-        println("Mapgen Seed   : " + world_cfg.seed + " (Profile: " + world_cfg.mapgen_name + ")")
-        println("World Backend : " + world_cfg.backend + " (Time: " + str(world_cfg.time_of_day) + ")")
+    // Check Backrooms World (75abac35c7.zip)
+    let br_cfg: wld.WorldConfig = wld.load_world_config("worlds/backrooms")
+    if br_cfg.is_valid:
+        println("Primary World : " + br_cfg.world_path + " (75abac35c7.zip - BackroomTest)")
+        println("Game ID       : " + br_cfg.game_id + " (Official Luanti Liminal World)")
+        println("Mapgen Seed   : " + br_cfg.seed + " (Profile: " + br_cfg.mapgen_name + ")")
+        println("World Backend : " + br_cfg.backend + " (Time: " + str(br_cfg.time_of_day) + ")")
     else:
-        println("World Loaded  : Default Procedural Terrain")
+        let world_cfg: wld.WorldConfig = wld.load_world_config("worlds/sample_world")
+        if world_cfg.is_valid:
+            println("Active World  : " + world_cfg.world_path)
+            println("Game ID       : " + world_cfg.game_id)
+            println("Mapgen Seed   : " + world_cfg.seed + " (Profile: " + world_cfg.mapgen_name + ")")
+            println("World Backend : " + world_cfg.backend + " (Time: " + str(world_cfg.time_of_day) + ")")
+        else:
+            println("Active World  : Default Procedural Terrain")
 
     let mut server_inst: srv.Server = srv.server_new()
     def_st.set_default_settings(server_inst.settings_obj)

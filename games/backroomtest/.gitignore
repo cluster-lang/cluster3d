@@ -1,0 +1,10 @@
+copy.sh
+*.blend*
+*.xcf
+*.kra
+*~
+.*
+_ignore*
+
+!/*.vscode/
+!/.git*

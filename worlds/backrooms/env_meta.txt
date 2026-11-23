@@ -1,0 +1,2 @@
+game_time = 3600
+time_of_day = 12000

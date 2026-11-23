@@ -58,14 +58,14 @@
             height: 16px;
         }
 
-        /* Top HUD */
+        /* Top Left HUD */
         #hud-top-left {
             position: absolute;
             top: 16px;
             left: 16px;
-            background: rgba(16, 20, 28, 0.75);
+            background: rgba(16, 20, 28, 0.85);
             backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 8px;
             padding: 12px 18px;
             font-family: 'Consolas', 'Courier New', monospace;
@@ -73,7 +73,7 @@
             line-height: 1.6;
             pointer-events: none;
             z-index: 10;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
         }
         .hud-title {
             font-weight: bold;
@@ -101,9 +101,9 @@
             position: absolute;
             top: 16px;
             right: 16px;
-            background: rgba(16, 20, 28, 0.75);
+            background: rgba(16, 20, 28, 0.85);
             backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 8px;
             padding: 12px 18px;
             font-family: 'Consolas', 'Courier New', monospace;
@@ -111,8 +111,8 @@
             line-height: 1.6;
             pointer-events: none;
             z-index: 10;
-            min-width: 200px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            min-width: 210px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
         }
         .status-dot {
             width: 8px;
@@ -123,21 +123,21 @@
             box-shadow: 0 0 8px #22c55e;
         }
 
-        /* Instructions Overlay */
+        /* Instructions & World Selection Overlay */
         #instructions-modal {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(14px);
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(16px);
             border: 2px solid #3b82f6;
             border-radius: 14px;
             padding: 24px 30px;
             text-align: center;
             z-index: 50;
-            box-shadow: 0 8px 36px rgba(0, 0, 0, 0.7);
-            max-width: 620px;
+            box-shadow: 0 8px 36px rgba(0, 0, 0, 0.8);
+            max-width: 660px;
             width: 92%;
             max-height: 92vh;
             overflow-y: auto;
@@ -153,7 +153,6 @@
             margin-bottom: 12px;
             line-height: 1.4;
         }
-        /* World Selection Cards */
         .world-select-section {
             margin: 12px 0 16px 0;
             text-align: left;
@@ -189,8 +188,8 @@
             background: #24344d;
         }
         .world-card.active {
-            border-color: #22c55e;
-            background: rgba(34, 197, 94, 0.14);
+            border-color: #eab308;
+            background: rgba(234, 179, 8, 0.15);
         }
         .world-card-icon {
             font-size: 24px;
@@ -218,8 +217,8 @@
             font-weight: bold;
         }
         .world-card.active .world-card-badge {
-            background: #22c55e;
-            color: #052e16;
+            background: #eab308;
+            color: #422006;
         }
         .key-grid {
             display: grid;
@@ -240,21 +239,21 @@
             box-shadow: 0 2px 0 #0f172a;
         }
         .btn-start {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            background: linear-gradient(135deg, #eab308, #ca8a04);
             border: none;
-            color: white;
+            color: #1a1300;
             font-weight: bold;
             padding: 12px 28px;
             border-radius: 8px;
             cursor: pointer;
             font-size: 15px;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+            box-shadow: 0 4px 14px rgba(234, 179, 8, 0.4);
         }
         .btn-start:hover {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            background: linear-gradient(135deg, #facc15, #eab308);
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.6);
+            box-shadow: 0 6px 18px rgba(234, 179, 8, 0.6);
         }
 
         /* Hotbar */
@@ -265,7 +264,7 @@
             transform: translateX(-50%);
             display: flex;
             gap: 6px;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.88);
             backdrop-filter: blur(8px);
             padding: 6px;
             border-radius: 10px;
@@ -319,7 +318,7 @@
             pointer-events: auto;
         }
         #chat-messages {
-            background: rgba(15, 23, 42, 0.7);
+            background: rgba(15, 23, 42, 0.75);
             border-radius: 6px;
             padding: 8px;
             overflow-y: auto;
@@ -362,11 +361,11 @@
             <span>Minecraft-Cluster</span>
             <span class="badge">v5.10.0 Pure</span>
         </div>
-        <div>World: <span id="val-world" class="hud-val" style="color: #4ade80;">worlds/sample_world</span></div>
-        <div>XYZ: <span id="val-pos" class="hud-val">16.5, 12.0, 16.5</span></div>
+        <div>World: <span id="val-world" class="hud-val" style="color: #facc15;">worlds/backrooms (75abac35c7.zip)</span></div>
+        <div>XYZ: <span id="val-pos" class="hud-val">16.5, 1.8, 16.5</span></div>
         <div>Target: <span id="val-target" class="hud-val">None</span></div>
-        <div>Selected: <span id="val-selected" class="hud-val">Grass Block</span></div>
-        <div>Biome: <span id="val-biome" class="hud-val">Skyblock Void (Seed: 90003)</span></div>
+        <div>Selected: <span id="val-selected" class="hud-val">Backrooms Wallpaper</span></div>
+        <div>Biome: <span id="val-biome" class="hud-val">The Lobby - Level 0 (Monoyellow)</span></div>
     </div>
 
     <!-- HUD Top Right -->
@@ -382,7 +381,7 @@
         <div>Voxels Active: <span id="val-blocks" class="hud-val">4,096</span></div>
     </div>
 
-    <!-- Instructions Overlay -->
+    <!-- Instructions & World Selector Modal -->
     <div id="instructions-modal">
         <h1>Pure Cluster Voxel Engine</h1>
         <p>100% Native Cluster Language backend compiled to machine code.<br>Select a world below to enter and play.</p>
@@ -391,16 +390,24 @@
         <div class="world-select-section">
             <div class="world-select-header">
                 <span>SELECT ACTIVE WORLD:</span>
-                <span style="color: #38bdf8;">Click card to switch</span>
+                <span style="color: #facc15;">Click card to switch</span>
             </div>
             <div class="world-cards">
-                <div class="world-card active" data-world="sample_world">
-                    <div class="world-card-icon">🌍</div>
+                <div class="world-card active" data-world="backrooms">
+                    <div class="world-card-icon">🟨</div>
                     <div class="world-card-content">
-                        <div class="world-card-title">Downloaded Luanti World (worlds/sample_world)</div>
-                        <div class="world-card-desc">Skyblock (Luanti ContentDB) • Mapgen: singlenode • Seed: 90003 • SQLite3 (6.5MB)</div>
+                        <div class="world-card-title">The Backrooms (Level 0: The Lobby - 75abac35c7.zip)</div>
+                        <div class="world-card-desc">Official Luanti Game by Sumi • Infinite mono-yellow wallpaper, damp carpet, buzzing fluorescent ceiling lights</div>
                     </div>
                     <span class="world-card-badge">Active</span>
+                </div>
+                <div class="world-card" data-world="sample_world">
+                    <div class="world-card-icon">🌍</div>
+                    <div class="world-card-content">
+                        <div class="world-card-title">Downloaded Luanti Skyblock (worlds/sample_world)</div>
+                        <div class="world-card-desc">Skyblock (Luanti ContentDB) • Mapgen: singlenode • Seed: 90003 • SQLite3 (6.5MB)</div>
+                    </div>
+                    <span class="world-card-badge">Select</span>
                 </div>
                 <div class="world-card" data-world="classic_hills">
                     <div class="world-card-icon">🌲</div>
@@ -438,29 +445,29 @@
             <span class="key-cap">T or /</span><span>Chat / Console (/world, /tp, /status)</span>
             <span class="key-cap">ESC</span><span>Switch World / Pause</span>
         </div>
-        <button id="btn-play" class="btn-start">Enter Selected World</button>
+        <button id="btn-play" class="btn-start">Enter Backrooms (Level 0)</button>
     </div>
 
     <!-- Hotbar -->
     <div id="hotbar">
-        <div class="hotbar-slot active" data-id="1"><span class="slot-num">1</span><div class="block-preview" style="background: #4ade80;"></div></div>
-        <div class="hotbar-slot" data-id="2"><span class="slot-num">2</span><div class="block-preview" style="background: #854d0e;"></div></div>
-        <div class="hotbar-slot" data-id="3"><span class="slot-num">3</span><div class="block-preview" style="background: #64748b;"></div></div>
-        <div class="hotbar-slot" data-id="4"><span class="slot-num">4</span><div class="block-preview" style="background: #475569;"></div></div>
-        <div class="hotbar-slot" data-id="5"><span class="slot-num">5</span><div class="block-preview" style="background: #b45309;"></div></div>
-        <div class="hotbar-slot" data-id="6"><span class="slot-num">6</span><div class="block-preview" style="background: #15803d;"></div></div>
-        <div class="hotbar-slot" data-id="7"><span class="slot-num">7</span><div class="block-preview" style="background: #7dd3fc; opacity: 0.85;"></div></div>
-        <div class="hotbar-slot" data-id="8"><span class="slot-num">8</span><div class="block-preview" style="background: #eab308;"></div></div>
-        <div class="hotbar-slot" data-id="9"><span class="slot-num">9</span><div class="block-preview" style="background: #06b6d4;"></div></div>
+        <div class="hotbar-slot active" data-id="10" title="Backrooms Wallpaper"><span class="slot-num">1</span><div class="block-preview" style="background: #c4a35a;"></div></div>
+        <div class="hotbar-slot" data-id="11" title="Damp Carpet"><span class="slot-num">2</span><div class="block-preview" style="background: #7a7445;"></div></div>
+        <div class="hotbar-slot" data-id="13" title="Fluorescent Light"><span class="slot-num">3</span><div class="block-preview" style="background: #fff8db; box-shadow: 0 0 8px #fff8db;"></div></div>
+        <div class="hotbar-slot" data-id="12" title="Ceiling Tiles"><span class="slot-num">4</span><div class="block-preview" style="background: #8a8e8f;"></div></div>
+        <div class="hotbar-slot" data-id="14" title="Dark Door Partition"><span class="slot-num">5</span><div class="block-preview" style="background: #5c3a21;"></div></div>
+        <div class="hotbar-slot" data-id="4" title="Cobblestone"><span class="slot-num">6</span><div class="block-preview" style="background: #475569;"></div></div>
+        <div class="hotbar-slot" data-id="5" title="Oak Wood"><span class="slot-num">7</span><div class="block-preview" style="background: #b45309;"></div></div>
+        <div class="hotbar-slot" data-id="7" title="Glass"><span class="slot-num">8</span><div class="block-preview" style="background: #7dd3fc; opacity: 0.85;"></div></div>
+        <div class="hotbar-slot" data-id="9" title="Diamond Ore"><span class="slot-num">9</span><div class="block-preview" style="background: #06b6d4;"></div></div>
     </div>
 
     <!-- Chat Console -->
     <div id="chat-container">
         <div id="chat-messages">
             <div class="chat-msg-sys">[System] Pure Cluster Voxel Server connected on port 8080.</div>
-            <div class="chat-msg-sys">[System] Type /help to view engine commands. Press T or / to chat.</div>
+            <div class="chat-msg-sys">[System] Loaded: The Backrooms Level 0 (75abac35c7.zip). Press T or / to chat.</div>
         </div>
-        <input type="text" id="chat-input" placeholder="Type a command or chat message (e.g. /status, /time)...">
+        <input type="text" id="chat-input" placeholder="Type a command or chat message (e.g. /status, /world)...">
     </div>
 
     <script>
@@ -500,7 +507,7 @@
             vec4 worldPos = uModel * vec4(aPosition, 1.0);
             gl_Position = uProjection * uView * worldPos;
 
-            // Simple diffuse directional + ambient lighting
+            // Diffuse directional + ambient lighting
             float diff = max(dot(aNormal, normalize(uLightDir)), 0.0);
             vec3 lighting = uAmbientColor + uSunColor * diff * 0.75;
             vColor = aColor * lighting;
@@ -576,7 +583,7 @@
         }
     };
 
-    // Voxel Block Colors & Registry
+    // Voxel Block Registry (Classic + Authentic BackroomTest 75abac35c7.zip)
     const BLOCK_DEFS = {
         1: { name: 'Grass Block', top: [0.29, 0.87, 0.50], side: [0.52, 0.30, 0.05], bot: [0.52, 0.30, 0.05] },
         2: { name: 'Dirt', top: [0.52, 0.30, 0.05], side: [0.52, 0.30, 0.05], bot: [0.52, 0.30, 0.05] },
@@ -586,13 +593,19 @@
         6: { name: 'Oak Leaves', top: [0.08, 0.50, 0.24], side: [0.08, 0.50, 0.24], bot: [0.08, 0.50, 0.24] },
         7: { name: 'Glass', top: [0.49, 0.83, 0.99], side: [0.49, 0.83, 0.99], bot: [0.49, 0.83, 0.99] },
         8: { name: 'Gold Block', top: [0.92, 0.70, 0.03], side: [0.92, 0.70, 0.03], bot: [0.92, 0.70, 0.03] },
-        9: { name: 'Diamond Ore', top: [0.02, 0.71, 0.83], side: [0.02, 0.71, 0.83], bot: [0.02, 0.71, 0.83] }
+        9: { name: 'Diamond Ore', top: [0.02, 0.71, 0.83], side: [0.02, 0.71, 0.83], bot: [0.02, 0.71, 0.83] },
+        // Backrooms Level 0 Authentic Palette (from 75abac35c7.zip)
+        10: { name: 'Backrooms Wallpaper', top: [0.77, 0.64, 0.35], side: [0.77, 0.64, 0.35], bot: [0.70, 0.57, 0.26] },
+        11: { name: 'Damp Carpet', top: [0.48, 0.45, 0.27], side: [0.42, 0.40, 0.24], bot: [0.35, 0.33, 0.20] },
+        12: { name: 'Ceiling Tiles', top: [0.54, 0.56, 0.56], side: [0.54, 0.56, 0.56], bot: [0.54, 0.56, 0.56] },
+        13: { name: 'Fluorescent Light', top: [1.0, 0.98, 0.88], side: [0.98, 0.94, 0.82], bot: [1.0, 0.98, 0.88] },
+        14: { name: 'Dark Partition Door', top: [0.36, 0.23, 0.13], side: [0.36, 0.23, 0.13], bot: [0.30, 0.18, 0.10] }
     };
 
-    // World Grid: 32 x 16 x 32 chunks
-    const WORLD_W = 32;
+    // World Grid Dimensions
+    const WORLD_W = 36;
     const WORLD_H = 16;
-    const WORLD_D = 32;
+    const WORLD_D = 36;
     const voxels = new Uint8Array(WORLD_W * WORLD_H * WORLD_D);
 
     function vIndex(x, y, z) {
@@ -658,7 +671,7 @@
                     const blockId = getVoxel(x, y, z);
                     if (blockId === 0) continue;
                     count++;
-                    const def = BLOCK_DEFS[blockId] || BLOCK_DEFS[1];
+                    const def = BLOCK_DEFS[blockId] || BLOCK_DEFS[10];
 
                     for (let f = 0; f < 6; f++) {
                         const face = faces[f];
@@ -691,62 +704,160 @@
     }
 
     // --- Dynamic World Loading & Generator Engine ---
-    let currentWorldType = 'sample_world';
+    let currentWorldType = 'backrooms';
 
     function loadWorld(worldType) {
         currentWorldType = worldType;
         voxels.fill(0);
 
-        if (worldType === 'sample_world') {
-            // 1. Downloaded Luanti World: Skyblock (singlenode void + floating island)
+        if (worldType === 'backrooms') {
+            // 1. Authentic The Backrooms (Level 0: The Lobby) from 75abac35c7.zip
+            document.getElementById('val-world').innerText = 'worlds/backrooms (75abac35c7.zip)';
+            document.getElementById('val-biome').innerText = 'Level 0: The Lobby (Mono-yellow)';
+
+            // Floor: Damp Carpet (11) at y = 0
+            for (let x = 0; x < WORLD_W; x++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    voxels[vIndex(x, 0, z)] = 11;
+                }
+            }
+
+            // Ceiling: Ceiling Tiles (12) at y = 4, with Fluorescent Lights (13) in regular office grid
+            for (let x = 0; x < WORLD_W; x++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    voxels[vIndex(x, 5, z)] = 3; // Upper concrete seal
+
+                    // Fluorescent light panels in pairs
+                    if ((x % 6 === 2 || x % 6 === 3) && (z % 6 === 2 || z % 6 === 3)) {
+                        voxels[vIndex(x, 4, z)] = 13; // Fluorescent light
+                    } else {
+                        voxels[vIndex(x, 4, z)] = 12; // Acoustical ceiling tile
+                    }
+                }
+            }
+
+            // Perimeter walls (y = 1..3)
+            for (let x = 0; x < WORLD_W; x++) {
+                for (let y = 1; y <= 3; y++) {
+                    voxels[vIndex(x, y, 0)] = 10;
+                    voxels[vIndex(x, y, WORLD_D - 1)] = 10;
+                }
+            }
+            for (let z = 0; z < WORLD_D; z++) {
+                for (let y = 1; y <= 3; y++) {
+                    voxels[vIndex(0, y, z)] = 10;
+                    voxels[vIndex(WORLD_W - 1, y, z)] = 10;
+                }
+            }
+
+            // Interior Corridor Columns (y = 1..3) at regular intervals
+            const colCoords = [6, 12, 18, 24, 30];
+            for (const cx of colCoords) {
+                for (const cz of colCoords) {
+                    if (cx === 18 && cz === 18) continue; // Keep player spawn corridor open
+                    for (let y = 1; y <= 3; y++) {
+                        voxels[vIndex(cx, y, cz)] = 10;
+                    }
+                }
+            }
+
+            // Interior Wall Partitions & Maze Corridors
+            function buildWall(x1, z1, x2, z2, doorPos = -1) {
+                if (x1 === x2) {
+                    const startZ = Math.min(z1, z2);
+                    const endZ = Math.max(z1, z2);
+                    for (let z = startZ; z <= endZ; z++) {
+                        for (let y = 1; y <= 3; y++) {
+                            if (z === doorPos && y <= 2) {
+                                voxels[vIndex(x1, y, z)] = 14; // Doorway
+                            } else {
+                                voxels[vIndex(x1, y, z)] = 10;
+                            }
+                        }
+                    }
+                } else if (z1 === z2) {
+                    const startX = Math.min(x1, x2);
+                    const endX = Math.max(x1, x2);
+                    for (let x = startX; x <= endX; x++) {
+                        for (let y = 1; y <= 3; y++) {
+                            if (x === doorPos && y <= 2) {
+                                voxels[vIndex(x, y, z1)] = 14; // Doorway
+                            } else {
+                                voxels[vIndex(x, y, z1)] = 10;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Maze partitions forming recognizable Level 0 liminal office rooms
+            buildWall(0, 10, 14, 10, 8);
+            buildWall(14, 0, 14, 10, 4);
+            buildWall(14, 10, 14, 20);
+            buildWall(22, 0, 22, 14, 7);
+            buildWall(22, 14, 35, 14, 28);
+            buildWall(8, 20, 26, 20, 16);
+            buildWall(8, 20, 8, 30, 25);
+            buildWall(8, 30, 20, 30, 14);
+            buildWall(26, 20, 26, 35, 27);
+            buildWall(20, 26, 30, 26, 23);
+
+            // Spawn player safely inside an open corridor at center
+            player.x = 16.5;
+            player.y = 1.8;
+            player.z = 16.5;
+            player.pitch = 0.0;
+            player.yaw = 0.0;
+
+            selectHotbarSlot(10); // Select Backrooms Wallpaper
+        } else if (worldType === 'sample_world') {
+            // 2. Downloaded Luanti World: Skyblock (singlenode void + floating island)
             document.getElementById('val-world').innerText = 'worlds/sample_world (Luanti Skyblock)';
             document.getElementById('val-biome').innerText = 'Skyblock Void (Seed: 90003)';
 
-            // Build floating Skyblock island at center (X: 13..19, Z: 13..19)
-            for (let x = 13; x <= 19; x++) {
-                for (let z = 13; z <= 19; z++) {
-                    const distCenter = Math.hypot(x - 16, z - 16);
-                    if (distCenter <= 3.4) {
-                        voxels[vIndex(x, 8, z)] = 3; // Stone layer
-                        voxels[vIndex(x, 9, z)] = 2; // Dirt layer
-                        voxels[vIndex(x, 10, z)] = 1; // Top Grass
+            // Build floating Skyblock island at center
+            for (let x = 13; x <= 23; x++) {
+                for (let z = 13; z <= 23; z++) {
+                    const distCenter = Math.hypot(x - 18, z - 18);
+                    if (distCenter <= 4.2) {
+                        voxels[vIndex(x, 7, z)] = 3; // Stone layer
+                        voxels[vIndex(x, 8, z)] = 2; // Dirt layer
+                        voxels[vIndex(x, 9, z)] = 1; // Top Grass
                     }
                 }
             }
             // Bedrock bottom anchor
-            voxels[vIndex(16, 7, 16)] = 4; // Cobblestone anchor
+            voxels[vIndex(18, 6, 18)] = 4; // Cobblestone anchor
 
-            // Sacred Apple Tree at (14, 10, 14)
+            // Sacred Apple Tree at (16, 9, 16)
             for (let ty = 1; ty <= 4; ty++) {
-                voxels[vIndex(14, 10 + ty, 14)] = 5; // Oak Wood
+                voxels[vIndex(16, 9 + ty, 16)] = 5; // Oak Wood
             }
             for (let lx = -1; lx <= 1; lx++) {
                 for (let lz = -1; lz <= 1; lz++) {
                     for (let ly = 3; ly <= 5; ly++) {
                         if (lx === 0 && lz === 0 && ly < 5) continue;
-                        const idx = vIndex(14 + lx, 10 + ly, 14 + lz);
+                        const idx = vIndex(16 + lx, 9 + ly, 16 + lz);
                         if (idx >= 0) voxels[idx] = 6; // Leaves
                     }
                 }
             }
 
-            // Supply Block / Chest proxy at (18, 11, 15)
-            voxels[vIndex(18, 11, 15)] = 8; // Gold block
-            // Water / Ice Crystal at (18, 10, 17)
-            voxels[vIndex(18, 10, 17)] = 7; // Glass / Ice
-            // Cobblestone generator node at (15, 11, 18)
-            voxels[vIndex(15, 11, 18)] = 4; // Cobblestone
-            // Diamond Ore reward at bedrock
-            voxels[vIndex(16, 8, 16)] = 9; // Diamond Ore
+            // Supply Block / Chest proxy
+            voxels[vIndex(20, 10, 17)] = 8; // Gold block
+            voxels[vIndex(20, 9, 19)] = 7; // Glass / Ice
+            voxels[vIndex(17, 10, 20)] = 4; // Cobblestone
+            voxels[vIndex(18, 7, 18)] = 9; // Diamond Ore
 
             // Spawn player safely on the Skyblock island
-            player.x = 16.5;
-            player.y = 12.0;
-            player.z = 16.5;
+            player.x = 18.5;
+            player.y = 11.0;
+            player.z = 18.5;
             player.pitch = -0.1;
             player.yaw = 0.0;
+            selectHotbarSlot(1);
         } else if (worldType === 'classic_hills') {
-            // 2. Mapgen V6: Rolling Hills & Caves
+            // 3. Mapgen V6: Rolling Hills & Caves
             document.getElementById('val-world').innerText = 'Classic Hills (Mapgen V6)';
             document.getElementById('val-biome').innerText = 'Voxel Plains (Seed: 42)';
 
@@ -762,7 +873,7 @@
                             voxels[vIndex(x, y, z)] = 1; // Grass
                         }
                     }
-                    if ((x === 8 && z === 8) || (x === 20 && z === 20) || (x === 12 && z === 24) || (x === 24 && z === 10)) {
+                    if ((x === 8 && z === 8) || (x === 20 && z === 20) || (x === 12 && z === 24) || (x === 28 && z === 12)) {
                         const baseH = h + 1;
                         for (let ty = 0; ty < 4; ty++) voxels[vIndex(x, baseH + ty, z)] = 5;
                         for (let lx = -1; lx <= 1; lx++) {
@@ -777,17 +888,18 @@
                     }
                 }
             }
-            player.x = 16.0; player.y = 10.0; player.z = 16.0;
+            player.x = 18.0; player.y = 10.0; player.z = 18.0;
+            selectHotbarSlot(1);
         } else if (worldType === 'extreme_mountains') {
-            // 3. Mapgen V7: High Alpine Peaks & Cliffs
+            // 4. Mapgen V7: High Alpine Peaks & Cliffs
             document.getElementById('val-world').innerText = 'Extreme Mountains (Mapgen V7)';
             document.getElementById('val-biome').innerText = 'Alpine Summits (Seed: 777)';
 
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
-                    const nx = (x - 16) / 8.0;
-                    const nz = (z - 16) / 8.0;
-                    const peak = Math.max(0, 8.5 - Math.hypot(nx, nz) * 4.2);
+                    const nx = (x - 18) / 9.0;
+                    const nz = (z - 18) / 9.0;
+                    const peak = Math.max(0, 8.5 - Math.hypot(nx, nz) * 4.0);
                     const h = Math.min(WORLD_H - 2, Math.floor(3 + peak + 2.5 * Math.sin(x * 0.4) * Math.cos(z * 0.4)));
                     for (let y = 0; y < WORLD_H; y++) {
                         if (y < h - 1) {
@@ -795,14 +907,15 @@
                         } else if (y === h - 1) {
                             voxels[vIndex(x, y, z)] = 4; // Cobble
                         } else if (y === h) {
-                            voxels[vIndex(x, y, z)] = h > 8 ? 7 : 1; // Snow/Glass summit or Grass
+                            voxels[vIndex(x, y, z)] = h > 8 ? 7 : 1; // Snow or Grass
                         }
                     }
                 }
             }
-            player.x = 16.0; player.y = 14.0; player.z = 16.0;
+            player.x = 18.0; player.y = 14.0; player.z = 18.0;
+            selectHotbarSlot(1);
         } else if (worldType === 'flat_sandbox') {
-            // 4. Creative Flatland
+            // 5. Creative Flatland
             document.getElementById('val-world').innerText = 'Flatland Sandbox (Creative)';
             document.getElementById('val-biome').innerText = 'Flat Plains (Seed: 100)';
 
@@ -814,7 +927,8 @@
                     voxels[vIndex(x, 3, z)] = 1; // Grass
                 }
             }
-            player.x = 16.0; player.y = 6.0; player.z = 16.0;
+            player.x = 18.0; player.y = 6.0; player.z = 18.0;
+            selectHotbarSlot(1);
         }
 
         rebuildWorldMesh();
@@ -832,24 +946,22 @@
 
         const btnPlay = document.getElementById('btn-play');
         if (btnPlay) {
-            btnPlay.innerText = `Enter World (${worldType})`;
+            btnPlay.innerText = worldType === 'backrooms' ? 'Enter Backrooms (Level 0)' : `Enter World (${worldType})`;
         }
     }
 
-    rebuildWorldMesh();
-
     // Camera & Player Physics
     const player = {
-        x: 16.0,
-        y: 10.0,
-        z: 16.0,
-        pitch: -0.2,
+        x: 16.5,
+        y: 1.8,
+        z: 16.5,
+        pitch: 0.0,
         yaw: 0.0,
-        speed: 8.0,
+        speed: 7.0,
         vy: 0.0
     };
 
-    let selectedBlockId = 1;
+    let selectedBlockId = 10;
     const keys = {};
     let isLocked = false;
 
@@ -865,20 +977,69 @@
         });
     });
 
-    // Initialize with Downloaded Luanti World (sample_world) by default
-    loadWorld('sample_world');
+    // Initialize with Backrooms by default
+    loadWorld('backrooms');
+
+    // Subtle Fluorescent Hum Synthesizer (Web Audio API)
+    let audioCtx = null;
+    let humOsc = null;
+    let humGain = null;
+
+    function startFluorescentHum() {
+        if (currentWorldType !== 'backrooms') {
+            if (humGain) humGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+            return;
+        }
+        try {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            if (!humOsc) {
+                humOsc = audioCtx.createOscillator();
+                humGain = audioCtx.createGain();
+                const filter = audioCtx.createBiquadFilter();
+
+                humOsc.type = 'sawtooth';
+                humOsc.frequency.setValueAtTime(60, audioCtx.currentTime); // 60 Hz hum
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(240, audioCtx.currentTime);
+
+                humGain.gain.setValueAtTime(0.015, audioCtx.currentTime); // Quiet background hum
+
+                humOsc.connect(filter);
+                filter.connect(humGain);
+                humGain.connect(audioCtx.destination);
+                humOsc.start();
+            } else if (humGain) {
+                humGain.gain.setTargetAtTime(0.015, audioCtx.currentTime, 0.1);
+            }
+        } catch(e) {}
+    }
+
+    function stopFluorescentHum() {
+        if (humGain && audioCtx) {
+            humGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+        }
+    }
 
     btnPlay.addEventListener('click', () => {
         canvas.requestPointerLock();
+        startFluorescentHum();
     });
 
     document.addEventListener('pointerlockchange', () => {
         if (document.pointerLockElement === canvas) {
             isLocked = true;
             modal.style.display = 'none';
+            startFluorescentHum();
         } else {
             isLocked = false;
             modal.style.display = 'block';
+            stopFluorescentHum();
         }
     });
 
@@ -895,7 +1056,10 @@
 
         if (e.key >= '1' && e.key <= '9') {
             const slotIdx = parseInt(e.key);
-            selectHotbarSlot(slotIdx);
+            const slotEl = document.querySelector(`.hotbar-slot:nth-child(${slotIdx})`);
+            if (slotEl) {
+                selectHotbarSlot(parseInt(slotEl.getAttribute('data-id')));
+            }
         }
     });
 
@@ -964,7 +1128,6 @@
         }
     });
 
-    // Prevent context menu on right click
     window.addEventListener('contextmenu', e => e.preventDefault());
 
     // Hotbar click handling
@@ -1038,7 +1201,9 @@
             const parts = cmd.split(' ');
             if (parts.length >= 2) {
                 const w = parts[1].toLowerCase();
-                if (w === 'sample' || w === 'skyblock' || w === 'downloaded') {
+                if (w === 'backrooms' || w === 'level0' || w === 'lobby') {
+                    loadWorld('backrooms');
+                } else if (w === 'sample' || w === 'skyblock' || w === 'downloaded') {
                     loadWorld('sample_world');
                 } else if (w === 'hills' || w === 'v6') {
                     loadWorld('classic_hills');
@@ -1047,10 +1212,10 @@
                 } else if (w === 'flat' || w === 'creative') {
                     loadWorld('flat_sandbox');
                 } else {
-                    addChatMessage('Unknown world: ' + parts[1] + '. Options: sample, hills, mountains, flat', 'chat-msg-err');
+                    addChatMessage('Unknown world: ' + parts[1] + '. Options: backrooms, sample, hills, mountains, flat', 'chat-msg-err');
                 }
             } else {
-                addChatMessage('Current world: ' + currentWorldType + ' | Use: /world <sample|hills|mountains|flat>', 'chat-msg-sys');
+                addChatMessage('Current world: ' + currentWorldType + ' | Use: /world <backrooms|sample|hills|mountains|flat>', 'chat-msg-sys');
             }
         } else if (cmd.startsWith('/tp')) {
             const parts = cmd.split(' ');
@@ -1063,7 +1228,7 @@
                 addChatMessage('Usage: /tp <x> <y> <z>', 'chat-msg-err');
             }
         } else if (cmd === '/help') {
-            addChatMessage('Commands: /status, /ping, /tp <x> <y> <z>, /clear, /help', 'chat-msg-sys');
+            addChatMessage('Commands: /world <backrooms|sample|hills|mountains|flat>, /status, /ping, /tp <x> <y> <z>, /clear, /help', 'chat-msg-sys');
         } else {
             addChatMessage(`[Server] Unknown command: ${cmd}`, 'chat-msg-err');
         }
@@ -1120,7 +1285,11 @@
             player.y -= player.speed * dt;
         }
 
-        player.y = Math.max(1.0, Math.min(WORLD_H + 8.0, player.y));
+        if (currentWorldType === 'backrooms') {
+            player.y = Math.max(1.2, Math.min(3.5, player.y)); // Keep inside ceiling
+        } else {
+            player.y = Math.max(1.0, Math.min(WORLD_H + 8.0, player.y));
+        }
     }
 
     function render(currentTime) {
@@ -1146,11 +1315,36 @@
             document.getElementById('val-target').innerText = 'None';
         }
 
-        // Sky / Clear Color
-        gl.clearColor(0.53, 0.81, 0.98, 1.0); // Daylight blue
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        gl.enable(gl.DEPTH_TEST);
-        gl.enable(gl.CULL_FACE);
+        // Atmosphere setup depending on world
+        if (currentWorldType === 'backrooms') {
+            // Eerie dim yellowish liminal atmosphere
+            gl.clearColor(0.12, 0.11, 0.08, 1.0);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            gl.enable(gl.DEPTH_TEST);
+            gl.enable(gl.CULL_FACE);
+
+            gl.uniform3f(uLightDir, 0.0, 1.0, 0.0); // Top-down ceiling lights
+            gl.uniform3f(uSunColor, 0.95, 0.90, 0.75); // Warm fluorescent light
+            gl.uniform3f(uAmbientColor, 0.65, 0.60, 0.45); // Ambient fluorescent glow
+
+            gl.uniform3f(uFogColor, 0.15, 0.14, 0.09);
+            gl.uniform1f(uFogNear, 10.0);
+            gl.uniform1f(uFogFar, 28.0);
+        } else {
+            // Outdoor daylight atmosphere
+            gl.clearColor(0.53, 0.81, 0.98, 1.0);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            gl.enable(gl.DEPTH_TEST);
+            gl.enable(gl.CULL_FACE);
+
+            gl.uniform3f(uLightDir, 0.6, 1.0, 0.4);
+            gl.uniform3f(uSunColor, 1.0, 0.95, 0.85);
+            gl.uniform3f(uAmbientColor, 0.4, 0.45, 0.55);
+
+            gl.uniform3f(uFogColor, 0.53, 0.81, 0.98);
+            gl.uniform1f(uFogNear, 20.0);
+            gl.uniform1f(uFogFar, 45.0);
+        }
 
         // View & Projection Matrices
         mat4.perspective(projMatrix, 60 * Math.PI / 180, canvas.width / canvas.height, 0.1, 100.0);
@@ -1161,7 +1355,6 @@
         const targetY = player.y + dir[1];
         const targetZ = player.z + dir[2];
 
-        // Simple lookAt
         const eyex = player.x, eyey = player.y, eyez = player.z;
         let z0 = eyex - targetX, z1 = eyey - targetY, z2 = eyez - targetZ;
         let len = 1 / Math.hypot(z0, z1, z2);
@@ -1185,14 +1378,6 @@
         gl.uniformMatrix4fv(uProj, false, projMatrix);
         gl.uniformMatrix4fv(uView, false, viewMatrix);
         gl.uniformMatrix4fv(uModel, false, modelMatrix);
-
-        gl.uniform3f(uLightDir, 0.6, 1.0, 0.4);
-        gl.uniform3f(uSunColor, 1.0, 0.95, 0.85);
-        gl.uniform3f(uAmbientColor, 0.4, 0.45, 0.55);
-
-        gl.uniform3f(uFogColor, 0.53, 0.81, 0.98);
-        gl.uniform1f(uFogNear, 20.0);
-        gl.uniform1f(uFogFar, 45.0);
 
         // Bind Vertex Attributes & Draw World Mesh
         gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);

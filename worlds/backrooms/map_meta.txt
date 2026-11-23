@@ -1,0 +1,6 @@
+mg_name = backrooms_level0
+seed = 1048576
+water_level = 0
+chunksize = 5
+mg_flags = caves,nodungeons,light
+EOF
