@@ -49,8 +49,9 @@ fn main() -> int:
     srv.server_step(server_inst, 0.05)
 
     println("Voxel Engine  : Bootstrapped successfully (TPS target: 20)")
-    println("Active Worlds : Metropolis Voxel City, Backrooms Level 0, Skyblock, Hills, Mountains, Flatland")
-    println("Controls      : Right-Click or F/E to Place Blocks | Left-Click or Q to Dig | R to Pick")
+    println("Active Worlds : Metropolis Voxel City, Mars Space Colony (Starship Base), Backrooms, Skyblock, Hills, Mountains, Flatland")
+    println("City Formats  : .clcity Native Blueprint Serializer & Parser Active")
+    println("Controls      : Right-Click or F/E to Place Blocks | Left-Click or Q to Dig | R to Pick | 💾/📂 Blueprint")
     println("Web Sandbox   : Loading HTML5 / WebGL client interface...")
 
     let html: string = get_html_payload()

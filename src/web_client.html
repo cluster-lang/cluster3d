@@ -266,6 +266,22 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 18px rgba(37, 99, 235, 0.6);
         }
+        .btn-tool {
+            background: #1e293b;
+            border: 1px solid #3b82f6;
+            color: #38bdf8;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        .btn-tool:hover {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+        }
 
         /* Hotbar */
         #hotbar {
@@ -377,6 +393,7 @@
         <div>Target: <span id="val-target" class="hud-val">None</span></div>
         <div>Selected: <span id="val-selected" class="hud-val">Red Bricks</span></div>
         <div>Biome: <span id="val-biome" class="hud-val">Downtown Voxel Metropolis</span></div>
+        <div>Gravity: <span id="val-gravity" class="hud-val">1.00g (9.81 m/s²)</span></div>
         <div class="hud-controls-hint">
             <b>BUILD:</b> Right Click or <b>F</b> / <b>E</b> to Place | <b>DIG:</b> Left Click or <b>Q</b>
         </div>
@@ -414,6 +431,14 @@
                         <div class="world-card-desc">Pre-built modern city: 16-story Glass Skyscraper, 2-story Brick Houses, Avenues, Fountains & Streetlights</div>
                     </div>
                     <span class="world-card-badge">Active</span>
+                </div>
+                <div class="world-card" data-world="mars_colony">
+                    <div class="world-card-icon">🚀</div>
+                    <div class="world-card-content">
+                        <div class="world-card-title">Mars Space Colony & Starship Base</div>
+                        <div class="world-card-desc">Red Planet Gateway • SpaceX Starship on Launch Mount, Pressurized Hab Modules, Geodesic Biodomes, Solar PV Array & Mars Rovers (0.38g gravity)</div>
+                    </div>
+                    <span class="world-card-badge">Space Colony</span>
                 </div>
                 <div class="world-card" data-world="backrooms">
                     <div class="world-card-icon">🟨</div>
@@ -465,9 +490,14 @@
             <span class="key-cap">W, A, S, D</span><span>Walk / Strafe</span>
             <span class="key-cap">SPACE / SHIFT</span><span>Jump / Descend</span>
             <span class="key-cap">MOUSE LOOK</span><span>Rotate Camera (Pointer Lock)</span>
-            <span class="key-cap">1 - 9 KEYS</span><span>Select Hotbar Item</span>
-            <span class="key-cap">T or /</span><span>Chat / Console (/world, /tp, /status)</span>
+            <span class="key-cap">1 - 9, 0</span><span>Select Hotbar Item</span>
+            <span class="key-cap">T or /</span><span>Chat / Console (/world, /tp, /export)</span>
             <span class="key-cap">ESC</span><span>Switch World / Pause</span>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: center; margin: 12px 0;">
+            <button id="btn-export-clcity" class="btn-tool" title="Download .clcity blueprint specification">💾 Export .clcity</button>
+            <button id="btn-import-clcity" class="btn-tool" title="Load custom .clcity blueprint">📂 Import .clcity</button>
+            <input type="file" id="clcity-file-input" accept=".clcity,.txt" style="display: none;">
         </div>
         <button id="btn-play" class="btn-start">Enter Metropolis City</button>
     </div>
@@ -477,12 +507,13 @@
         <div class="hotbar-slot active" data-id="10" title="Red Bricks"><span class="slot-num">1</span><div class="block-preview" style="background: #b91c1c;"></div></div>
         <div class="hotbar-slot" data-id="5" title="Oak Wood Planks"><span class="slot-num">2</span><div class="block-preview" style="background: #d97706;"></div></div>
         <div class="hotbar-slot" data-id="7" title="Clear Glass Window"><span class="slot-num">3</span><div class="block-preview" style="background: #7dd3fc; opacity: 0.85;"></div></div>
-        <div class="hotbar-slot" data-id="15" title="Roof Terracotta"><span class="slot-num">4</span><div class="block-preview" style="background: #92400e;"></div></div>
+        <div class="hotbar-slot" data-id="3" title="Stone / Concrete"><span class="slot-num">4</span><div class="block-preview" style="background: #64748b;"></div></div>
         <div class="hotbar-slot" data-id="13" title="Glow Lamp"><span class="slot-num">5</span><div class="block-preview" style="background: #fef08a; box-shadow: 0 0 8px #fef08a;"></div></div>
-        <div class="hotbar-slot" data-id="14" title="Dark Wooden Door"><span class="slot-num">6</span><div class="block-preview" style="background: #5c3a21;"></div></div>
-        <div class="hotbar-slot" data-id="3" title="Stone / Concrete"><span class="slot-num">7</span><div class="block-preview" style="background: #64748b;"></div></div>
-        <div class="hotbar-slot" data-id="6" title="Hedge Leaves"><span class="slot-num">8</span><div class="block-preview" style="background: #15803d;"></div></div>
-        <div class="hotbar-slot" data-id="9" title="Diamond Block"><span class="slot-num">9</span><div class="block-preview" style="background: #06b6d4;"></div></div>
+        <div class="hotbar-slot" data-id="19" title="Mars Red Regolith"><span class="slot-num">6</span><div class="block-preview" style="background: #9a3412;"></div></div>
+        <div class="hotbar-slot" data-id="20" title="Starship Stainless Steel"><span class="slot-num">7</span><div class="block-preview" style="background: #94a3b8;"></div></div>
+        <div class="hotbar-slot" data-id="21" title="Starship Heat Shield"><span class="slot-num">8</span><div class="block-preview" style="background: #1e293b; border: 1px solid #475569;"></div></div>
+        <div class="hotbar-slot" data-id="22" title="Solar PV Panel"><span class="slot-num">9</span><div class="block-preview" style="background: #1e3a8a;"></div></div>
+        <div class="hotbar-slot" data-id="23" title="Pressurized Hab Wall"><span class="slot-num">0</span><div class="block-preview" style="background: #e2e8f0;"></div></div>
     </div>
 
     <!-- Chat Console -->
@@ -626,7 +657,12 @@
         15: { name: 'Roof Terracotta', top: [0.58, 0.26, 0.12], side: [0.58, 0.26, 0.12], bot: [0.58, 0.26, 0.12] },
         16: { name: 'Backrooms Wallpaper', top: [0.77, 0.64, 0.35], side: [0.77, 0.64, 0.35], bot: [0.70, 0.57, 0.26] },
         17: { name: 'Damp Carpet', top: [0.48, 0.45, 0.27], side: [0.42, 0.40, 0.24], bot: [0.35, 0.33, 0.20] },
-        18: { name: 'Ceiling Tiles', top: [0.54, 0.56, 0.56], side: [0.54, 0.56, 0.56], bot: [0.54, 0.56, 0.56] }
+        18: { name: 'Ceiling Tiles', top: [0.54, 0.56, 0.56], side: [0.54, 0.56, 0.56], bot: [0.54, 0.56, 0.56] },
+        19: { name: 'Mars Red Regolith', top: [0.60, 0.20, 0.07], side: [0.55, 0.18, 0.06], bot: [0.50, 0.16, 0.05] },
+        20: { name: 'Starship Stainless Steel', top: [0.58, 0.64, 0.72], side: [0.58, 0.64, 0.72], bot: [0.52, 0.58, 0.65] },
+        21: { name: 'Starship Heat Shield', top: [0.12, 0.16, 0.23], side: [0.12, 0.16, 0.23], bot: [0.10, 0.13, 0.19] },
+        22: { name: 'Solar PV Panel', top: [0.12, 0.23, 0.54], side: [0.20, 0.25, 0.35], bot: [0.20, 0.25, 0.35] },
+        23: { name: 'Pressurized Hab Wall', top: [0.89, 0.91, 0.94], side: [0.85, 0.88, 0.91], bot: [0.80, 0.83, 0.86] }
     };
 
     // World Grid Dimensions (40 x 24 x 40 = 38,400 voxels)
@@ -964,6 +1000,187 @@
             player.yaw = Math.PI * 0.75;
 
             selectHotbarSlot(10); // Select Red Bricks for house building!
+            document.getElementById('val-gravity').innerText = '1.00g (9.81 m/s²)';
+        } else if (worldType === 'mars_colony') {
+            // ==========================================
+            // PRE-BUILT MARS SPACE COLONY & STARSHIP BASE
+            // ==========================================
+            document.getElementById('val-world').innerText = 'Mars Space Colony (Starship Base & Biodomes)';
+            document.getElementById('val-biome').innerText = 'Ares Vallis Prime (0.38g Floaty Gravity)';
+            document.getElementById('val-gravity').innerText = '0.38g (3.72 m/s²)';
+
+            // 1. Bedrock & Martian Regolith Terrain
+            for (let x = 0; x < WORLD_W; x++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    voxels[vIndex(x, 0, z)] = 4; // Bedrock
+                    const dune = Math.floor(1.5 + 0.6 * Math.sin(x * 0.25) * Math.cos(z * 0.25));
+                    for (let y = 1; y <= dune; y++) {
+                        voxels[vIndex(x, y, z)] = 19; // Mars Red Regolith
+                    }
+                }
+            }
+
+            // 2. Launch Complex & SpaceX Starship Rocket (x: 27..35, z: 27..35)
+            // Heavy Reinforced Launch Stand
+            for (let lx = 27; lx <= 35; lx++) {
+                for (let lz = 27; lz <= 35; lz++) {
+                    voxels[vIndex(lx, 1, lz)] = 3; // Launchpad concrete
+                }
+            }
+            // Launch Mount Structural Pylons (y = 2..4)
+            for (let ly = 2; ly <= 4; ly++) {
+                voxels[vIndex(28, ly, 28)] = 3;
+                voxels[vIndex(34, ly, 28)] = 3;
+                voxels[vIndex(28, ly, 34)] = 3;
+                voxels[vIndex(34, ly, 34)] = 3;
+            }
+            // Launch Ring Mount Platform (y = 4)
+            for (let rx = 29; rx <= 33; rx++) {
+                for (let rz = 29; rz <= 33; rz++) {
+                    voxels[vIndex(rx, 4, rz)] = 3;
+                }
+            }
+
+            // SpaceX Starship Rocket Body (y = 5..22, Center = 31, 31)
+            // Raptor Vacuum Engines at base (y = 5)
+            voxels[vIndex(31, 5, 31)] = 13; // Glowing center Raptor Vacuum
+            voxels[vIndex(30, 5, 31)] = 4;
+            voxels[vIndex(32, 5, 31)] = 4;
+            voxels[vIndex(31, 5, 30)] = 4;
+            voxels[vIndex(31, 5, 32)] = 4;
+
+            // Rocket Cylinder (y = 6..18)
+            for (let y = 6; y <= 18; y++) {
+                for (let sx = 29; sx <= 33; sx++) {
+                    for (let sz = 29; sz <= 33; sz++) {
+                        const isOuter = (sx === 29 || sx === 33 || sz === 29 || sz === 33);
+                        const isCorner = (sx === 29 || sx === 33) && (sz === 29 || sz === 33);
+                        if (isOuter && !isCorner) {
+                            // Heat shield on East (+X) side facing atmospheric re-entry, Stainless Steel on others
+                            if (sx === 33) {
+                                voxels[vIndex(sx, y, sz)] = 21; // Black Hex Heat Shield Tiles
+                            } else {
+                                voxels[vIndex(sx, y, sz)] = 20; // 304L Stainless Steel
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Starship Aft Flap Fins (y = 7..9)
+            for (let y = 7; y <= 9; y++) {
+                voxels[vIndex(31, y, 28)] = 20; // South aft fin
+                voxels[vIndex(31, y, 34)] = 20; // North aft fin
+            }
+
+            // Starship Forward Elbow Flap Fins (y = 16..17)
+            for (let y = 16; y <= 17; y++) {
+                voxels[vIndex(31, y, 28)] = 20;
+                voxels[vIndex(31, y, 34)] = 20;
+            }
+
+            // Starship Aerodynamic Nosecone (y = 19..22)
+            for (let nx = 30; nx <= 32; nx++) {
+                for (let nz = 30; nz <= 32; nz++) {
+                    voxels[vIndex(nx, 19, nz)] = (nx === 32) ? 21 : 20;
+                    voxels[vIndex(nx, 20, nz)] = (nx === 32) ? 21 : 20;
+                }
+            }
+            voxels[vIndex(31, 21, 31)] = 20;
+            voxels[vIndex(31, 22, 31)] = 13; // Starship tip beacon light
+
+            // 3. Geodesic Glass Hydroponic Biodome (Center = 12, 12, Radius = 6)
+            for (let dx = 6; dx <= 18; dx++) {
+                for (let dz = 6; dz <= 18; dz++) {
+                    for (let dy = 1; dy <= 7; dy++) {
+                        const distSq = (dx - 12)**2 + ((dy - 1)*1.3)**2 + (dz - 12)**2;
+                        if (distSq >= 24 && distSq <= 36) {
+                            // Biodome Glass Shell with Structural Hab Ribs
+                            const isRib = (dx === 12 || dz === 12 || dy === 7);
+                            voxels[vIndex(dx, dy, dz)] = isRib ? 23 : 7;
+                        }
+                    }
+                }
+            }
+            // Biodome Interior Soil, Hydroponics & Flora
+            for (let ix = 8; ix <= 16; ix++) {
+                for (let iz = 8; iz <= 16; iz++) {
+                    if ((ix - 12)**2 + (iz - 12)**2 <= 20) {
+                        voxels[vIndex(ix, 1, iz)] = 1; // Earth Green Grass inside protected dome!
+                    }
+                }
+            }
+            // Hydroponic Water Pool & Grow Light
+            voxels[vIndex(12, 1, 12)] = 7; // Water pool
+            voxels[vIndex(12, 5, 12)] = 13; // Central high-power Grow Light
+            // Interior Oxygen Tree
+            for (let ty = 2; ty <= 4; ty++) voxels[vIndex(10, ty, 10)] = 5;
+            for (let lx = 9; lx <= 11; lx++) {
+                for (let lz = 9; lz <= 11; lz++) {
+                    voxels[vIndex(lx, 4, lz)] = 6;
+                    voxels[vIndex(lx, 5, lz)] = 6;
+                }
+            }
+
+            // 4. Pressurized Habitation Modules & Connected Airlocks
+            // Connecting pressurized tubeway from biodome (x=18..24, z=12)
+            for (let tx = 18; tx <= 24; tx++) {
+                voxels[vIndex(tx, 1, 12)] = 3;  // Floor
+                voxels[vIndex(tx, 2, 11)] = 23; // North Hab Wall
+                voxels[vIndex(tx, 2, 13)] = 23; // South Hab Wall
+                voxels[vIndex(tx, 3, 12)] = 23; // Ceiling
+            }
+            voxels[vIndex(18, 2, 12)] = 14; // Airlock Door 1
+            voxels[vIndex(24, 2, 12)] = 14; // Airlock Door 2
+
+            // Hab Living Module (x = 24..28, z = 10..14)
+            for (let hx = 24; hx <= 28; hx++) {
+                for (let hz = 10; hz <= 14; hz++) {
+                    for (let hy = 1; hy <= 4; hy++) {
+                        const isOuter = (hx === 24 || hx === 28 || hz === 10 || hz === 14 || hy === 4);
+                        if (isOuter && hy > 1) {
+                            if (hy === 3 && (hx === 26 || hz === 12)) {
+                                voxels[vIndex(hx, hy, hz)] = 7; // Hab Viewport
+                            } else {
+                                voxels[vIndex(hx, hy, hz)] = 23; // Pressurized Hab Wall
+                            }
+                        } else if (hy === 1) {
+                            voxels[vIndex(hx, hy, hz)] = 3;
+                        }
+                    }
+                }
+            }
+            voxels[vIndex(26, 3, 12)] = 13; // Hab interior light
+
+            // 5. Solar Photovoltaic Power Farm (x = 4..14, z = 24..34)
+            function buildSolarRow(sz) {
+                for (let sx = 4; sx <= 14; sx += 2) {
+                    voxels[vIndex(sx, 1, sz)] = 3;  // Steel Pylon
+                    voxels[vIndex(sx, 2, sz)] = 22; // Solar PV Panel angled
+                    voxels[vIndex(sx, 2, sz + 1)] = 22;
+                }
+            }
+            buildSolarRow(25);
+            buildSolarRow(29);
+            buildSolarRow(33);
+
+            // 6. Mars Exploration Rover (x = 21, z = 21)
+            voxels[vIndex(20, 1, 20)] = 11; // Wheel FL
+            voxels[vIndex(22, 1, 20)] = 11; // Wheel FR
+            voxels[vIndex(20, 1, 22)] = 11; // Wheel BL
+            voxels[vIndex(22, 1, 22)] = 11; // Wheel BR
+            voxels[vIndex(21, 1, 21)] = 20; // Rover chassis
+            voxels[vIndex(21, 2, 21)] = 20; // Rover body
+            voxels[vIndex(21, 3, 21)] = 13; // Sensor mast & lidar lamp
+
+            // Player Spawn on Mars overlooking the colony & Starship
+            player.x = 20.5;
+            player.y = 2.5;
+            player.z = 16.5;
+            player.pitch = 0.05;
+            player.yaw = Math.PI * 0.35;
+
+            selectHotbarSlot(20); // Select Stainless Steel for Starship construction!
         } else if (worldType === 'backrooms') {
             // Authentic Backrooms Level 0 (75abac35c7.zip)
             document.getElementById('val-world').innerText = 'worlds/backrooms (75abac35c7.zip)';
@@ -1079,6 +1296,10 @@
             selectHotbarSlot(10);
         }
 
+        if (worldType !== 'mars_colony') {
+            document.getElementById('val-gravity').innerText = worldType === 'backrooms' ? '1.00g (Liminal)' : '1.00g (9.81 m/s²)';
+        }
+
         rebuildWorldMesh();
 
         // Update active class on cards
@@ -1095,6 +1316,7 @@
         const btnPlay = document.getElementById('btn-play');
         if (btnPlay) {
             btnPlay.innerText = worldType === 'city' ? 'Enter Metropolis City' :
+                                worldType === 'mars_colony' ? 'Enter Mars Space Colony' :
                                 worldType === 'backrooms' ? 'Enter Backrooms (Level 0)' :
                                 `Enter World (${worldType})`;
         }
@@ -1296,6 +1518,11 @@
             if (slotEl) {
                 selectHotbarSlot(parseInt(slotEl.getAttribute('data-id')));
             }
+        } else if (e.key === '0') {
+            const slotEl = document.querySelector(`.hotbar-slot:nth-child(10)`);
+            if (slotEl) {
+                selectHotbarSlot(parseInt(slotEl.getAttribute('data-id')));
+            }
         }
     });
 
@@ -1378,12 +1605,19 @@
                 .catch(() => addChatMessage('[Error] Ping failed', 'chat-msg-err'));
         } else if (cmd === '/clear') {
             chatMessages.innerHTML = '';
+        } else if (cmd === '/export' || cmd === '/export clcity') {
+            exportClCity();
+        } else if (cmd === '/import') {
+            const fi = document.getElementById('clcity-file-input');
+            if (fi) fi.click();
         } else if (cmd.startsWith('/world')) {
             const parts = cmd.split(' ');
             if (parts.length >= 2) {
                 const w = parts[1].toLowerCase();
                 if (w === 'city' || w === 'metropolis' || w === 'house') {
                     loadWorld('city');
+                } else if (w === 'mars' || w === 'mars_colony' || w === 'colony' || w === 'space' || w === 'starship') {
+                    loadWorld('mars_colony');
                 } else if (w === 'backrooms' || w === 'level0' || w === 'lobby') {
                     loadWorld('backrooms');
                 } else if (w === 'sample' || w === 'skyblock' || w === 'downloaded') {
@@ -1395,10 +1629,10 @@
                 } else if (w === 'flat' || w === 'creative') {
                     loadWorld('flat_sandbox');
                 } else {
-                    addChatMessage('Unknown world: ' + parts[1] + '. Options: city, backrooms, sample, hills, mountains, flat', 'chat-msg-err');
+                    addChatMessage('Unknown world: ' + parts[1] + '. Options: city, mars, backrooms, sample, hills, mountains, flat', 'chat-msg-err');
                 }
             } else {
-                addChatMessage('Current world: ' + currentWorldType + ' | Use: /world <city|backrooms|sample|hills|mountains|flat>', 'chat-msg-sys');
+                addChatMessage('Current world: ' + currentWorldType + ' | Use: /world <city|mars|backrooms|sample|hills|mountains|flat>', 'chat-msg-sys');
             }
         } else if (cmd.startsWith('/tp')) {
             const parts = cmd.split(' ');
@@ -1411,7 +1645,7 @@
                 addChatMessage('Usage: /tp <x> <y> <z>', 'chat-msg-err');
             }
         } else if (cmd === '/help') {
-            addChatMessage('Commands: /world <city|backrooms|sample|hills|mountains|flat>, /status, /ping, /tp <x> <y> <z>, /clear, /help', 'chat-msg-sys');
+            addChatMessage('Commands: /world <city|mars|backrooms|sample|hills|mountains|flat>, /export, /import, /status, /ping, /tp <x> <y> <z>, /clear, /help', 'chat-msg-sys');
         } else {
             addChatMessage(`[Server] Unknown command: ${cmd}`, 'chat-msg-err');
         }
@@ -1461,11 +1695,15 @@
             player.z += (moveZ / len) * player.speed * dt;
         }
 
+        const isMars = (currentWorldType === 'mars_colony');
+        const jumpSpeed = isMars ? (player.speed * 1.5) : player.speed;
+        const fallSpeed = isMars ? (player.speed * 0.7) : player.speed;
+
         if (keys['Space']) {
-            player.y += player.speed * dt;
+            player.y += jumpSpeed * dt;
         }
         if (keys['ShiftLeft'] || keys['ShiftRight']) {
-            player.y -= player.speed * dt;
+            player.y -= fallSpeed * dt;
         }
 
         if (currentWorldType === 'backrooms') {
@@ -1512,6 +1750,20 @@
             gl.uniform3f(uFogColor, 0.15, 0.14, 0.09);
             gl.uniform1f(uFogNear, 10.0);
             gl.uniform1f(uFogFar, 28.0);
+        } else if (currentWorldType === 'mars_colony') {
+            // Mars Reddish-Butterscotch Sky and Thin Atmospheric Fog
+            gl.clearColor(0.32, 0.14, 0.07, 1.0);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            gl.enable(gl.DEPTH_TEST);
+            gl.enable(gl.CULL_FACE);
+
+            gl.uniform3f(uLightDir, 0.4, 0.9, 0.3);
+            gl.uniform3f(uSunColor, 0.95, 0.90, 0.82);
+            gl.uniform3f(uAmbientColor, 0.45, 0.28, 0.20);
+
+            gl.uniform3f(uFogColor, 0.32, 0.14, 0.07);
+            gl.uniform1f(uFogNear, 20.0);
+            gl.uniform1f(uFogFar, 60.0);
         } else {
             // Bright daylight sky for city, mountains, and hills
             gl.clearColor(0.53, 0.81, 0.98, 1.0);
@@ -1576,6 +1828,117 @@
         gl.drawArrays(gl.TRIANGLES, 0, numVertices);
 
         requestAnimationFrame(render);
+    }
+
+    // ==========================================
+    // .CLCITY BLUEPRINT IMPORT & EXPORT ENGINE
+    // ==========================================
+    function exportClCity() {
+        let name = currentWorldType === 'mars_colony' ? 'Ares_Colony_Prime' :
+                   currentWorldType === 'city' ? 'Metropolis_Downtown' :
+                   currentWorldType;
+        let planet = currentWorldType === 'mars_colony' ? 'mars' : 'earth';
+        let theme = currentWorldType === 'mars_colony' ? 'space_colony' : 'metropolis';
+        let gravity = currentWorldType === 'mars_colony' ? 3.72 : 9.81;
+        let atmosphere = currentWorldType === 'mars_colony' ? 0.01 : 1.0;
+
+        let lines = [];
+        lines.push('# CLUSTER CITY SPECIFICATION v1.0');
+        lines.push(`CLCT 1 ${name} ${planet} ${theme} ${gravity} ${atmosphere} 2026 ${WORLD_W} ${WORLD_H} ${WORLD_D}`);
+        lines.push('');
+
+        let deltas = [];
+        for (let x = 0; x < WORLD_W; x++) {
+            for (let y = 0; y < WORLD_H; y++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    const blockId = getVoxel(x, y, z);
+                    if (blockId > 0) {
+                        deltas.push(`DELTA ${x} ${y} ${z} ${blockId}`);
+                    }
+                }
+            }
+        }
+
+        lines.push(`META splines=0 buildings=0 props=0 deltas=${deltas.length}`);
+        lines.push('');
+        lines.push(deltas.join('\n'));
+
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${name}.clcity`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        addChatMessage(`[Export] Saved blueprint: ${name}.clcity (${deltas.length} active voxels)`, 'chat-msg-sys');
+    }
+
+    function importClCity(text) {
+        try {
+            const lines = text.split(/\r?\n/);
+            let importedDeltas = 0;
+            let targetPlanet = 'earth';
+            let worldName = 'Imported_City';
+
+            voxels.fill(0);
+
+            for (let line of lines) {
+                line = line.trim();
+                if (!line || line.startsWith('#')) continue;
+
+                const tokens = line.split(/\s+/);
+                const tag = tokens[0].toUpperCase();
+
+                if (tag === 'CLCT') {
+                    if (tokens.length >= 4) {
+                        worldName = tokens[2];
+                        targetPlanet = tokens[3].toLowerCase();
+                    }
+                } else if (tag === 'DELTA') {
+                    if (tokens.length >= 5) {
+                        const x = parseInt(tokens[1]);
+                        const y = parseInt(tokens[2]);
+                        const z = parseInt(tokens[3]);
+                        const blockId = parseInt(tokens[4]);
+                        if (x >= 0 && x < WORLD_W && y >= 0 && y < WORLD_H && z >= 0 && z < WORLD_D) {
+                            voxels[vIndex(x, y, z)] = blockId;
+                            importedDeltas++;
+                        }
+                    }
+                }
+            }
+
+            currentWorldType = targetPlanet === 'mars' ? 'mars_colony' : 'city';
+            document.getElementById('val-world').innerText = `Blueprint: ${worldName} (${targetPlanet})`;
+            document.getElementById('val-biome').innerText = `Imported .clcity (${importedDeltas} voxels)`;
+            document.getElementById('val-gravity').innerText = targetPlanet === 'mars' ? '0.38g (3.72 m/s²)' : '1.00g (9.81 m/s²)';
+
+            rebuildWorldMesh();
+            addChatMessage(`[Import] Loaded ${worldName}.clcity (${importedDeltas} voxels, planet: ${targetPlanet})`, 'chat-msg-sys');
+        } catch (err) {
+            addChatMessage(`[Error] Failed to parse .clcity blueprint: ${err.message}`, 'chat-msg-err');
+        }
+    }
+
+    const btnExport = document.getElementById('btn-export-clcity');
+    if (btnExport) btnExport.addEventListener('click', exportClCity);
+
+    const btnImport = document.getElementById('btn-import-clcity');
+    const fileInput = document.getElementById('clcity-file-input');
+    if (btnImport && fileInput) {
+        btnImport.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                importClCity(evt.target.result);
+            };
+            reader.readAsText(file);
+        });
     }
 
     requestAnimationFrame(render);

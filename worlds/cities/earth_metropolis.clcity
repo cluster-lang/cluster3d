@@ -1,0 +1,28 @@
+# CLUSTER CITY SPECIFICATION v1.0
+CLCT 1 Metropolis_Downtown earth metropolis 9.81 1.00 101 48 32 48
+
+# METADATA
+META splines=3 buildings=4 props=6 deltas=2
+
+# TRANSIT & ROADWAY GRAPH
+SPLINE road 18 0 22 47 1 4 2 11
+SPLINE road 0 18 47 22 1 4 2 11
+SPLINE rail 0 10 47 10 1 2 1 4
+
+# ZONED BUILDINGS & ARCHITECTURE
+BUILDING 1 Apex_Tower skyscraper 6 6 9 9 2 16 3 7 flat 3
+BUILDING 2 Suburban_Home brick_house 26 6 8 8 2 2 10 7 pitched 15
+BUILDING 3 Glass_Villa villa 26 26 9 9 2 2 5 7 terrace 3
+BUILDING 4 Civic_Center city_hall 6 26 11 11 2 3 3 7 spire 8
+
+# VEHICLES & PROPS
+PROP 1 starship 40 2 40 0.0 1.0
+PROP 2 airplane 25 1 35 90.0 1.0
+PROP 3 train 20 1 10 0.0 1.0
+PROP 4 bus 19 1 15 0.0 1.0
+PROP 5 car 21 1 25 180.0 1.0
+PROP 6 fountain 10 1 30 0.0 1.0
+
+# SPARSE VOXEL DELTAS
+DELTA 10 4 30 13
+DELTA 20 1 20 12
