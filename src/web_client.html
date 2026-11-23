@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minecraft-Cluster | Pure Cluster Language Voxel Engine</title>
+    <title>Cluster3D | Modern 3D Voxel Game Development Toolkit & Engine</title>
     <style>
         * {
             box-sizing: border-box;
@@ -376,6 +376,131 @@
         #chat-input:focus {
             border-color: #38bdf8;
         }
+
+        /* Viewport Navigation Toolbar & D-Pad */
+        #nav-controls {
+            position: absolute;
+            right: 16px;
+            bottom: 90px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid #334155;
+            backdrop-filter: blur(8px);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 20;
+            pointer-events: auto;
+            user-select: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        .nav-title {
+            font-size: 10px;
+            font-weight: bold;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+        .nav-dpad {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+        .nav-row {
+            display: flex;
+            gap: 3px;
+        }
+        .nav-btn {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+        .nav-btn:hover {
+            background: #38bdf8;
+            color: #0f172a;
+            border-color: #38bdf8;
+        }
+        .nav-actions {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+        }
+        .nav-btn-action {
+            flex: 1;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            padding: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+            transition: all 0.15s;
+        }
+        .nav-btn-action:hover {
+            background: #38bdf8;
+            color: #0f172a;
+        }
+        .nav-modes {
+            display: flex;
+            gap: 4px;
+            width: 100%;
+        }
+        .nav-btn-mode {
+            flex: 1;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            transition: all 0.15s;
+        }
+        .nav-btn-mode.active {
+            background: #38bdf8;
+            color: #0f172a;
+            font-weight: bold;
+        }
+
+        /* Modal Card for Block Creator */
+        #block-creator-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 20px;
+            width: 340px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            color: #e2e8f0;
+        }
+        .modal-card h2 { margin: 0 0 6px 0; font-size: 18px; color: #38bdf8; }
+        .modal-card p { margin: 0 0 16px 0; font-size: 12px; color: #94a3b8; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+        .form-group input[type="text"] {
+            width: 100%; box-sizing: border-box; background: #1e293b; border: 1px solid #475569;
+            color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 13px;
+        }
     </style>
 </head>
 <body>
@@ -385,7 +510,7 @@
     <!-- HUD Top Left -->
     <div id="hud-top-left">
         <div class="hud-title">
-            <span>Minecraft-Cluster</span>
+            <span>Cluster3D Engine</span>
             <span class="badge">v5.10.0 Pure</span>
         </div>
         <div>World: <span id="val-world" class="hud-val" style="color: #38bdf8;">Metropolis City & Creations</span></div>
@@ -415,7 +540,7 @@
 
     <!-- Instructions & World Selector Modal -->
     <div id="instructions-modal">
-        <h1>Pure Cluster Voxel Engine</h1>
+        <h1>Cluster3D Game Development Engine</h1>
         <p>100% Native Cluster Language backend compiled to machine code.<br>Select a world creation below to enter and play.</p>
 
         <!-- World Selection Menu -->
@@ -505,12 +630,70 @@
             <span class="key-cap">T or /</span><span>Chat / Console (/world, /tp, /export)</span>
             <span class="key-cap">ESC</span><span>Switch World / Pause</span>
         </div>
-        <div style="display: flex; gap: 10px; justify-content: center; margin: 12px 0;">
-            <button id="btn-export-clcity" class="btn-tool" title="Download .clcity blueprint specification">💾 Export .clcity</button>
-            <button id="btn-import-clcity" class="btn-tool" title="Load custom .clcity blueprint">📂 Import .clcity</button>
-            <input type="file" id="clcity-file-input" accept=".clcity,.txt" style="display: none;">
+        <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0;">
+            <button id="btn-export-glb" class="btn-tool" style="background: #2563eb; border-color: #60a5fa;" title="Export ready-to-use 3D scene (.glb) directly for Blender, Godot & Unreal">📦 Export .GLB (Blender)</button>
+            <button id="btn-export-obj" class="btn-tool" title="Export Wavefront .OBJ 3D mesh">📄 Export .OBJ</button>
+            <button id="btn-export-clcity" class="btn-tool" title="Download .cl3d / .clcity blueprint specification">💾 Export .cl3d</button>
+            <button id="btn-import-clcity" class="btn-tool" title="Load custom .cl3d / .clcity blueprint">📂 Import .cl3d</button>
+            <button id="btn-new-block-trigger" class="btn-tool" style="background: #059669; border-color: #34d399;" title="Create dynamic custom block with any color">➕ New Block</button>
+            <input type="file" id="clcity-file-input" accept=".clcity,.cl3d,.txt" style="display: none;">
         </div>
         <button id="btn-play" class="btn-start">Enter Metropolis City</button>
+    </div>
+
+    <!-- Viewport Navigation & Camera Controls Overlay -->
+    <div id="nav-controls">
+        <div class="nav-title">VIEWPORT CAMERA</div>
+        <div class="nav-dpad">
+            <button class="nav-btn" id="btn-nav-up" title="Pan Camera Forward / North">▲</button>
+            <div class="nav-row">
+                <button class="nav-btn" id="btn-nav-left" title="Pan Camera Left / West">◄</button>
+                <button class="nav-btn" id="btn-nav-reset" title="Reset Camera Position">●</button>
+                <button class="nav-btn" id="btn-nav-right" title="Pan Camera Right / East">►</button>
+            </div>
+            <button class="nav-btn" id="btn-nav-down" title="Pan Camera Backward / South">▼</button>
+        </div>
+        <div class="nav-actions">
+            <button class="nav-btn-action" id="btn-zoom-in" title="Zoom In (or Mouse Wheel Up)">🔍 +</button>
+            <button class="nav-btn-action" id="btn-zoom-out" title="Zoom Out (or Mouse Wheel Down)">🔍 −</button>
+        </div>
+        <div class="nav-modes">
+            <button class="nav-btn-mode active" id="btn-mode-free" title="Free Walk / Flight Mode">🎮 Free</button>
+            <button class="nav-btn-mode" id="btn-mode-top" title="Top-Down City Planning View">🔄 Top</button>
+            <button class="nav-btn-mode" id="btn-mode-iso" title="45° Isometric City View">📐 Iso</button>
+        </div>
+    </div>
+
+    <!-- Custom Block Creator Modal -->
+    <div id="block-creator-modal">
+        <div class="modal-card">
+            <h2>Create Custom Voxel Block</h2>
+            <p>Add unlimited custom colors and materials for building and AI generation.</p>
+            <div class="form-group">
+                <label>Block Name:</label>
+                <input type="text" id="custom-block-name" value="Neon Cyber Crystal">
+            </div>
+            <div class="form-group">
+                <label>Block Color:</label>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="color" id="custom-block-color" value="#06d6a0" style="width: 50px; height: 36px; border: none; cursor: pointer; border-radius: 4px;">
+                    <span id="custom-block-hex" style="font-family: monospace; color: #38bdf8;">#06d6a0</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Material Preset:</label>
+                <select id="custom-block-type" style="background: #1e293b; color: #fff; padding: 6px; border: 1px solid #475569; border-radius: 4px; width: 100%;">
+                    <option value="solid">Solid Construction</option>
+                    <option value="emissive">Emissive Neon Glow</option>
+                    <option value="glass">Transparent Glass</option>
+                    <option value="metal">Polished Metal</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
+                <button id="btn-cancel-block" class="btn-tool">Cancel</button>
+                <button id="btn-create-block-confirm" class="btn-start" style="padding: 6px 16px; margin: 0;">Add to Palette</button>
+            </div>
+        </div>
     </div>
 
     <!-- Hotbar -->
@@ -2296,6 +2479,384 @@
             reader.readAsText(file);
         });
     }
+
+    // ==========================================
+    // glTF 2.0 (.glb) & Wavefront (.obj) EXPORTERS FOR BLENDER
+    // ==========================================
+    function exportGLB() {
+        const worldName = currentWorldType.toUpperCase() + '_WORLD';
+
+        const positions = [];
+        const normals = [];
+        const colors = [];
+
+        let minX = Infinity, minY = Infinity, minZ = Infinity;
+        let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+
+        const faces = [
+            { dir: [0, 1, 0], norm: [0, 1, 0], typeKey: 'top', quad: [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 1], [1, 1, 0], [0, 1, 0]] },
+            { dir: [0, -1, 0], norm: [0, -1, 0], typeKey: 'bot', quad: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 0], [1, 0, 1], [0, 0, 1]] },
+            { dir: [0, 0, 1], norm: [0, 0, 1], typeKey: 'side', quad: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 0, 1], [1, 1, 1], [0, 1, 1]] },
+            { dir: [0, 0, -1], norm: [0, 0, -1], typeKey: 'side', quad: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]] },
+            { dir: [1, 0, 0], norm: [1, 0, 0], typeKey: 'side', quad: [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 0, 1], [1, 1, 0], [1, 1, 1]] },
+            { dir: [-1, 0, 0], norm: [-1, 0, 0], typeKey: 'side', quad: [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 0, 0], [0, 1, 1], [0, 1, 0]] }
+        ];
+
+        for (let x = 0; x < WORLD_W; x++) {
+            for (let y = 0; y < WORLD_H; y++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    const blockId = getVoxel(x, y, z);
+                    if (blockId === 0) continue;
+                    const def = BLOCK_DEFS[blockId] || BLOCK_DEFS[10];
+
+                    for (let f = 0; f < 6; f++) {
+                        const face = faces[f];
+                        const nx = x + face.dir[0], ny = y + face.dir[1], nz = z + face.dir[2];
+                        const neighbor = getVoxel(nx, ny, nz);
+                        if (neighbor === 0 || (neighbor === 7 && blockId !== 7)) {
+                            const col = def[face.typeKey];
+                            for (let v = 0; v < 6; v++) {
+                                const pt = face.quad[v];
+                                const px = x + pt[0], py = y + pt[1], pz = z + pt[2];
+                                positions.push(px, py, pz);
+                                normals.push(face.norm[0], face.norm[1], face.norm[2]);
+                                colors.push(col[0], col[1], col[2]);
+
+                                if (px < minX) minX = px; if (px > maxX) maxX = px;
+                                if (py < minY) minY = py; if (py > maxY) maxY = py;
+                                if (pz < minZ) minZ = pz; if (pz > maxZ) maxZ = pz;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        const totalVerts = positions.length / 3;
+        if (totalVerts === 0) {
+            addChatMessage('[Export Error] No active voxels to export', 'chat-msg-err');
+            return;
+        }
+
+        const posBytes = totalVerts * 3 * 4;
+        const normBytes = totalVerts * 3 * 4;
+        const colBytes = totalVerts * 3 * 4;
+        const totalBinBytes = posBytes + normBytes + colBytes;
+
+        const binBuffer = new ArrayBuffer(totalBinBytes);
+        const f32View = new Float32Array(binBuffer);
+
+        let offsetFloats = 0;
+        f32View.set(positions, offsetFloats); offsetFloats += positions.length;
+        f32View.set(normals, offsetFloats); offsetFloats += normals.length;
+        f32View.set(colors, offsetFloats); offsetFloats += colors.length;
+
+        const gltf = {
+            asset: { version: "2.0", generator: "Cluster3D Game Engine (Pure Cluster)" },
+            scene: 0,
+            scenes: [{ name: "Scene", nodes: [0] }],
+            nodes: [{ name: worldName, mesh: 0 }],
+            meshes: [{
+                name: "City_Mesh",
+                primitives: [{
+                    attributes: {
+                        POSITION: 0,
+                        NORMAL: 1,
+                        COLOR_0: 2
+                    },
+                    material: 0
+                }]
+            }],
+            materials: [{
+                name: "City_PBR_Material",
+                pbrMetallicRoughness: {
+                    baseColorFactor: [1.0, 1.0, 1.0, 1.0],
+                    metallicFactor: 0.1,
+                    roughnessFactor: 0.6
+                }
+            }],
+            accessors: [
+                {
+                    bufferView: 0,
+                    byteOffset: 0,
+                    componentType: 5126,
+                    count: totalVerts,
+                    type: "VEC3",
+                    max: [maxX, maxY, maxZ],
+                    min: [minX, minY, minZ]
+                },
+                {
+                    bufferView: 1,
+                    byteOffset: 0,
+                    componentType: 5126,
+                    count: totalVerts,
+                    type: "VEC3"
+                },
+                {
+                    bufferView: 2,
+                    byteOffset: 0,
+                    componentType: 5126,
+                    count: totalVerts,
+                    type: "VEC3"
+                }
+            ],
+            bufferViews: [
+                { buffer: 0, byteOffset: 0, byteLength: posBytes, target: 34962 },
+                { buffer: 0, byteOffset: posBytes, byteLength: normBytes, target: 34962 },
+                { buffer: 0, byteOffset: posBytes + normBytes, byteLength: colBytes, target: 34962 }
+            ],
+            buffers: [{ byteLength: totalBinBytes }]
+        };
+
+        const jsonString = JSON.stringify(gltf);
+        const jsonPadding = (4 - (jsonString.length % 4)) % 4;
+        const paddedJson = jsonString + ' '.repeat(jsonPadding);
+        const jsonLength = paddedJson.length;
+
+        const glbLength = 12 + 8 + jsonLength + 8 + totalBinBytes;
+        const glbBuffer = new ArrayBuffer(glbLength);
+        const glbDataView = new DataView(glbBuffer);
+        const glbUint8View = new Uint8Array(glbBuffer);
+
+        glbDataView.setUint32(0, 0x46546C67, true);
+        glbDataView.setUint32(4, 2, true);
+        glbDataView.setUint32(8, glbLength, true);
+
+        glbDataView.setUint32(12, jsonLength, true);
+        glbDataView.setUint32(16, 0x4E4F534A, true);
+        for (let i = 0; i < jsonLength; i++) {
+            glbUint8View[20 + i] = paddedJson.charCodeAt(i);
+        }
+
+        const binHeaderOffset = 20 + jsonLength;
+        glbDataView.setUint32(binHeaderOffset, totalBinBytes, true);
+        glbDataView.setUint32(binHeaderOffset + 4, 0x004E4942, true);
+        glbUint8View.set(new Uint8Array(binBuffer), binHeaderOffset + 8);
+
+        const blob = new Blob([glbBuffer], { type: 'model/gltf-binary' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${currentWorldType}.glb`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        addChatMessage(`[glTF Export] Downloaded ${currentWorldType}.glb (${(glbLength / 1024).toFixed(1)} KB, ${totalVerts.toLocaleString()} vertices) ready for Blender!`, 'chat-msg-sys');
+    }
+
+    function exportOBJ() {
+        let lines = [];
+        lines.push('# Cluster3D Wavefront OBJ Exporter');
+        lines.push(`# World: ${currentWorldType}`);
+        lines.push(`o ${currentWorldType}_mesh`);
+
+        let vCount = 0;
+        for (let x = 0; x < WORLD_W; x++) {
+            for (let y = 0; y < WORLD_H; y++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    const blockId = getVoxel(x, y, z);
+                    if (blockId === 0) continue;
+                    lines.push(`v ${x} ${y} ${z}`);
+                    lines.push(`v ${x+1} ${y} ${z}`);
+                    lines.push(`v ${x+1} ${y+1} ${z}`);
+                    lines.push(`v ${x} ${y+1} ${z}`);
+                    lines.push(`v ${x} ${y} ${z+1}`);
+                    lines.push(`v ${x+1} ${y} ${z+1}`);
+                    lines.push(`v ${x+1} ${y+1} ${z+1}`);
+                    lines.push(`v ${x} ${y+1} ${z+1}`);
+                    const b = vCount;
+                    lines.push(`f ${b+1} ${b+2} ${b+3} ${b+4}`);
+                    lines.push(`f ${b+6} ${b+5} ${b+8} ${b+7}`);
+                    lines.push(`f ${b+4} ${b+3} ${b+7} ${b+8}`);
+                    lines.push(`f ${b+5} ${b+6} ${b+2} ${b+1}`);
+                    lines.push(`f ${b+2} ${b+6} ${b+7} ${b+3}`);
+                    lines.push(`f ${b+5} ${b+1} ${b+4} ${b+8}`);
+                    vCount += 8;
+                }
+            }
+        }
+
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${currentWorldType}.obj`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        addChatMessage(`[OBJ Export] Downloaded ${currentWorldType}.obj (${vCount.toLocaleString()} vertices)`, 'chat-msg-sys');
+    }
+
+    // ==========================================
+    // VIEWPORT NAVIGATION CONTROLS & CAMERA MODES
+    // ==========================================
+    const btnNavUp = document.getElementById('btn-nav-up');
+    const btnNavDown = document.getElementById('btn-nav-down');
+    const btnNavLeft = document.getElementById('btn-nav-left');
+    const btnNavRight = document.getElementById('btn-nav-right');
+    const btnNavReset = document.getElementById('btn-nav-reset');
+    const btnZoomIn = document.getElementById('btn-zoom-in');
+    const btnZoomOut = document.getElementById('btn-zoom-out');
+
+    if (btnNavUp) btnNavUp.addEventListener('click', () => {
+        player.z -= 6.0 * Math.cos(player.yaw);
+        player.x -= 6.0 * Math.sin(player.yaw);
+    });
+    if (btnNavDown) btnNavDown.addEventListener('click', () => {
+        player.z += 6.0 * Math.cos(player.yaw);
+        player.x += 6.0 * Math.sin(player.yaw);
+    });
+    if (btnNavLeft) btnNavLeft.addEventListener('click', () => {
+        player.x -= 6.0 * Math.cos(player.yaw);
+        player.z += 6.0 * Math.sin(player.yaw);
+    });
+    if (btnNavRight) btnNavRight.addEventListener('click', () => {
+        player.x += 6.0 * Math.cos(player.yaw);
+        player.z -= 6.0 * Math.sin(player.yaw);
+    });
+    if (btnNavReset) btnNavReset.addEventListener('click', () => {
+        player.x = 48.5; player.y = 12.0; player.z = 32.0;
+        player.pitch = -0.15; player.yaw = 0.0;
+        addChatMessage('[Camera] Reset to Central City vantage point', 'chat-msg-sys');
+    });
+
+    function zoomCamera(amount) {
+        const dir = getLookingVector();
+        player.x += dir[0] * amount;
+        player.y += dir[1] * amount;
+        player.z += dir[2] * amount;
+        player.y = Math.max(1.5, Math.min(WORLD_H + 25.0, player.y));
+    }
+
+    if (btnZoomIn) btnZoomIn.addEventListener('click', () => zoomCamera(6.0));
+    if (btnZoomOut) btnZoomOut.addEventListener('click', () => zoomCamera(-6.0));
+
+    window.addEventListener('wheel', (e) => {
+        const zoomStep = e.deltaY > 0 ? -2.5 : 2.5;
+        zoomCamera(zoomStep);
+    }, { passive: true });
+
+    const btnModeFree = document.getElementById('btn-mode-free');
+    const btnModeTop = document.getElementById('btn-mode-top');
+    const btnModeIso = document.getElementById('btn-mode-iso');
+
+    function setActiveModeBtn(activeBtn) {
+        [btnModeFree, btnModeTop, btnModeIso].forEach(b => { if (b) b.classList.remove('active'); });
+        if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    if (btnModeFree) btnModeFree.addEventListener('click', () => {
+        setActiveModeBtn(btnModeFree);
+        player.pitch = -0.05;
+        isFlying = true;
+        addChatMessage('[View] Free Exploration / Flight Mode', 'chat-msg-sys');
+    });
+
+    if (btnModeTop) btnModeTop.addEventListener('click', () => {
+        setActiveModeBtn(btnModeTop);
+        player.pitch = -Math.PI / 2 + 0.02;
+        player.yaw = 0.0;
+        player.y = 52.0;
+        isFlying = true;
+        addChatMessage('[View] Top-Down City Planner View', 'chat-msg-sys');
+    });
+
+    if (btnModeIso) btnModeIso.addEventListener('click', () => {
+        setActiveModeBtn(btnModeIso);
+        player.pitch = -Math.PI / 5;
+        player.yaw = Math.PI / 4;
+        player.x = 20.0;
+        player.z = 20.0;
+        player.y = 42.0;
+        isFlying = true;
+        addChatMessage('[View] 45° Isometric City View', 'chat-msg-sys');
+    });
+
+    // ==========================================
+    // UNLIMITED CUSTOM BLOCKS & DYNAMIC PALETTE
+    // ==========================================
+    let nextCustomBlockId = 31;
+    const btnNewBlockTrigger = document.getElementById('btn-new-block-trigger');
+    const blockCreatorModal = document.getElementById('block-creator-modal');
+    const btnCancelBlock = document.getElementById('btn-cancel-block');
+    const btnCreateBlockConfirm = document.getElementById('btn-create-block-confirm');
+    const inputBlockColor = document.getElementById('custom-block-color');
+    const spanBlockHex = document.getElementById('custom-block-hex');
+    const inputBlockName = document.getElementById('custom-block-name');
+    const selectBlockType = document.getElementById('custom-block-type');
+
+    if (inputBlockColor && spanBlockHex) {
+        inputBlockColor.addEventListener('input', (e) => {
+            spanBlockHex.innerText = e.target.value;
+        });
+    }
+
+    if (btnNewBlockTrigger && blockCreatorModal) {
+        btnNewBlockTrigger.addEventListener('click', () => {
+            blockCreatorModal.style.display = 'flex';
+        });
+    }
+
+    if (btnCancelBlock && blockCreatorModal) {
+        btnCancelBlock.addEventListener('click', () => {
+            blockCreatorModal.style.display = 'none';
+        });
+    }
+
+    function hexToRgb(hex) {
+        const c = parseInt(hex.replace('#', ''), 16);
+        return [
+            ((c >> 16) & 255) / 255.0,
+            ((c >> 8) & 255) / 255.0,
+            (c & 255) / 255.0
+        ];
+    }
+
+    if (btnCreateBlockConfirm && blockCreatorModal) {
+        btnCreateBlockConfirm.addEventListener('click', () => {
+            const name = inputBlockName.value.trim() || 'Custom Block';
+            const hex = inputBlockColor.value || '#06d6a0';
+            const baseRgb = hexToRgb(hex);
+            const blockId = nextCustomBlockId++;
+
+            const topCol = [Math.min(1.0, baseRgb[0] * 1.15), Math.min(1.0, baseRgb[1] * 1.15), Math.min(1.0, baseRgb[2] * 1.15)];
+            const sideCol = [baseRgb[0], baseRgb[1], baseRgb[2]];
+            const botCol = [baseRgb[0] * 0.75, baseRgb[1] * 0.75, baseRgb[2] * 0.75];
+
+            BLOCK_DEFS[blockId] = {
+                name: name,
+                top: topCol,
+                side: sideCol,
+                bot: botCol
+            };
+
+            const hotbar = document.getElementById('hotbar');
+            if (hotbar) {
+                const slot = document.createElement('div');
+                slot.className = 'hotbar-slot';
+                slot.setAttribute('data-id', blockId);
+                slot.title = name;
+                slot.innerHTML = `<span class="slot-num">+</span><div class="block-preview" style="background: ${hex}; box-shadow: 0 0 6px ${hex};"></div>`;
+                slot.addEventListener('click', () => selectHotbarSlot(blockId));
+                hotbar.appendChild(slot);
+            }
+
+            selectHotbarSlot(blockId);
+            blockCreatorModal.style.display = 'none';
+            addChatMessage(`[New Block Created] Added "${name}" (ID: ${blockId}, Color: ${hex}) to your building palette!`, 'chat-msg-sys');
+        });
+    }
+
+    const btnExportGLB = document.getElementById('btn-export-glb');
+    if (btnExportGLB) btnExportGLB.addEventListener('click', exportGLB);
+
+    const btnExportOBJ = document.getElementById('btn-export-obj');
+    if (btnExportOBJ) btnExportOBJ.addEventListener('click', exportOBJ);
+
 
     requestAnimationFrame(render);
     </script>

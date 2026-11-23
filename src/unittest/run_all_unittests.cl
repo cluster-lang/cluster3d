@@ -44,10 +44,11 @@ import "test_eventmanager" as t_em
 import "test_gameui" as t_gui
 import "test_keycode" as t_kc
 import "test_clcity" as t_clc
+import "test_export" as t_exp
 
 fn main() -> int:
     println("==================================================")
-    println("Minecraft-Cluster Complete Unit Test Suite")
+    println("Cluster3D Complete Unit Test Suite")
     println("100% Pure Cluster Language Engine Verification")
     println("==================================================")
 
@@ -102,6 +103,7 @@ fn main() -> int:
     t_gui.run_test_gameui(tr)
     t_kc.run_test_keycode(tr)
     t_clc.run_test_clcity(tr)
+    t_exp.run_test_export(tr)
 
     let all_passed: bool = t.test_runner_summary(tr)
     if all_passed:

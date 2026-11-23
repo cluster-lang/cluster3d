@@ -1,10 +1,10 @@
-# 🎮 Minecraft-Cluster: Pure Cluster Language Voxel Game Engine
+# 🎮 Cluster3D: Modern 3D Voxel Game Development Toolkit & Engine
 
-> **A 100% Pure Cluster Language voxel sandbox game engine**, cleanly translated from Luanti/Minetest into native Cluster (`.cl`).
+> **A 100% Pure Cluster Language 3D voxel game engine and development toolkit**, delivering high-performance spatial world building, .cl3d/.clcity city creation, AI level design, and native glTF/OBJ export for Blender.
 
 [![Pure Cluster](https://img.shields.io/badge/Language-Pure%20Cluster%20(.cl)-6366f1.svg)](https://github.com/cluster-lang)
 [![Subsystems](https://img.shields.io/badge/Subsystems-12%20%2F%2012%20Complete-10b981.svg)](https://github.com/cluster-lang)
-[![Tests Passing](https://img.shields.io/badge/Unit%20Tests-96%20%2F%2096%20Passing-10b981.svg)](https://github.com/cluster-lang)
+[![Tests Passing](https://img.shields.io/badge/Unit%20Tests-116%20%2F%20116%20Passing-10b981.svg)](https://github.com/cluster-lang)
 [![Zero C-ABI](https://img.shields.io/badge/Foreign%20Bridges-Zero%20(Pure)-0ea5e9.svg)](https://github.com/cluster-lang)
 [![License: CCFL-2.0](https://img.shields.io/badge/License-CCFL--2.0-blue.svg)](LICENSE)
 
@@ -12,7 +12,7 @@
 
 ## 🌟 Overview
 
-`minecraft-cluster` is a complete, native voxel game engine written from scratch in pure **Cluster Language**. It delivers a high-performance voxel world architecture with zero external foreign bridges (`cl-bindgen`), zero C/C++ runtime dependencies, and zero interpreter glue.
+`cluster3d` is a complete, native 3D voxel game engine and world-building toolkit written from scratch in pure **Cluster Language**. It delivers a high-performance voxel world architecture with zero external foreign bridges (`cl-bindgen`), zero C/C++ runtime dependencies, and zero interpreter glue.
 
 Every single subsystem—spatial mathematics, 3D DDA raycasting, AABB continuous collisions, octree-stride chunk management, procedural heightmap terrain generation, daylight and torchlight flood propagation, item containers, 3x3 recipe crafting, server-client binary networking, entity management, and user interfaces—is authored directly in pure `.cl`.
 

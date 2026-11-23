@@ -1,8 +1,8 @@
 [package]
-name = "minecraft-cluster"
-version = "0.1.0"
+name = "cluster3d"
+version = "0.2.0"
 authors = ["zk-mohammad <zk-mohammad@proton.me>"]
-description = "Pure Cluster Language port of the Luanti/Minetest voxel game engine"
+description = "Cluster3D: Modern 3D Voxel Game Development Toolkit & Engine in Pure Cluster Language"
 license = "CCFL-2.0"
 
 [entry]

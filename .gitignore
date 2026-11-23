@@ -21,6 +21,7 @@ __pycache__/
 Thumbs.db
 local_test_server
 
-# Large Minecraft world archives
-worlds/minecraft_cities/**/*.mca
-worlds/minecraft_cities/**/*.zip
+# Large world binary archives & symlinks
+worlds/imported_cities/**/*.mca
+worlds/imported_cities/**/*.zip
+worlds/minecraft_cities

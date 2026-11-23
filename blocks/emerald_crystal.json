@@ -1,0 +1,14 @@
+{
+  "id": 35,
+  "name": "Emerald Crystal",
+  "category": "decorative",
+  "colors": {
+    "top": [0.10, 0.75, 0.35],
+    "side": [0.08, 0.65, 0.30],
+    "bottom": [0.06, 0.55, 0.25],
+    "hex": "#10b981"
+  },
+  "physics": { "is_solid": true, "is_transparent": true, "light_emission": 8 },
+  "pbr_material": { "roughness": 0.1, "metallic": 0.1, "transmission": 0.85, "emissive_intensity": 0.5 },
+  "description": "Luminescent green mineral crystal for treasury vaults, park monuments, and magical architecture."
+}

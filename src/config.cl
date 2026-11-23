@@ -1,9 +1,9 @@
 // Pure Cluster Engine Configuration
-// Translated from Luanti src/config.h
+// Cluster3D: Modern 3D Voxel Game Development Toolkit & Engine
 
-const PROJECT_NAME: string = "Minecraft-Cluster"
-const PROJECT_NAME_C: string = "minecraft-cluster"
-const STATIC_SHAREDIR: string = "/usr/share/minetest"
+const PROJECT_NAME: string = "Cluster3D"
+const PROJECT_NAME_C: string = "cluster3d"
+const STATIC_SHAREDIR: string = "/usr/share/cluster3d"
 const BUILD_TYPE: string = "Release"
 const USE_CURSES: bool = false
 const USE_SOUND: bool = true

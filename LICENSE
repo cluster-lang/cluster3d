@@ -16,7 +16,7 @@ of the Software (including for academic, educational, or research purposes) stri
 requires prior written permission and explicit authorization from the copyright holder.
 
 2. SERVICE INTEGRITY, ANTI-TAMPERING & CANONICAL DISTRIBUTION:
-The Minecraft-Cluster voxel engine architecture, math modules, map generation,
+The Cluster3D voxel engine architecture, math modules, map generation,
 voxel manipulators, client, server, and networking runtime belong exclusively to
 Mohammad Zaid (GitHub: zk-mohammad) and the official Cluster Organization
 (https://github.com/cluster-lang).

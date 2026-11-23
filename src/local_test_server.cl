@@ -9,18 +9,18 @@ import "defaultsettings" as def_st
 import "world_loader" as wld
 
 fn get_html_payload() -> string:
-    let mut content: string = read_file("/media/alamgir-zk/debian13-hdd/alamgir-zk/zk-company/CLUSTER-GAME/minecraft-cluster/src/web_client.html")
+    let mut content: string = read_file("/media/alamgir-zk/debian13-hdd/alamgir-zk/zk-company/CLUSTER-GAME/cluster3d/src/web_client.html")
     if len(content) == 0 or content == "Error: File not found":
-        content = read_file("/media/alamgir-zk/debian13-hdd/alamgir-zk/zk-company/minecraft-cluster/src/web_client.html")
+        content = read_file("/media/alamgir-zk/debian13-hdd/alamgir-zk/zk-company/CLUSTER-GAME/minecraft-cluster/src/web_client.html")
     if len(content) == 0 or content == "Error: File not found":
         content = read_file("src/web_client.html")
     if len(content) == 0 or content == "Error: File not found":
-        content = "<!DOCTYPE html><html><head><title>Minecraft-Cluster</title></head><body style='background:#111;color:#fff;font-family:sans-serif;padding:40px;'><h1>Minecraft-Cluster Server Online</h1><p>Pure Cluster Language Engine running on port 8080.</p></body></html>"
+        content = "<!DOCTYPE html><html><head><title>Cluster3D</title></head><body style='background:#111;color:#fff;font-family:sans-serif;padding:40px;'><h1>Cluster3D Engine Online</h1><p>Pure Cluster Language Engine running on port 8080.</p></body></html>"
     return content
 
 fn main() -> int:
     println("=================================================================")
-    println("    MINECRAFT-CLUSTER | LOCALHOST INTERACTIVE TEST SERVER        ")
+    println("      CLUSTER3D | 3D GAME DEVELOPMENT TOOLKIT & ENGINE           ")
     println("=================================================================")
     println("Engine Banner : " + cfg.get_project_name() + " " + ver.get_version_string())
     println("Engine Build  : Pure Cluster Language Native (" + ver.get_version_hash() + ")")
@@ -49,9 +49,9 @@ fn main() -> int:
     srv.server_step(server_inst, 0.05)
 
     println("Voxel Engine  : Bootstrapped successfully (TPS target: 20)")
-    println("Active Worlds : Metropolis Voxel City, Mars Space Colony (Starship Base), Backrooms, Skyblock, Hills, Mountains, Flatland")
-    println("City Formats  : .clcity Native Blueprint Serializer & Parser Active")
-    println("Controls      : Right-Click or F/E to Place Blocks | Left-Click or Q to Dig | R to Pick | 💾/📂 Blueprint")
+    println("Active Worlds : Metropolis Voxel City, Mars Space Colony, London City, Backrooms, Skyblock, Hills, Mountains, Flatland")
+    println("3D Exporters  : glTF 2.0 (.glb) & Wavefront (.obj) for Blender Active")
+    println("City Formats  : .cl3d / .clcity Native Blueprint Serializer Active")
     println("Web Sandbox   : Loading HTML5 / WebGL client interface...")
 
     let html: string = get_html_payload()

@@ -1,0 +1,14 @@
+{
+  "id": 34,
+  "name": "Dark Obsidian",
+  "category": "construction",
+  "colors": {
+    "top": [0.12, 0.08, 0.16],
+    "side": [0.09, 0.06, 0.13],
+    "bottom": [0.06, 0.04, 0.09],
+    "hex": "#1e1b4b"
+  },
+  "physics": { "is_solid": true, "is_transparent": false, "light_emission": 0 },
+  "pbr_material": { "roughness": 0.2, "metallic": 0.4, "emissive_intensity": 0.0 },
+  "description": "Reflective deep obsidian glass block for modern skyscraper bases and sleek dark architecture."
+}

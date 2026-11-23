@@ -1,0 +1,14 @@
+{
+  "id": 33,
+  "name": "White Marble",
+  "category": "construction",
+  "colors": {
+    "top": [0.94, 0.95, 0.96],
+    "side": [0.88, 0.89, 0.91],
+    "bottom": [0.82, 0.83, 0.85],
+    "hex": "#f1f5f9"
+  },
+  "physics": { "is_solid": true, "is_transparent": false, "light_emission": 0 },
+  "pbr_material": { "roughness": 0.25, "metallic": 0.05, "emissive_intensity": 0.0 },
+  "description": "Luxurious polished Carrara marble for civic monuments, government palaces, and hotel lobbies."
+}
