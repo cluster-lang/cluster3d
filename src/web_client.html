@@ -577,6 +577,7 @@
             <span class="badge">v5.10.0 Pure</span>
         </div>
         <div>World: <span id="val-world" class="hud-val" style="color: #38bdf8;">Metropolis City & Creations</span></div>
+        <div>Biome: <span id="val-biome" class="hud-val" style="color: #a78bfa;">Downtown Metropolis</span></div>
         <div>XYZ: <span id="val-pos" class="hud-val">20.5, 2.0, 20.5</span></div>
         <div>Target: <span id="val-target" class="hud-val">None</span></div>
         <div>Face: <span id="val-face" class="hud-val" style="color: #facc15;">None</span></div>
@@ -606,7 +607,7 @@
     <div id="instructions-modal">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <h1 style="margin: 0; font-size: 22px;">Cluster3D Game Development Engine</h1>
-            <button id="btn-modal-close" style="background: #334155; border: 1px solid #64748b; color: #fff; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-size: 13px; font-weight: bold; transition: all 0.2s;" title="Close panel and inspect 3D viewport">✕ Close</button>
+            <button id="btn-modal-close" style="background: #334155; border: 1px solid #64748b; color: #fff; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-size: 13px; font-weight: bold; transition: all 0.2s;" onclick="document.getElementById('instructions-modal').style.display='none';" title="Close panel and inspect 3D viewport">✕ Close</button>
         </div>
         <p style="margin-top: 0;">100% Native Cluster Language backend compiled to machine code.<br>Select a world creation below to enter and play.</p>
 
@@ -706,7 +707,7 @@
             <button id="btn-new-block-trigger" class="btn-tool" style="background: #059669; border-color: #34d399;" title="Create dynamic custom block with any color">➕ New Block</button>
             <input type="file" id="clcity-file-input" accept=".clcity,.cl3d,.cld,.txt" style="display: none;">
         </div>
-        <button id="btn-play" class="btn-start">Enter Metropolis City</button>
+        <button id="btn-play" class="btn-start" onclick="document.getElementById('instructions-modal').style.display='none';">Enter Metropolis City</button>
     </div>
 
     <!-- Viewport Navigation & Camera Controls Overlay -->
@@ -794,6 +795,12 @@
     </div>
 
     <script>
+    // Safe HUD text updater (prevents missing DOM ID runtime crashes)
+    function setHudText(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.innerText = text;
+    }
+
     // --- 3D VOXEL WEBGL ENGINE ---
     const canvas = document.getElementById('viewport');
     const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
@@ -1194,8 +1201,8 @@
             // ==========================================
             // PRE-BUILT METROPOLIS CITY (MASSIVE 96x96 SKYLINE)
             // ==========================================
-            document.getElementById('val-world').innerText = 'Metropolis Voxel City (Massive 96x96 Skyline)';
-            document.getElementById('val-biome').innerText = 'Downtown Metropolis & River Thames Embankment';
+            setHudText('val-world', 'Metropolis Voxel City (Massive 96x96 Skyline)');
+            setHudText('val-biome', 'Downtown Metropolis & River Thames Embankment');
 
             // 1. Bedrock across full 96x96 world (y = 0)
             fillBox(0, 0, 0, WORLD_W - 1, 0, WORLD_D - 1, 4);
@@ -1588,14 +1595,14 @@
             isFlying = true;
 
             selectHotbarSlot(10);
-            document.getElementById('val-gravity').innerText = '1.00g (9.81 m/s²)';
+            setHudText('val-gravity', '1.00g (9.81 m/s²)');
         } else if (worldType === 'london_city') {
             // ==========================================
             // DOWNLOADED MINECRAFT JAVA CITY: CITY OF LONDON & ST PAUL'S (96x96)
             // ==========================================
-            document.getElementById('val-world').innerText = "City of London (Minecraft Java World: St Paul's)";
-            document.getElementById('val-biome').innerText = "City of London, Fleet St & Thames Embankment";
-            document.getElementById('val-gravity').innerText = "1.00g (9.81 m/s²)";
+            setHudText('val-world', "City of London (Minecraft Java World: St Paul's)");
+            setHudText('val-biome', "City of London, Fleet St & Thames Embankment");
+            setHudText('val-gravity', "1.00g (9.81 m/s²)");
 
             // 1. Bedrock across full world
             fillBox(0, 0, 0, WORLD_W - 1, 0, WORLD_D - 1, 4);
@@ -1777,9 +1784,9 @@
 
             selectHotbarSlot(10);
         } else if (worldType === 'mars_colony') {
-            document.getElementById('val-world').innerText = 'Mars Space Colony (Starship Base & Biodomes)';
-            document.getElementById('val-biome').innerText = 'Ares Vallis Prime (0.38g Floaty Gravity)';
-            document.getElementById('val-gravity').innerText = '0.38g (3.72 m/s²)';
+            setHudText('val-world', 'Mars Space Colony (Starship Base & Biodomes)');
+            setHudText('val-biome', 'Ares Vallis Prime (0.38g Floaty Gravity)');
+            setHudText('val-gravity', '0.38g (3.72 m/s²)');
 
             fillBox(0, 0, 0, WORLD_W - 1, 0, WORLD_D - 1, 4);
             for (let x = 0; x < WORLD_W; x++) {
@@ -1868,8 +1875,8 @@
 
             selectHotbarSlot(20);
         } else if (worldType === 'backrooms') {
-            document.getElementById('val-world').innerText = 'worlds/backrooms (75abac35c7.zip)';
-            document.getElementById('val-biome').innerText = 'Level 0: The Lobby (Mono-yellow)';
+            setHudText('val-world', 'worlds/backrooms (75abac35c7.zip)');
+            setHudText('val-biome', 'Level 0: The Lobby (Mono-yellow)');
 
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
@@ -1902,8 +1909,8 @@
             player.x = 16.5; player.y = 1.8; player.z = 16.5;
             selectHotbarSlot(10);
         } else if (worldType === 'sample_world') {
-            document.getElementById('val-world').innerText = 'worlds/sample_world (Skyblock)';
-            document.getElementById('val-biome').innerText = 'Skyblock Void (Seed: 90003)';
+            setHudText('val-world', 'worlds/sample_world (Skyblock)');
+            setHudText('val-biome', 'Skyblock Void (Seed: 90003)');
             const cx = Math.floor(WORLD_W / 2);
             const cz = Math.floor(WORLD_D / 2);
             for (let x = cx - 5; x <= cx + 5; x++) {
@@ -1921,8 +1928,8 @@
             player.x = cx + 0.5; player.y = 10.0; player.z = cz + 0.5;
             selectHotbarSlot(10);
         } else if (worldType === 'classic_hills') {
-            document.getElementById('val-world').innerText = 'Classic Hills (Mapgen V6)';
-            document.getElementById('val-biome').innerText = 'Voxel Plains (Seed: 42)';
+            setHudText('val-world', 'Classic Hills (Mapgen V6)');
+            setHudText('val-biome', 'Voxel Plains (Seed: 42)');
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
                     const h = Math.floor(5 + 4.0 * Math.sin(x * 0.15) * Math.cos(z * 0.15) + 2.0 * Math.sin((x+z)*0.1));
@@ -1936,8 +1943,8 @@
             player.x = 48.0; player.y = 14.0; player.z = 48.0;
             selectHotbarSlot(10);
         } else if (worldType === 'extreme_mountains') {
-            document.getElementById('val-world').innerText = 'Extreme Mountains (Mapgen V7)';
-            document.getElementById('val-biome').innerText = 'Alpine Summits (Seed: 777)';
+            setHudText('val-world', 'Extreme Mountains (Mapgen V7)');
+            setHudText('val-biome', 'Alpine Summits (Seed: 777)');
             const midX = Math.floor(WORLD_W / 2);
             const midZ = Math.floor(WORLD_D / 2);
             for (let x = 0; x < WORLD_W; x++) {
@@ -1956,8 +1963,8 @@
             player.x = midX; player.y = 28.0; player.z = midZ;
             selectHotbarSlot(10);
         } else if (worldType === 'flat_sandbox') {
-            document.getElementById('val-world').innerText = 'Flatland Sandbox (Creative)';
-            document.getElementById('val-biome').innerText = 'Flat Plains (Seed: 100)';
+            setHudText('val-world', 'Flatland Sandbox (Creative)');
+            setHudText('val-biome', 'Flat Plains (Seed: 100)');
             fillBox(0, 0, 0, WORLD_W - 1, 0, WORLD_D - 1, 4);
             fillBox(0, 1, 0, WORLD_W - 1, 1, WORLD_D - 1, 3);
             fillBox(0, 2, 0, WORLD_W - 1, 2, WORLD_D - 1, 2);
@@ -1967,7 +1974,7 @@
         }
 
         if (worldType !== 'mars_colony') {
-            document.getElementById('val-gravity').innerText = worldType === 'backrooms' ? '1.00g (Liminal)' : '1.00g (9.81 m/s²)';
+            setHudText('val-gravity', worldType === 'backrooms' ? '1.00g (Liminal)' : '1.00g (9.81 m/s²)');
         }
 
         rebuildWorldMesh();
@@ -2889,9 +2896,9 @@
             }
 
             currentWorldType = targetPlanet === 'mars' ? 'mars_colony' : 'city';
-            document.getElementById('val-world').innerText = `Blueprint: ${worldName} (${targetPlanet})`;
-            document.getElementById('val-biome').innerText = `Imported .clcity (${importedDeltas} voxels)`;
-            document.getElementById('val-gravity').innerText = targetPlanet === 'mars' ? '0.38g (3.72 m/s²)' : '1.00g (9.81 m/s²)';
+            setHudText('val-world', `Blueprint: ${worldName} (${targetPlanet})`);
+            setHudText('val-biome', `Imported .clcity (${importedDeltas} voxels)`);
+            setHudText('val-gravity', targetPlanet === 'mars' ? '0.38g (3.72 m/s²)' : '1.00g (9.81 m/s²)');
 
             rebuildWorldMesh();
             addChatMessage(`[Import] Loaded ${worldName}.clcity (${importedDeltas} voxels, planet: ${targetPlanet})`, 'chat-msg-sys');
