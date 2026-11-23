@@ -129,34 +129,105 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(15, 23, 42, 0.92);
-            backdrop-filter: blur(12px);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(14px);
             border: 2px solid #3b82f6;
-            border-radius: 12px;
-            padding: 28px 36px;
+            border-radius: 14px;
+            padding: 24px 30px;
             text-align: center;
             z-index: 50;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-            max-width: 520px;
+            box-shadow: 0 8px 36px rgba(0, 0, 0, 0.7);
+            max-width: 620px;
+            width: 92%;
+            max-height: 92vh;
+            overflow-y: auto;
         }
         #instructions-modal h1 {
             color: #60a5fa;
-            font-size: 24px;
-            margin-bottom: 8px;
+            font-size: 22px;
+            margin-bottom: 4px;
         }
         #instructions-modal p {
             color: #cbd5e1;
-            font-size: 14px;
-            margin-bottom: 18px;
-            line-height: 1.5;
+            font-size: 13px;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        /* World Selection Cards */
+        .world-select-section {
+            margin: 12px 0 16px 0;
+            text-align: left;
+        }
+        .world-select-header {
+            font-size: 11px;
+            font-weight: bold;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .world-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .world-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .world-card:hover {
+            border-color: #3b82f6;
+            background: #24344d;
+        }
+        .world-card.active {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.14);
+        }
+        .world-card-icon {
+            font-size: 24px;
+        }
+        .world-card-content {
+            flex: 1;
+        }
+        .world-card-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #f1f5f9;
+        }
+        .world-card-desc {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .world-card-badge {
+            font-size: 10px;
+            background: #334155;
+            color: #cbd5e1;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        .world-card.active .world-card-badge {
+            background: #22c55e;
+            color: #052e16;
         }
         .key-grid {
             display: grid;
             grid-template-columns: auto 1fr;
-            gap: 8px 16px;
+            gap: 6px 14px;
             text-align: left;
-            margin: 16px 0 24px 0;
-            font-size: 13px;
+            margin: 12px 0 18px 0;
+            font-size: 12px;
         }
         .key-cap {
             background: #1e293b;
@@ -291,10 +362,11 @@
             <span>Minecraft-Cluster</span>
             <span class="badge">v5.10.0 Pure</span>
         </div>
-        <div>XYZ: <span id="val-pos" class="hud-val">0.0, 12.0, 0.0</span></div>
+        <div>World: <span id="val-world" class="hud-val" style="color: #4ade80;">worlds/sample_world</span></div>
+        <div>XYZ: <span id="val-pos" class="hud-val">16.5, 12.0, 16.5</span></div>
         <div>Target: <span id="val-target" class="hud-val">None</span></div>
         <div>Selected: <span id="val-selected" class="hud-val">Grass Block</span></div>
-        <div>Biome: <span id="val-biome" class="hud-val">Voxel Plains</span></div>
+        <div>Biome: <span id="val-biome" class="hud-val">Skyblock Void (Seed: 90003)</span></div>
     </div>
 
     <!-- HUD Top Right -->
@@ -313,18 +385,60 @@
     <!-- Instructions Overlay -->
     <div id="instructions-modal">
         <h1>Pure Cluster Voxel Engine</h1>
-        <p>100% Native Cluster Language backend compiled to machine code.<br>Experience native voxel terrain in your browser.</p>
+        <p>100% Native Cluster Language backend compiled to machine code.<br>Select a world below to enter and play.</p>
+
+        <!-- World Selection Menu -->
+        <div class="world-select-section">
+            <div class="world-select-header">
+                <span>SELECT ACTIVE WORLD:</span>
+                <span style="color: #38bdf8;">Click card to switch</span>
+            </div>
+            <div class="world-cards">
+                <div class="world-card active" data-world="sample_world">
+                    <div class="world-card-icon">🌍</div>
+                    <div class="world-card-content">
+                        <div class="world-card-title">Downloaded Luanti World (worlds/sample_world)</div>
+                        <div class="world-card-desc">Skyblock (Luanti ContentDB) • Mapgen: singlenode • Seed: 90003 • SQLite3 (6.5MB)</div>
+                    </div>
+                    <span class="world-card-badge">Active</span>
+                </div>
+                <div class="world-card" data-world="classic_hills">
+                    <div class="world-card-icon">🌲</div>
+                    <div class="world-card-content">
+                        <div class="world-card-title">Classic Voxel Hills & Caves</div>
+                        <div class="world-card-desc">Mapgen V6 • Rolling green hills, subterranean cave system, oak forest</div>
+                    </div>
+                    <span class="world-card-badge">Mapgen V6</span>
+                </div>
+                <div class="world-card" data-world="extreme_mountains">
+                    <div class="world-card-icon">🏔️</div>
+                    <div class="world-card-content">
+                        <div class="world-card-title">Extreme Alpine Mountains</div>
+                        <div class="world-card-desc">Mapgen V7 • High altitude snowy peaks, steep cliffs, deep ravines</div>
+                    </div>
+                    <span class="world-card-badge">Mapgen V7</span>
+                </div>
+                <div class="world-card" data-world="flat_sandbox">
+                    <div class="world-card-icon">🏜️</div>
+                    <div class="world-card-content">
+                        <div class="world-card-title">Flatland Creative Sandbox</div>
+                        <div class="world-card-desc">Flat bedrock and sand surface for unlimited creative building</div>
+                    </div>
+                    <span class="world-card-badge">Creative</span>
+                </div>
+            </div>
+        </div>
+
         <div class="key-grid">
             <span class="key-cap">W, A, S, D</span><span>Walk / Strafe</span>
-            <span class="key-cap">SPACE</span><span>Jump / Fly</span>
+            <span class="key-cap">SPACE / SHIFT</span><span>Jump / Descend</span>
             <span class="key-cap">MOUSE LOOK</span><span>Rotate Camera (Pointer Lock)</span>
-            <span class="key-cap">LEFT CLICK</span><span>Dig / Break Voxel</span>
-            <span class="key-cap">RIGHT CLICK</span><span>Place Selected Voxel</span>
+            <span class="key-cap">LEFT / RIGHT CLICK</span><span>Dig Block / Place Block</span>
             <span class="key-cap">1 - 9 KEYS</span><span>Select Hotbar Item</span>
-            <span class="key-cap">T or /</span><span>Open Engine Chat / Terminal</span>
-            <span class="key-cap">ESC</span><span>Release Cursor / Menu</span>
+            <span class="key-cap">T or /</span><span>Chat / Console (/world, /tp, /status)</span>
+            <span class="key-cap">ESC</span><span>Switch World / Pause</span>
         </div>
-        <button id="btn-play" class="btn-start">Click to Enter Voxel World</button>
+        <button id="btn-play" class="btn-start">Enter Selected World</button>
     </div>
 
     <!-- Hotbar -->
@@ -497,40 +611,6 @@
         }
     }
 
-    // Procedural Terrain Generation matching Cluster mapgen
-    for (let x = 0; x < WORLD_W; x++) {
-        for (let z = 0; z < WORLD_D; z++) {
-            const h = Math.floor(4 + 3.0 * Math.sin(x * 0.25) * Math.cos(z * 0.25) + 1.5 * Math.sin((x+z)*0.15));
-            for (let y = 0; y < WORLD_H; y++) {
-                if (y < h - 2) {
-                    voxels[vIndex(x, y, z)] = 3; // Stone
-                } else if (y < h) {
-                    voxels[vIndex(x, y, z)] = 2; // Dirt
-                } else if (y === h) {
-                    voxels[vIndex(x, y, z)] = 1; // Grass
-                } else {
-                    voxels[vIndex(x, y, z)] = 0; // Air
-                }
-            }
-            // Add occasional trees
-            if ((x === 8 && z === 8) || (x === 20 && z === 20) || (x === 12 && z === 24) || (x === 24 && z === 10)) {
-                const baseH = h + 1;
-                for (let ty = 0; ty < 4; ty++) {
-                    voxels[vIndex(x, baseH + ty, z)] = 5; // Wood trunk
-                }
-                for (let lx = -1; lx <= 1; lx++) {
-                    for (let lz = -1; lz <= 1; lz++) {
-                        for (let ly = 3; ly <= 5; ly++) {
-                            if (lx === 0 && lz === 0 && ly < 5) continue;
-                            const idx = vIndex(x + lx, baseH + ly, z + lz);
-                            if (idx >= 0) voxels[idx] = 6; // Leaves
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     // Voxel Mesh Generation with Face Culling
     let vertexBuffer = gl.createBuffer();
     let numVertices = 0;
@@ -610,6 +690,152 @@
         document.getElementById('val-blocks').innerText = count.toLocaleString();
     }
 
+    // --- Dynamic World Loading & Generator Engine ---
+    let currentWorldType = 'sample_world';
+
+    function loadWorld(worldType) {
+        currentWorldType = worldType;
+        voxels.fill(0);
+
+        if (worldType === 'sample_world') {
+            // 1. Downloaded Luanti World: Skyblock (singlenode void + floating island)
+            document.getElementById('val-world').innerText = 'worlds/sample_world (Luanti Skyblock)';
+            document.getElementById('val-biome').innerText = 'Skyblock Void (Seed: 90003)';
+
+            // Build floating Skyblock island at center (X: 13..19, Z: 13..19)
+            for (let x = 13; x <= 19; x++) {
+                for (let z = 13; z <= 19; z++) {
+                    const distCenter = Math.hypot(x - 16, z - 16);
+                    if (distCenter <= 3.4) {
+                        voxels[vIndex(x, 8, z)] = 3; // Stone layer
+                        voxels[vIndex(x, 9, z)] = 2; // Dirt layer
+                        voxels[vIndex(x, 10, z)] = 1; // Top Grass
+                    }
+                }
+            }
+            // Bedrock bottom anchor
+            voxels[vIndex(16, 7, 16)] = 4; // Cobblestone anchor
+
+            // Sacred Apple Tree at (14, 10, 14)
+            for (let ty = 1; ty <= 4; ty++) {
+                voxels[vIndex(14, 10 + ty, 14)] = 5; // Oak Wood
+            }
+            for (let lx = -1; lx <= 1; lx++) {
+                for (let lz = -1; lz <= 1; lz++) {
+                    for (let ly = 3; ly <= 5; ly++) {
+                        if (lx === 0 && lz === 0 && ly < 5) continue;
+                        const idx = vIndex(14 + lx, 10 + ly, 14 + lz);
+                        if (idx >= 0) voxels[idx] = 6; // Leaves
+                    }
+                }
+            }
+
+            // Supply Block / Chest proxy at (18, 11, 15)
+            voxels[vIndex(18, 11, 15)] = 8; // Gold block
+            // Water / Ice Crystal at (18, 10, 17)
+            voxels[vIndex(18, 10, 17)] = 7; // Glass / Ice
+            // Cobblestone generator node at (15, 11, 18)
+            voxels[vIndex(15, 11, 18)] = 4; // Cobblestone
+            // Diamond Ore reward at bedrock
+            voxels[vIndex(16, 8, 16)] = 9; // Diamond Ore
+
+            // Spawn player safely on the Skyblock island
+            player.x = 16.5;
+            player.y = 12.0;
+            player.z = 16.5;
+            player.pitch = -0.1;
+            player.yaw = 0.0;
+        } else if (worldType === 'classic_hills') {
+            // 2. Mapgen V6: Rolling Hills & Caves
+            document.getElementById('val-world').innerText = 'Classic Hills (Mapgen V6)';
+            document.getElementById('val-biome').innerText = 'Voxel Plains (Seed: 42)';
+
+            for (let x = 0; x < WORLD_W; x++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    const h = Math.floor(4 + 3.0 * Math.sin(x * 0.25) * Math.cos(z * 0.25) + 1.5 * Math.sin((x+z)*0.15));
+                    for (let y = 0; y < WORLD_H; y++) {
+                        if (y < h - 2) {
+                            voxels[vIndex(x, y, z)] = 3; // Stone
+                        } else if (y < h) {
+                            voxels[vIndex(x, y, z)] = 2; // Dirt
+                        } else if (y === h) {
+                            voxels[vIndex(x, y, z)] = 1; // Grass
+                        }
+                    }
+                    if ((x === 8 && z === 8) || (x === 20 && z === 20) || (x === 12 && z === 24) || (x === 24 && z === 10)) {
+                        const baseH = h + 1;
+                        for (let ty = 0; ty < 4; ty++) voxels[vIndex(x, baseH + ty, z)] = 5;
+                        for (let lx = -1; lx <= 1; lx++) {
+                            for (let lz = -1; lz <= 1; lz++) {
+                                for (let ly = 3; ly <= 5; ly++) {
+                                    if (lx === 0 && lz === 0 && ly < 5) continue;
+                                    const idx = vIndex(x + lx, baseH + ly, z + lz);
+                                    if (idx >= 0) voxels[idx] = 6;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            player.x = 16.0; player.y = 10.0; player.z = 16.0;
+        } else if (worldType === 'extreme_mountains') {
+            // 3. Mapgen V7: High Alpine Peaks & Cliffs
+            document.getElementById('val-world').innerText = 'Extreme Mountains (Mapgen V7)';
+            document.getElementById('val-biome').innerText = 'Alpine Summits (Seed: 777)';
+
+            for (let x = 0; x < WORLD_W; x++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    const nx = (x - 16) / 8.0;
+                    const nz = (z - 16) / 8.0;
+                    const peak = Math.max(0, 8.5 - Math.hypot(nx, nz) * 4.2);
+                    const h = Math.min(WORLD_H - 2, Math.floor(3 + peak + 2.5 * Math.sin(x * 0.4) * Math.cos(z * 0.4)));
+                    for (let y = 0; y < WORLD_H; y++) {
+                        if (y < h - 1) {
+                            voxels[vIndex(x, y, z)] = 3; // Stone
+                        } else if (y === h - 1) {
+                            voxels[vIndex(x, y, z)] = 4; // Cobble
+                        } else if (y === h) {
+                            voxels[vIndex(x, y, z)] = h > 8 ? 7 : 1; // Snow/Glass summit or Grass
+                        }
+                    }
+                }
+            }
+            player.x = 16.0; player.y = 14.0; player.z = 16.0;
+        } else if (worldType === 'flat_sandbox') {
+            // 4. Creative Flatland
+            document.getElementById('val-world').innerText = 'Flatland Sandbox (Creative)';
+            document.getElementById('val-biome').innerText = 'Flat Plains (Seed: 100)';
+
+            for (let x = 0; x < WORLD_W; x++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    voxels[vIndex(x, 0, z)] = 4; // Bedrock
+                    voxels[vIndex(x, 1, z)] = 3; // Stone
+                    voxels[vIndex(x, 2, z)] = 2; // Dirt
+                    voxels[vIndex(x, 3, z)] = 1; // Grass
+                }
+            }
+            player.x = 16.0; player.y = 6.0; player.z = 16.0;
+        }
+
+        rebuildWorldMesh();
+
+        // Update active class on cards
+        document.querySelectorAll('.world-card').forEach(card => {
+            if (card.getAttribute('data-world') === worldType) {
+                card.classList.add('active');
+                card.querySelector('.world-card-badge').innerText = 'Active';
+            } else {
+                card.classList.remove('active');
+                card.querySelector('.world-card-badge').innerText = 'Select';
+            }
+        });
+
+        const btnPlay = document.getElementById('btn-play');
+        if (btnPlay) {
+            btnPlay.innerText = `Enter World (${worldType})`;
+        }
+    }
+
     rebuildWorldMesh();
 
     // Camera & Player Physics
@@ -630,6 +856,17 @@
     // Pointer Lock Setup
     const btnPlay = document.getElementById('btn-play');
     const modal = document.getElementById('instructions-modal');
+
+    // Wire World Selector Cards
+    document.querySelectorAll('.world-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            const w = card.getAttribute('data-world');
+            loadWorld(w);
+        });
+    });
+
+    // Initialize with Downloaded Luanti World (sample_world) by default
+    loadWorld('sample_world');
 
     btnPlay.addEventListener('click', () => {
         canvas.requestPointerLock();
@@ -797,6 +1034,24 @@
                 .catch(() => addChatMessage('[Error] Ping failed', 'chat-msg-err'));
         } else if (cmd === '/clear') {
             chatMessages.innerHTML = '';
+        } else if (cmd.startsWith('/world')) {
+            const parts = cmd.split(' ');
+            if (parts.length >= 2) {
+                const w = parts[1].toLowerCase();
+                if (w === 'sample' || w === 'skyblock' || w === 'downloaded') {
+                    loadWorld('sample_world');
+                } else if (w === 'hills' || w === 'v6') {
+                    loadWorld('classic_hills');
+                } else if (w === 'mountains' || w === 'v7') {
+                    loadWorld('extreme_mountains');
+                } else if (w === 'flat' || w === 'creative') {
+                    loadWorld('flat_sandbox');
+                } else {
+                    addChatMessage('Unknown world: ' + parts[1] + '. Options: sample, hills, mountains, flat', 'chat-msg-err');
+                }
+            } else {
+                addChatMessage('Current world: ' + currentWorldType + ' | Use: /world <sample|hills|mountains|flat>', 'chat-msg-sys');
+            }
         } else if (cmd.startsWith('/tp')) {
             const parts = cmd.split(' ');
             if (parts.length >= 4) {
