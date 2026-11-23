@@ -178,6 +178,10 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding-right: 4px;
         }
         .world-card {
             display: flex;
@@ -473,6 +477,62 @@
             color: #0f172a;
             font-weight: bold;
         }
+        .nav-tools {
+            display: flex;
+            gap: 4px;
+            width: 100%;
+        }
+        .nav-btn-tool-toggle {
+            flex: 1;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            padding: 5px 3px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: bold;
+            transition: all 0.15s;
+            text-align: center;
+        }
+        .nav-btn-tool-toggle:hover {
+            border-color: #38bdf8;
+        }
+        .nav-btn-tool-toggle.active {
+            background: #0284c7;
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+        }
+        .nav-btn-tool-toggle.delete-active {
+            background: #b91c1c;
+            border-color: #f87171;
+            color: #ffffff;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+        }
+        .nav-btn-ghost {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: bold;
+            transition: all 0.15s;
+            text-align: center;
+        }
+        .nav-btn-ghost:hover {
+            border-color: #a855f7;
+            color: #c084fc;
+        }
+        .nav-btn-ghost.ghost-active {
+            background: #7e22ce;
+            border-color: #c084fc;
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
+        }
 
         /* Modal Card for Block Creator */
         #block-creator-modal {
@@ -516,12 +576,13 @@
         <div>World: <span id="val-world" class="hud-val" style="color: #38bdf8;">Metropolis City & Creations</span></div>
         <div>XYZ: <span id="val-pos" class="hud-val">20.5, 2.0, 20.5</span></div>
         <div>Target: <span id="val-target" class="hud-val">None</span></div>
+        <div>Face: <span id="val-face" class="hud-val" style="color: #facc15;">None</span></div>
         <div>Selected: <span id="val-selected" class="hud-val">Red Bricks</span></div>
-        <div>Biome: <span id="val-biome" class="hud-val">Downtown Voxel Metropolis</span></div>
+        <div>Collision: <span id="val-collision" class="hud-val" style="color: #38bdf8;">Solid Walls ON (G: Ghost)</span></div>
+        <div>Tool: <span id="val-tool" class="hud-val" style="color: #4ade80;">Place Mode (Click Face)</span></div>
         <div>Gravity: <span id="val-gravity" class="hud-val">1.00g (9.81 m/s²)</span></div>
-        <div>Mode: <span id="val-mode" class="hud-val" style="color: #4ade80;">Walk / Sprint (G for Fly)</span></div>
         <div class="hud-controls-hint">
-            <b>BUILD:</b> Right Click or <b>F</b>/<b>E</b> | <b>FLY:</b> <b>G</b> | <b>SPRINT:</b> <b>Shift</b> | <b>DESCEND:</b> <b>C</b>
+            <b>BUILD:</b> Click Square Face | <b>DELETE:</b> Right Click | <b>GHOST:</b> <b>G</b> | <b>CAM LOCK:</b> <b>F</b>
         </div>
     </div>
 
@@ -633,17 +694,23 @@
         <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0;">
             <button id="btn-export-glb" class="btn-tool" style="background: #2563eb; border-color: #60a5fa;" title="Export ready-to-use 3D scene (.glb) directly for Blender, Godot & Unreal">📦 Export .GLB (Blender)</button>
             <button id="btn-export-obj" class="btn-tool" title="Export Wavefront .OBJ 3D mesh">📄 Export .OBJ</button>
+            <button id="btn-export-cld" class="btn-tool" style="background: #0284c7; border-color: #38bdf8;" title="Export Cluster Document (.cld) with high-level city zoning and blueprints">📑 Export .cld</button>
             <button id="btn-export-clcity" class="btn-tool" title="Download .cl3d / .clcity blueprint specification">💾 Export .cl3d</button>
             <button id="btn-import-clcity" class="btn-tool" title="Load custom .cl3d / .clcity blueprint">📂 Import .cl3d</button>
             <button id="btn-new-block-trigger" class="btn-tool" style="background: #059669; border-color: #34d399;" title="Create dynamic custom block with any color">➕ New Block</button>
-            <input type="file" id="clcity-file-input" accept=".clcity,.cl3d,.txt" style="display: none;">
+            <input type="file" id="clcity-file-input" accept=".clcity,.cl3d,.cld,.txt" style="display: none;">
         </div>
         <button id="btn-play" class="btn-start">Enter Metropolis City</button>
     </div>
 
     <!-- Viewport Navigation & Camera Controls Overlay -->
     <div id="nav-controls">
-        <div class="nav-title">VIEWPORT CAMERA</div>
+        <div class="nav-title">VIEWPORT & TOOLS</div>
+        <div class="nav-tools">
+            <button class="nav-btn-tool-toggle active" id="btn-tool-place" title="Place Mode: Click highlighted face to place block">➕ Place</button>
+            <button class="nav-btn-tool-toggle" id="btn-tool-delete" title="Delete Mode: Click highlighted face or block to delete">❌ Delete</button>
+        </div>
+        <button class="nav-btn-ghost" id="btn-toggle-ghost" title="Toggle Ghost Mode (Pass through walls to view hollow dome internals)">🧱 Solid Collision</button>
         <div class="nav-dpad">
             <button class="nav-btn" id="btn-nav-up" title="Pan Camera Forward / North">▲</button>
             <div class="nav-row">
@@ -812,6 +879,38 @@
     const uFogColor = gl.getUniformLocation(program, 'uFogColor');
     const uFogNear = gl.getUniformLocation(program, 'uFogNear');
     const uFogFar = gl.getUniformLocation(program, 'uFogFar');
+
+    // 3D Block & Face Highlighter Shader Program
+    const hlVsSource = `
+        attribute vec3 aPosition;
+        uniform mat4 uProjection;
+        uniform mat4 uView;
+        uniform mat4 uModel;
+        void main() {
+            gl_Position = uProjection * uView * uModel * vec4(aPosition, 1.0);
+        }
+    `;
+    const hlFsSource = `
+        precision mediump float;
+        uniform vec4 uHighlightColor;
+        void main() {
+            gl_FragColor = uHighlightColor;
+        }
+    `;
+    const hlProgram = gl.createProgram();
+    gl.attachShader(hlProgram, createShader(gl, gl.VERTEX_SHADER, hlVsSource));
+    gl.attachShader(hlProgram, createShader(gl, gl.FRAGMENT_SHADER, hlFsSource));
+    gl.linkProgram(hlProgram);
+
+    const aHlPos = gl.getAttribLocation(hlProgram, 'aPosition');
+    const uHlProj = gl.getUniformLocation(hlProgram, 'uProjection');
+    const uHlView = gl.getUniformLocation(hlProgram, 'uView');
+    const uHlModel = gl.getUniformLocation(hlProgram, 'uModel');
+    const uHlColor = gl.getUniformLocation(hlProgram, 'uHighlightColor');
+
+    const hlCubeBuffer = gl.createBuffer();
+    const hlFaceBuffer = gl.createBuffer();
+    const hlFaceOutlineBuffer = gl.createBuffer();
 
     // Matrix Helpers
     const mat4 = {
@@ -1609,7 +1708,7 @@
                 for (let dx = 26 - radius; dx <= 26 + radius; dx++) {
                     for (let dz = 24 - radius; dz <= 24 + radius; dz++) {
                         const dSq = (dx - 26)**2 + (dz - 24)**2;
-                        if (dSq <= radius**2) {
+                        if (dSq <= radius**2 && (dSq >= (radius - 1.2)**2 || y === 33)) {
                             setV(dx, y, dz, 3);
                         }
                     }
@@ -1925,6 +2024,11 @@
         }
     });
 
+    let mouseScreenX = canvas.width / 2;
+    let mouseScreenY = canvas.height / 2;
+    let activeToolMode = 'place'; // 'place' or 'delete'
+    let ghostMode = false;        // false = solid block collision, true = noclip through walls
+
     function getLookingVector() {
         return [
             -Math.sin(player.yaw) * Math.cos(player.pitch),
@@ -1933,10 +2037,40 @@
         ];
     }
 
-    function raycast() {
-        const dir = getLookingVector();
-        const maxDist = 9.0;
-        const step = 0.025;
+    function getRayDirection(screenX, screenY) {
+        if (isLocked) {
+            return getLookingVector();
+        }
+        const ndcX = (2.0 * screenX) / canvas.width - 1.0;
+        const ndcY = 1.0 - (2.0 * screenY) / canvas.height;
+
+        const forward = getLookingVector();
+        const right = [Math.cos(player.yaw), 0, -Math.sin(player.yaw)];
+        const up = [
+            right[1] * forward[2] - right[2] * forward[1],
+            right[2] * forward[0] - right[0] * forward[2],
+            right[0] * forward[1] - right[1] * forward[0]
+        ];
+        const upLen = Math.hypot(up[0], up[1], up[2]);
+        if (upLen > 0) { up[0] /= upLen; up[1] /= upLen; up[2] /= upLen; }
+
+        const aspect = canvas.width / canvas.height;
+        const tanHalfFov = Math.tan((65.0 * Math.PI / 180.0) / 2.0);
+
+        let rx = forward[0] + right[0] * (ndcX * aspect * tanHalfFov) + up[0] * (ndcY * tanHalfFov);
+        let ry = forward[1] + right[1] * (ndcX * aspect * tanHalfFov) + up[1] * (ndcY * tanHalfFov);
+        let rz = forward[2] + right[2] * (ndcX * aspect * tanHalfFov) + up[2] * (ndcY * tanHalfFov);
+
+        const len = Math.hypot(rx, ry, rz);
+        return len > 0 ? [rx / len, ry / len, rz / len] : forward;
+    }
+
+    function raycast(customX, customY) {
+        const sx = customX !== undefined ? customX : (isLocked ? canvas.width / 2 : mouseScreenX);
+        const sy = customY !== undefined ? customY : (isLocked ? canvas.height / 2 : mouseScreenY);
+        const dir = getRayDirection(sx, sy);
+        const maxDist = 28.0;
+        const step = 0.035;
         let dist = 0.0;
 
         let prevBx = Math.floor(player.x);
@@ -1960,9 +2094,17 @@
                 else if (prevBy !== by) ny = prevBy > by ? 1 : -1;
                 else if (prevBz !== bz) nz = prevBz > bz ? 1 : -1;
 
+                let faceName = "Top (+Y)";
+                if (ny === -1) faceName = "Bottom (-Y)";
+                else if (nx === 1) faceName = "East (+X)";
+                else if (nx === -1) faceName = "West (-X)";
+                else if (nz === 1) faceName = "North (+Z)";
+                else if (nz === -1) faceName = "South (-Z)";
+
                 return {
                     hit: true,
                     block: { x: bx, y: by, z: bz, id: v },
+                    face: { nx: nx, ny: ny, nz: nz, name: faceName },
                     place: { x: bx + nx, y: by + ny, z: bz + nz, nx: nx, ny: ny, nz: nz }
                 };
             }
@@ -1973,21 +2115,21 @@
         return { hit: false };
     }
 
-    function doPlaceBlock() {
-        const target = raycast();
+    function doPlaceBlock(targetOverride) {
+        const target = targetOverride || raycast();
         if (target.hit && target.place) {
             const p = target.place;
             if (p.x >= 0 && p.x < WORLD_W && p.y >= 0 && p.y < WORLD_H && p.z >= 0 && p.z < WORLD_D) {
                 const pMinX = player.x - 0.35, pMaxX = player.x + 0.35;
                 const pMinY = player.y - 1.6,  pMaxY = player.y + 0.2;
                 const pMinZ = player.z - 0.35, pMaxZ = player.z + 0.35;
-                const inside = (p.x + 1 > pMinX && p.x < pMaxX &&
+                const inside = (!ghostMode) && (p.x + 1 > pMinX && p.x < pMaxX &&
                                 p.y + 1 > pMinY && p.y < pMaxY &&
                                 p.z + 1 > pMinZ && p.z < pMaxZ);
                 if (!inside) {
                     setVoxel(p.x, p.y, p.z, selectedBlockId);
                     const name = BLOCK_DEFS[selectedBlockId] ? BLOCK_DEFS[selectedBlockId].name : 'Block';
-                    addChatMessage(`[Place] Placed ${name} at (${p.x}, ${p.y}, ${p.z})`, 'chat-msg-user');
+                    addChatMessage(`[Place] Placed ${name} on ${target.face?.name || 'face'} at (${p.x}, ${p.y}, ${p.z})`, 'chat-msg-user');
                 } else {
                     addChatMessage(`[Notice] Cannot place block inside player position`, 'chat-msg-err');
                 }
@@ -1995,8 +2137,8 @@
         }
     }
 
-    function doBreakBlock() {
-        const target = raycast();
+    function doBreakBlock(targetOverride) {
+        const target = targetOverride || raycast();
         if (target.hit) {
             const name = BLOCK_DEFS[target.block.id] ? BLOCK_DEFS[target.block.id].name : 'Block';
             setVoxel(target.block.x, target.block.y, target.block.z, 0);
@@ -2004,8 +2146,8 @@
         }
     }
 
-    function doPickBlock() {
-        const target = raycast();
+    function doPickBlock(targetOverride) {
+        const target = targetOverride || raycast();
         if (target.hit && BLOCK_DEFS[target.block.id]) {
             selectHotbarSlot(target.block.id);
             addChatMessage(`[Eyedropper] Picked ${BLOCK_DEFS[target.block.id].name}`, 'chat-msg-sys');
@@ -2013,18 +2155,26 @@
     }
 
     canvas.addEventListener('mousedown', (e) => {
-        if (!isLocked) return;
-        e.preventDefault();
-        if (e.button === 0) doBreakBlock();
-        else if (e.button === 2) doPlaceBlock();
-        else if (e.button === 1) doPickBlock();
-    });
+        // Prevent click when selecting world cards or modals
+        if (modal && modal.style.display !== 'none') return;
+        if (e.target.closest('#instructions-modal, #block-creator-modal, #hud, #hud-top-left, #hud-top-right, #chat-container, #hotbar, #nav-controls, .modal-card')) return;
 
-    canvas.addEventListener('pointerdown', (e) => {
-        if (!isLocked) return;
-        if (e.button === 2) {
-            e.preventDefault();
-            doPlaceBlock();
+        const target = raycast(e.clientX, e.clientY);
+        if (target.hit) {
+            if (e.button === 0) {
+                // Left Click: Place on highlighted face (or break if delete mode)
+                if (activeToolMode === 'delete') {
+                    doBreakBlock(target);
+                } else {
+                    doPlaceBlock(target);
+                }
+            } else if (e.button === 2) {
+                // Right Click: Always Break Block
+                doBreakBlock(target);
+            } else if (e.button === 1) {
+                // Middle Click: Eyedropper
+                doPickBlock(target);
+            }
         }
     });
 
@@ -2040,18 +2190,34 @@
             return;
         }
 
-        if (isLocked) {
-            if (e.code === 'KeyG') {
-                isFlying = !isFlying;
-                const modeEl = document.getElementById('val-mode');
-                if (modeEl) {
-                    modeEl.innerText = isFlying ? 'Flight Mode (Active)' : 'Walk / Sprint';
-                    modeEl.style.color = isFlying ? '#38bdf8' : '#4ade80';
-                }
-                addChatMessage(`[Mode] Flight Mode ${isFlying ? 'ENABLED (Space=Up, C/Shift=Down)' : 'DISABLED'}`, 'chat-msg-sys');
-                e.preventDefault();
+        if (e.code === 'KeyG') {
+            ghostMode = !ghostMode;
+            if (ghostMode) isFlying = true;
+            const colEl = document.getElementById('val-collision');
+            if (colEl) {
+                colEl.innerText = ghostMode ? '👻 Ghost Mode ON' : 'Solid Walls ON (G: Ghost)';
+                colEl.style.color = ghostMode ? '#c084fc' : '#38bdf8';
             }
-            if (e.code === 'KeyF' || e.code === 'KeyE') {
+            const btnGhost = document.getElementById('btn-toggle-ghost');
+            if (btnGhost) {
+                btnGhost.innerText = ghostMode ? '👻 Ghost Mode' : '🧱 Solid Collision';
+                if (ghostMode) btnGhost.classList.add('ghost-active');
+                else btnGhost.classList.remove('ghost-active');
+            }
+            addChatMessage(`[Physics] ${ghostMode ? 'Ghost / Inspector Mode ON (Noclip through walls & dome)' : 'Solid Block Collision ENABLED'}`, 'chat-msg-sys');
+            e.preventDefault();
+            return;
+        }
+
+        if (e.code === 'KeyF') {
+            if (!isLocked) canvas.requestPointerLock();
+            else document.exitPointerLock();
+            e.preventDefault();
+            return;
+        }
+
+        if (isLocked) {
+            if (e.code === 'KeyE') {
                 doPlaceBlock();
                 e.preventDefault();
             } else if (e.code === 'KeyQ') {
@@ -2078,7 +2244,13 @@
     });
 
     document.addEventListener('mousemove', (e) => {
-        if (!isLocked) return;
+        if (!isLocked) {
+            mouseScreenX = e.clientX;
+            mouseScreenY = e.clientY;
+            return;
+        }
+        mouseScreenX = canvas.width / 2;
+        mouseScreenY = canvas.height / 2;
         const sensitivity = 0.0025;
         player.yaw -= e.movementX * sensitivity;
         player.pitch -= e.movementY * sensitivity;
@@ -2220,6 +2392,34 @@
     const modelMatrix = new Float32Array(16);
     mat4.identity(modelMatrix);
 
+    function isSolidVoxel(bx, by, bz) {
+        if (bx < 0 || bx >= WORLD_W || bz < 0 || bz >= WORLD_D) return true;
+        if (by < 0) return true;
+        if (by >= WORLD_H) return false;
+        const v = getVoxel(bx, by, bz);
+        if (v === 0 || v === 12) return false; // Air or Water
+        return true;
+    }
+
+    function checkCollision(nx, ny, nz) {
+        if (ghostMode) return false;
+        const r = 0.28;
+        const yLevels = [ny - 1.4, ny - 0.7, ny + 0.1];
+        const xCorners = [nx - r, nx + r];
+        const zCorners = [nz - r, nz + r];
+
+        for (let cy of yLevels) {
+            for (let cx of xCorners) {
+                for (let cz of zCorners) {
+                    if (isSolidVoxel(Math.floor(cx), Math.floor(cy), Math.floor(cz))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     function updatePhysics(dt) {
         if (!isLocked) return;
 
@@ -2237,21 +2437,36 @@
 
         const len = Math.hypot(moveX, moveZ);
         if (len > 0) {
-            player.x += (moveX / len) * currentSpeed * dt;
-            player.z += (moveZ / len) * currentSpeed * dt;
+            const stepDist = currentSpeed * dt;
+            const stepX = (moveX / len) * stepDist;
+            const stepZ = (moveZ / len) * stepDist;
+
+            if (!checkCollision(player.x + stepX, player.y, player.z)) {
+                player.x += stepX;
+            }
+            if (!checkCollision(player.x, player.y, player.z + stepZ)) {
+                player.z += stepZ;
+            }
         }
 
         const isMars = (currentWorldType === 'mars_colony');
         const jumpSpeed = isFlying ? (player.speed * 2.0) : (isMars ? (player.speed * 1.5) : player.speed);
         const fallSpeed = isFlying ? (player.speed * 2.0) : (isMars ? (player.speed * 0.7) : player.speed);
 
+        let stepY = 0;
         if (keys['Space']) {
-            player.y += jumpSpeed * dt;
+            stepY += jumpSpeed * dt;
         }
         if (isFlying && (keys['KeyC'] || keys['ShiftLeft'] || keys['ShiftRight'])) {
-            player.y -= fallSpeed * dt;
+            stepY -= fallSpeed * dt;
         } else if (!isFlying && (keys['ShiftLeft'] || keys['ShiftRight'])) {
-            player.y -= fallSpeed * dt;
+            stepY -= fallSpeed * dt;
+        }
+
+        if (stepY !== 0) {
+            if (!checkCollision(player.x, player.y + stepY, player.z)) {
+                player.y += stepY;
+            }
         }
 
         if (currentWorldType === 'backrooms') {
@@ -2278,15 +2493,19 @@
         const hit = raycast();
         if (hit.hit) {
             document.getElementById('val-target').innerText = `${BLOCK_DEFS[hit.block.id].name} (${hit.block.x}, ${hit.block.y}, ${hit.block.z})`;
+            document.getElementById('val-face').innerText = `${hit.face.name} -> Snap (${hit.place.x}, ${hit.place.y}, ${hit.place.z})`;
         } else {
             document.getElementById('val-target').innerText = 'None';
+            document.getElementById('val-face').innerText = 'None';
         }
+
+        // Two-sided rendering so dome interiors, hollow vaults, and roofs are 100% visible from inside!
+        gl.disable(gl.CULL_FACE);
+        gl.enable(gl.DEPTH_TEST);
 
         if (currentWorldType === 'backrooms') {
             gl.clearColor(0.12, 0.11, 0.08, 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-            gl.enable(gl.DEPTH_TEST);
-            gl.enable(gl.CULL_FACE);
 
             gl.uniform3f(uLightDir, 0.0, 1.0, 0.0);
             gl.uniform3f(uSunColor, 0.95, 0.90, 0.75);
@@ -2298,8 +2517,6 @@
         } else if (currentWorldType === 'mars_colony') {
             gl.clearColor(0.32, 0.14, 0.07, 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-            gl.enable(gl.DEPTH_TEST);
-            gl.enable(gl.CULL_FACE);
 
             gl.uniform3f(uLightDir, 0.4, 0.9, 0.3);
             gl.uniform3f(uSunColor, 0.95, 0.90, 0.82);
@@ -2311,8 +2528,6 @@
         } else {
             gl.clearColor(0.53, 0.81, 0.98, 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-            gl.enable(gl.DEPTH_TEST);
-            gl.enable(gl.CULL_FACE);
 
             gl.uniform3f(uLightDir, 0.6, 1.0, 0.4);
             gl.uniform3f(uSunColor, 1.0, 0.95, 0.85);
@@ -2323,7 +2538,8 @@
             gl.uniform1f(uFogFar, 180.0);
         }
 
-        mat4.perspective(projMatrix, 65 * Math.PI / 180, canvas.width / canvas.height, 0.1, 260.0);
+        // Ultra-close near plane (0.02) ensures approaching walls or looking at ceiling never slices polygons
+        mat4.perspective(projMatrix, 65 * Math.PI / 180, canvas.width / canvas.height, 0.02, 350.0);
 
         const dir = getLookingVector();
         const targetX = player.x + dir[0];
@@ -2349,6 +2565,8 @@
         viewMatrix[14] = -(z0 * eyex + z1 * eyey + z2 * eyez);
         viewMatrix[15] = 1;
 
+        // Draw World Voxel Chunks
+        gl.useProgram(program);
         gl.uniformMatrix4fv(uProj, false, projMatrix);
         gl.uniformMatrix4fv(uView, false, viewMatrix);
         gl.uniformMatrix4fv(uModel, false, modelMatrix);
@@ -2365,6 +2583,121 @@
         gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, stride, 6 * 4);
 
         gl.drawArrays(gl.TRIANGLES, 0, numVertices);
+
+        // ==========================================
+        // 3D VOXEL & RECTANGLE FACE HIGHLIGHTER
+        // ==========================================
+        if (hit.hit) {
+            gl.useProgram(hlProgram);
+            gl.uniformMatrix4fv(uHlProj, false, projMatrix);
+            gl.uniformMatrix4fv(uHlView, false, viewMatrix);
+            gl.uniformMatrix4fv(uHlModel, false, modelMatrix);
+
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+            gl.depthMask(false);
+
+            const bx = hit.block.x, by = hit.block.y, bz = hit.block.z;
+            const x0 = bx - 0.003, x1 = bx + 1.003;
+            const y0 = by - 0.003, y1 = by + 1.003;
+            const z0 = bz - 0.003, z1 = bz + 1.003;
+
+            // 1. 3D Wireframe Bounding Box around targeted block
+            const cubeLines = new Float32Array([
+                // Bottom ring
+                x0, y0, z0,  x1, y0, z0,
+                x1, y0, z0,  x1, y0, z1,
+                x1, y0, z1,  x0, y0, z1,
+                x0, y0, z1,  x0, y0, z0,
+                // Top ring
+                x0, y1, z0,  x1, y1, z0,
+                x1, y1, z0,  x1, y1, z1,
+                x1, y1, z1,  x0, y1, z1,
+                x0, y1, z1,  x0, y1, z0,
+                // Vertical pillars
+                x0, y0, z0,  x0, y1, z0,
+                x1, y0, z0,  x1, y1, z0,
+                x1, y0, z1,  x1, y1, z1,
+                x0, y0, z1,  x0, y1, z1
+            ]);
+            gl.bindBuffer(gl.ARRAY_BUFFER, hlCubeBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, cubeLines, gl.DYNAMIC_DRAW);
+            gl.enableVertexAttribArray(aHlPos);
+            gl.vertexAttribPointer(aHlPos, 3, gl.FLOAT, false, 0, 0);
+
+            if (activeToolMode === 'delete') {
+                gl.uniform4f(uHlColor, 0.95, 0.25, 0.25, 0.85);
+            } else {
+                gl.uniform4f(uHlColor, 0.22, 0.85, 0.98, 0.85);
+            }
+            gl.drawArrays(gl.LINES, 0, 24);
+
+            // 2. Large Rectangular Face Highlighter Quad (Square on the face)
+            const nx = hit.face.nx, ny = hit.face.ny, nz = hit.face.nz;
+            let fP = [];
+            const off = 0.005;
+
+            if (ny === 1) { // Top face
+                const yF = y1 + off;
+                fP = [[x0, yF, z0], [x1, yF, z0], [x1, yF, z1], [x0, yF, z1]];
+            } else if (ny === -1) { // Bottom face
+                const yF = y0 - off;
+                fP = [[x0, yF, z1], [x1, yF, z1], [x1, yF, z0], [x0, yF, z0]];
+            } else if (nx === 1) { // East face
+                const xF = x1 + off;
+                fP = [[xF, y0, z1], [xF, y0, z0], [xF, y1, z0], [xF, y1, z1]];
+            } else if (nx === -1) { // West face
+                const xF = x0 - off;
+                fP = [[xF, y0, z0], [xF, y0, z1], [xF, y1, z1], [xF, y1, z0]];
+            } else if (nz === 1) { // North face
+                const zF = z1 + off;
+                fP = [[x0, y0, zF], [x1, y0, zF], [x1, y1, zF], [x0, y1, zF]];
+            } else { // South face
+                const zF = z0 - off;
+                fP = [[x1, y0, zF], [x0, y0, zF], [x0, y1, zF], [x1, y1, zF]];
+            }
+
+            // Fill Square Face with translucent glow
+            const faceTriangles = new Float32Array([
+                fP[0][0], fP[0][1], fP[0][2],
+                fP[1][0], fP[1][1], fP[1][2],
+                fP[2][0], fP[2][1], fP[2][2],
+
+                fP[0][0], fP[0][1], fP[0][2],
+                fP[2][0], fP[2][1], fP[2][2],
+                fP[3][0], fP[3][1], fP[3][2]
+            ]);
+            gl.bindBuffer(gl.ARRAY_BUFFER, hlFaceBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, faceTriangles, gl.DYNAMIC_DRAW);
+            gl.vertexAttribPointer(aHlPos, 3, gl.FLOAT, false, 0, 0);
+
+            if (activeToolMode === 'delete') {
+                gl.uniform4f(uHlColor, 0.95, 0.20, 0.20, 0.50);
+            } else {
+                gl.uniform4f(uHlColor, 0.22, 0.74, 0.97, 0.50);
+            }
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+            // Bold perimeter outline around the highlighted square face
+            const faceOutline = new Float32Array([
+                fP[0][0], fP[0][1], fP[0][2],
+                fP[1][0], fP[1][1], fP[1][2],
+                fP[2][0], fP[2][1], fP[2][2],
+                fP[3][0], fP[3][1], fP[3][2]
+            ]);
+            gl.bindBuffer(gl.ARRAY_BUFFER, hlFaceOutlineBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, faceOutline, gl.DYNAMIC_DRAW);
+            gl.vertexAttribPointer(aHlPos, 3, gl.FLOAT, false, 0, 0);
+
+            gl.uniform4f(uHlColor, 1.0, 1.0, 1.0, 0.95);
+            gl.drawArrays(gl.LINE_LOOP, 0, 4);
+
+            gl.depthMask(true);
+            gl.disable(gl.BLEND);
+        }
+
+        requestAnimationFrame(render);
+    }
 
         requestAnimationFrame(render);
     }
@@ -2736,6 +3069,11 @@
     if (btnZoomOut) btnZoomOut.addEventListener('click', () => zoomCamera(-6.0));
 
     window.addEventListener('wheel', (e) => {
+        // Prevent camera zoom if selection modal is open or cursor is over UI elements
+        if (modal && modal.style.display !== 'none') return;
+        if (blockCreatorModal && blockCreatorModal.style.display === 'flex') return;
+        if (e.target.closest('#instructions-modal, #block-creator-modal, .world-cards, #hud-top-left, #hud-top-right, #chat-container, #hotbar, #nav-controls, .modal-card')) return;
+
         const zoomStep = e.deltaY > 0 ? -2.5 : 2.5;
         zoomCamera(zoomStep);
     }, { passive: true });
@@ -2856,6 +3194,111 @@
 
     const btnExportOBJ = document.getElementById('btn-export-obj');
     if (btnExportOBJ) btnExportOBJ.addEventListener('click', exportOBJ);
+
+    // ==========================================
+    // CLUSTER DOCUMENT (.cld) EXPORTER
+    // ==========================================
+    function exportCLD() {
+        let name = currentWorldType === 'mars_colony' ? 'Ares_Colony_Prime' :
+                   currentWorldType === 'city' ? 'Metropolis_Downtown' :
+                   currentWorldType === 'london_city' ? 'London_Metropolis' :
+                   currentWorldType;
+        let planet = currentWorldType === 'mars_colony' ? 'mars' : 'earth';
+        let theme = currentWorldType === 'mars_colony' ? 'space_colony' : 'metropolis';
+        let gravity = currentWorldType === 'mars_colony' ? 3.72 : 9.81;
+        let atmosphere = currentWorldType === 'mars_colony' ? 0.01 : 1.0;
+
+        let lines = [];
+        lines.push(`title|${name}`);
+        lines.push('format|cld');
+        lines.push('version|1.0');
+        lines.push(`planet_type|${planet}`);
+        lines.push(`theme|${theme}`);
+        lines.push(`gravity|${gravity}`);
+        lines.push(`atmosphere|${atmosphere}`);
+        lines.push(`dimensions|${WORLD_W}x${WORLD_H}x${WORLD_D}`);
+        lines.push('===');
+        lines.push('# CLUSTER 3D CITY DOCUMENT SPECIFICATION');
+        lines.push('# Semantic Zoning, Architectural Hierarchy & Voxel Registry');
+        lines.push('');
+        lines.push('[METRICS]');
+        lines.push(`world_type|${currentWorldType}`);
+        lines.push(`total_dimensions|${WORLD_W}x${WORLD_H}x${WORLD_D}`);
+        lines.push('');
+        lines.push('[ACTIVE_VOXELS]');
+
+        let count = 0;
+        for (let x = 0; x < WORLD_W; x++) {
+            for (let y = 0; y < WORLD_H; y++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    const id = getVoxel(x, y, z);
+                    if (id > 0) {
+                        count++;
+                        if (count <= 350) {
+                            lines.push(`VOXEL|${x},${y},${z}|id:${id}|name:${BLOCK_DEFS[id]?.name || 'Block'}`);
+                        }
+                    }
+                }
+            }
+        }
+        lines.push(`TOTAL_VOXELS|${count}`);
+
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${name}.cld`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        addChatMessage(`[Export] Saved Cluster Document: ${name}.cld (${count} active voxels)`, 'chat-msg-sys');
+    }
+
+    const btnExportCLD = document.getElementById('btn-export-cld');
+    if (btnExportCLD) btnExportCLD.addEventListener('click', exportCLD);
+
+    // Navigation & Tool Action Buttons
+    const btnToolPlace = document.getElementById('btn-tool-place');
+    const btnToolDelete = document.getElementById('btn-tool-delete');
+    const btnToggleGhost = document.getElementById('btn-toggle-ghost');
+
+    if (btnToolPlace) {
+        btnToolPlace.addEventListener('click', () => {
+            activeToolMode = 'place';
+            btnToolPlace.classList.add('active');
+            if (btnToolDelete) btnToolDelete.classList.remove('delete-active');
+            const tEl = document.getElementById('val-tool');
+            if (tEl) { tEl.innerText = 'Place Mode (Click Face)'; tEl.style.color = '#4ade80'; }
+            addChatMessage('[Tool] Place Mode Active: Click on highlighted square face to place block', 'chat-msg-sys');
+        });
+    }
+    if (btnToolDelete) {
+        btnToolDelete.addEventListener('click', () => {
+            activeToolMode = 'delete';
+            btnToolDelete.classList.add('delete-active');
+            if (btnToolPlace) btnToolPlace.classList.remove('active');
+            const tEl = document.getElementById('val-tool');
+            if (tEl) { tEl.innerText = 'Delete Mode (Click Block)'; tEl.style.color = '#f87171'; }
+            addChatMessage('[Tool] Delete Mode Active: Click on highlighted block to delete', 'chat-msg-sys');
+        });
+    }
+    if (btnToggleGhost) {
+        btnToggleGhost.addEventListener('click', () => {
+            ghostMode = !ghostMode;
+            if (ghostMode) isFlying = true;
+            btnToggleGhost.innerText = ghostMode ? '👻 Ghost Mode' : '🧱 Solid Collision';
+            if (ghostMode) btnToggleGhost.classList.add('ghost-active');
+            else btnToggleGhost.classList.remove('ghost-active');
+            const colEl = document.getElementById('val-collision');
+            if (colEl) {
+                colEl.innerText = ghostMode ? '👻 Ghost Mode ON' : 'Solid Walls ON (G: Ghost)';
+                colEl.style.color = ghostMode ? '#c084fc' : '#38bdf8';
+            }
+            addChatMessage(`[Physics] ${ghostMode ? 'Ghost / Inspector Mode ON (Pass through walls to view hollow dome internals)' : 'Solid Block Collision ENABLED'}`, 'chat-msg-sys');
+        });
+    }
 
 
     requestAnimationFrame(render);

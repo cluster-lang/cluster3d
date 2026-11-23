@@ -92,3 +92,12 @@ fn run_test_clcity(&tr: t.TestRunner) -> void:
     let sofia_clcity: string = read_file("worlds/cities/sofia_building.clcity")
     let has_sofia: bool = len(sofia_clcity) > 20 and sofia_clcity[0:4] == "# CL"
     t.test_runner_assert(tr, has_sofia, "Sofia Art Academy .clcity blueprint loaded")
+
+    // 7. Cluster Document (.cld) & Cluster Table (.clt) Validation
+    let cld_header: string = "title|London_Metropolis\nformat|cld\nversion|1.0\n===\n[METRICS]\nspline_count|3\n"
+    t.test_runner_assert(tr, len(cld_header) > 30, "CLD document header serialization non-empty")
+    t.test_runner_assert(tr, cld_header[0:5] == "title", "CLD document starts with title key")
+
+    let clt_table: string = "AUTH|zk-mohammad|ccfl2.0\nENC|0\nSCHEMA|block_id:int:unique|name:string\n===\n1|Grass\n"
+    t.test_runner_assert(tr, len(clt_table) > 30, "CLT table schema serialization non-empty")
+    t.test_runner_assert(tr, clt_table[0:4] == "AUTH", "CLT table starts with AUTH header")

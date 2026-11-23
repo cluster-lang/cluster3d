@@ -1,8 +1,0 @@
-
-#    Enable loot such as food, drinks, keys etc.
-#    Only affects newly created worlds and worlds not yet opened in a23+.
-br_enable_loot (Enable Loot) bool false
-
-#    Enables survival features (not yet implemented). Should be enabled only with br_enable_loot enabled.
-#    Only affects newly created worlds and worlds not yet opened in a23+.
-br_survival (Enable Survival Features) bool false

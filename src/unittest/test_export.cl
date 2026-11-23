@@ -55,3 +55,8 @@ fn run_test_export(&tr: t.TestRunner) -> void:
     let cyan_block: string = read_file("blocks/neon_cyan.json")
     let has_cyan: bool = len(cyan_block) > 20 and cyan_block != "Error: File not found"
     t.test_runner_assert(tr, has_cyan, "Neon cyan block definition loaded")
+
+    // 5. Pure Cluster Standard Blocks Catalog Verification
+    let std_blocks_code: string = read_file("src/blocks/standard_blocks.cl")
+    let has_std: bool = len(std_blocks_code) > 100 and std_blocks_code != "Error: File not found"
+    t.test_runner_assert(tr, has_std, "Pure Cluster standard blocks catalog source loaded")

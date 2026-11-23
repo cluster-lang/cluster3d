@@ -7,7 +7,7 @@ struct TexturePaths:
 fn texture_paths_new() -> TexturePaths:
     let tp: TexturePaths = TexturePaths()
     tp.search_paths.push("textures")
-    tp.search_paths.push("games/default/textures")
+    tp.search_paths.push("blocks/textures")
     return tp
 
 fn texture_paths_add_path(&tp: TexturePaths, path: string) -> void:

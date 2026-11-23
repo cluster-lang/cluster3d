@@ -1,4 +1,4 @@
-// Test Suite for minecraft-cluster/src/content modules in Pure Cluster Language
+// Test Suite for cluster3d/src/content modules in Pure Cluster Language
 
 import "content/content" as cnt
 import "content/mods" as mods
@@ -6,11 +6,11 @@ import "content/mod_configuration" as mc
 import "content/subgames" as sg
 
 fn main() -> int:
-    print("Testing minecraft-cluster/src/content modules...")
+    print("Testing cluster3d/src/content modules...")
 
     // 1. Content Spec & Detection
-    spec := cnt::content_spec_new("minetest_game", cnt::CONTENT_GAME, "/games/minetest_game")
-    assert spec.name == "minetest_game", "content name mismatch"
+    spec := cnt::content_spec_new("cluster3d_game", cnt::CONTENT_GAME, "/games/cluster3d_game")
+    assert spec.name == "cluster3d_game", "content name mismatch"
     assert spec.content_type == cnt::CONTENT_GAME, "content type mismatch"
     assert cnt::content_detect_type("game.conf") == cnt::CONTENT_GAME, "detect game failed"
     assert cnt::content_detect_type("mod.conf") == cnt::CONTENT_MOD, "detect mod failed"
@@ -18,11 +18,11 @@ fn main() -> int:
     assert cnt::content_detect_type("texture_pack.conf") == cnt::CONTENT_TXP, "detect txp failed"
 
     // 2. Mod Spec
-    m_default := mods::mod_spec_new("default", "/games/minetest_game/mods/default")
+    m_default := mods::mod_spec_new("default", "/games/cluster3d_game/mods/default")
     assert m_default.name == "default", "mod name mismatch"
     assert mods::mod_has_dependency(m_default, "stairs") == false, "should not have stairs dep"
 
-    m_doors := mods::mod_spec_new("doors", "/games/minetest_game/mods/doors")
+    m_doors := mods::mod_spec_new("doors", "/games/cluster3d_game/mods/doors")
     mods::mod_add_dependency(m_doors, "default")
     assert mods::mod_has_dependency(m_doors, "default") == true, "doors should depend on default"
 

@@ -205,3 +205,52 @@ fn clcity_load_file(path: string) -> CityWorld:
     if len(content) == 0 or content == "Error: File not found":
         return CityWorld()
     return clcity_deserialize(content)
+
+// Conversion to .cld (Cluster Document Format)
+fn clcity_to_cld(city: CityWorld) -> string:
+    let mut out: string = "title|" + city.header.world_name + "\n"
+    out = out + "format|cld\n"
+    out = out + "version|1.0\n"
+    out = out + "planet_type|" + city.header.planet_type + "\n"
+    out = out + "theme|" + city.header.theme + "\n"
+    out = out + "gravity|" + str(city.header.gravity) + "\n"
+    out = out + "atmosphere|" + str(city.header.atmosphere) + "\n"
+    out = out + "dimensions|" + str(city.header.size_x) + "x" + str(city.header.size_y) + "x" + str(city.header.size_z) + "\n"
+    out = out + "===\n"
+    out = out + "# CLUSTER 3D CITY DOCUMENT SPECIFICATION\n"
+    out = out + "# High-Level Semantic Zoning, Transit Splines & Architectural Blueprints\n\n"
+    out = out + "[METRICS]\n"
+    out = out + "spline_count|" + str(city.spline_count) + "\n"
+    out = out + "building_count|" + str(city.building_count) + "\n"
+    out = out + "prop_count|" + str(city.prop_count) + "\n"
+    out = out + "delta_count|" + str(city.delta_count) + "\n\n"
+    out = out + "[TRANSIT_SPLINES]\n"
+    if city.header.planet_type == "mars":
+        out = out + "SPLINE|tubeway|18,0|22,47|y:1|width:4|lanes:2|material:7\n"
+        out = out + "SPLINE|runway|5,35|43,35|y:1|width:6|lanes:1|material:3\n"
+    else:
+        out = out + "SPLINE|road|18,0|22,47|y:1|width:4|lanes:2|material:11\n"
+        out = out + "SPLINE|road|0,18|47,22|y:1|width:4|lanes:2|material:11\n"
+        out = out + "SPLINE|rail|0,10|47,10|y:1|width:2|lanes:1|material:4\n"
+    return out
+
+// Conversion to .clt (Cluster Table Format)
+fn clcity_to_clt() -> string:
+    let mut out: string = "AUTH|zk-mohammad|ccfl2.0\n"
+    out = out + "ENC|0\n"
+    out = out + "SCHEMA|block_id:int:unique|name:string|category:string|is_solid:bool|roughness:float|light:int\n"
+    out = out + "===\n"
+    out = out + "1|Grass|natural|true|0.85|0\n"
+    out = out + "2|Dirt|natural|true|0.90|0\n"
+    out = out + "3|Stone|natural|true|0.70|0\n"
+    out = out + "4|Bedrock|natural|true|0.95|0\n"
+    out = out + "5|Sand|natural|true|0.90|0\n"
+    out = out + "6|Wood_Planks|building|true|0.60|0\n"
+    out = out + "7|Glass|architectural|true|0.10|0\n"
+    out = out + "8|Red_Brick|architectural|true|0.80|0\n"
+    out = out + "9|Leaves|vegetation|true|0.85|0\n"
+    out = out + "10|Road_Asphalt|infrastructure|true|0.75|0\n"
+    out = out + "11|Concrete|architectural|true|0.65|0\n"
+    out = out + "12|Water|fluid|false|0.05|0\n"
+    out = out + "13|Street_Lamp|light|true|0.20|15\n"
+    return out
