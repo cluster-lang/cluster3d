@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cluster3D | Modern 3D Voxel Game Development Toolkit & Engine</title>
     <style>
@@ -1578,10 +1581,11 @@
 
             // Player Spawn overlooking Grand Central Parkway & Skyline
             player.x = 48.5;
-            player.y = 4.0;
+            player.y = 8.0;
             player.z = 28.0;
-            player.pitch = -0.05;
+            player.pitch = -0.10;
             player.yaw = 0.0;
+            isFlying = true;
 
             selectHotbarSlot(10);
             document.getElementById('val-gravity').innerText = '1.00g (9.81 m/s²)';
@@ -1765,10 +1769,11 @@
             buildCar(48, 62, true, 8);
 
             player.x = 48.0;
-            player.y = 4.0;
+            player.y = 8.0;
             player.z = 24.0;
-            player.pitch = -0.05;
+            player.pitch = -0.10;
             player.yaw = Math.PI * 0.75;
+            isFlying = true;
 
             selectHotbarSlot(10);
         } else if (worldType === 'mars_colony') {
@@ -1855,10 +1860,11 @@
             buildCar(45, 45, true, 20);
 
             player.x = 42.0;
-            player.y = 4.0;
+            player.y = 8.0;
             player.z = 40.0;
             player.pitch = 0.05;
             player.yaw = Math.PI * 0.35;
+            isFlying = true;
 
             selectHotbarSlot(20);
         } else if (worldType === 'backrooms') {
@@ -1989,9 +1995,9 @@
     // Camera & Player Physics
     const player = {
         x: 48.5,
-        y: 4.0,
+        y: 8.0,
         z: 28.0,
-        pitch: -0.05,
+        pitch: -0.10,
         yaw: 0.0,
         speed: 8.0,
         vy: 0.0
@@ -2000,7 +2006,7 @@
     let selectedBlockId = 10;
     const keys = {};
     let isLocked = false;
-    let isFlying = false;
+    let isFlying = true;
 
     const btnPlay = document.getElementById('btn-play');
     const modal = document.getElementById('instructions-modal');
@@ -2009,6 +2015,9 @@
         card.addEventListener('click', (e) => {
             const w = card.getAttribute('data-world');
             loadWorld(w);
+            if (modal) modal.style.display = 'none';
+            addChatMessage(`[World] Entered ${w}! Click & drag mouse to look, WASD or Arrows to walk. (Press M to switch worlds)`, 'chat-msg-sys');
+            try { canvas.focus(); } catch (err) {}
         });
     });
 
@@ -2017,7 +2026,9 @@
     const btnModalClose = document.getElementById('btn-modal-close');
     if (btnModalClose) {
         btnModalClose.addEventListener('click', () => {
-            modal.style.display = 'none';
+            if (modal) modal.style.display = 'none';
+            addChatMessage('[Editor] Window closed. 3D Viewport active. (Press M to reopen menu)', 'chat-msg-sys');
+            try { canvas.focus(); } catch (err) {}
         });
     }
 
@@ -2028,17 +2039,21 @@
         });
     }
 
-    btnPlay.addEventListener('click', () => {
-        modal.style.display = 'none';
-        try {
-            canvas.requestPointerLock();
-        } catch (err) {}
-    });
+    if (btnPlay) {
+        btnPlay.addEventListener('click', () => {
+            if (modal) modal.style.display = 'none';
+            addChatMessage(`[Metropolis] Entered ${currentWorldType}! Click & drag to look around, WASD or Arrows to walk. (Press M to switch worlds)`, 'chat-msg-sys');
+            try {
+                canvas.focus();
+                canvas.requestPointerLock();
+            } catch (err) {}
+        });
+    }
 
     document.addEventListener('pointerlockchange', () => {
         if (document.pointerLockElement === canvas) {
             isLocked = true;
-            modal.style.display = 'none';
+            if (modal) modal.style.display = 'none';
         } else {
             isLocked = false;
         }
@@ -2174,33 +2189,76 @@
         }
     }
 
+    let isMouseDown = false;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragLastX = 0;
+    let dragLastY = 0;
+    let mouseDownButton = 0;
+
     canvas.addEventListener('mousedown', (e) => {
         // Prevent click when selecting world cards or modals
         if (modal && modal.style.display !== 'none') return;
+        if (blockCreatorModal && blockCreatorModal.style.display === 'flex') return;
         if (e.target.closest('#instructions-modal, #block-creator-modal, #hud, #hud-top-left, #hud-top-right, #chat-container, #hotbar, #nav-controls, .modal-card')) return;
 
-        const target = raycast(e.clientX, e.clientY);
-        if (target.hit) {
-            if (e.button === 0) {
-                // Left Click: Place on highlighted face (or break if delete mode)
-                if (activeToolMode === 'delete') {
+        isMouseDown = true;
+        isDragging = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragLastX = e.clientX;
+        dragLastY = e.clientY;
+        mouseDownButton = e.button;
+
+        if (isLocked) {
+            const target = raycast();
+            if (target && target.hit) {
+                if (e.button === 0) {
+                    if (activeToolMode === 'delete') doBreakBlock(target);
+                    else doPlaceBlock(target);
+                } else if (e.button === 2) {
                     doBreakBlock(target);
-                } else {
-                    doPlaceBlock(target);
+                } else if (e.button === 1) {
+                    doPickBlock(target);
                 }
-            } else if (e.button === 2) {
-                // Right Click: Always Break Block
-                doBreakBlock(target);
-            } else if (e.button === 1) {
-                // Middle Click: Eyedropper
-                doPickBlock(target);
             }
         }
+    });
+
+    window.addEventListener('mouseup', (e) => {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+
+        // In unlocked mode: if user didn't drag the view (distance < 5px), treat as block place/delete click
+        if (!isLocked && !isDragging) {
+            const target = raycast(e.clientX, e.clientY);
+            if (target && target.hit) {
+                if (mouseDownButton === 0) {
+                    if (activeToolMode === 'delete') doBreakBlock(target);
+                    else doPlaceBlock(target);
+                } else if (mouseDownButton === 2) {
+                    doBreakBlock(target);
+                } else if (mouseDownButton === 1) {
+                    doPickBlock(target);
+                }
+            }
+        }
+        isDragging = false;
     });
 
     window.addEventListener('contextmenu', e => e.preventDefault());
 
     document.addEventListener('keydown', (e) => {
+        // If typing in input or textarea, let user type and bypass game hotkeys
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+            if (e.code === 'Escape') {
+                e.target.blur();
+                if (chatInput) chatInput.style.display = 'none';
+            }
+            return;
+        }
+
         keys[e.code] = true;
 
         if (e.code === 'KeyT' || e.code === 'Slash') {
@@ -2237,23 +2295,24 @@
         }
 
         if (e.code === 'KeyF') {
-            if (!isLocked) canvas.requestPointerLock();
-            else document.exitPointerLock();
+            if (!isLocked) {
+                try { canvas.requestPointerLock(); } catch (err) {}
+            } else {
+                try { document.exitPointerLock(); } catch (err) {}
+            }
             e.preventDefault();
             return;
         }
 
-        if (isLocked) {
-            if (e.code === 'KeyE') {
-                doPlaceBlock();
-                e.preventDefault();
-            } else if (e.code === 'KeyQ') {
-                doBreakBlock();
-                e.preventDefault();
-            } else if (e.code === 'KeyR') {
-                doPickBlock();
-                e.preventDefault();
-            }
+        if (e.code === 'KeyE') {
+            doPlaceBlock();
+            e.preventDefault();
+        } else if (e.code === 'KeyQ') {
+            doBreakBlock();
+            e.preventDefault();
+        } else if (e.code === 'KeyR') {
+            doPickBlock();
+            e.preventDefault();
         }
 
         if (e.key >= '1' && e.key <= '9') {
@@ -2271,17 +2330,36 @@
     });
 
     document.addEventListener('mousemove', (e) => {
-        if (!isLocked) {
-            mouseScreenX = e.clientX;
-            mouseScreenY = e.clientY;
+        if (isLocked) {
+            mouseScreenX = canvas.width / 2;
+            mouseScreenY = canvas.height / 2;
+            const sensitivity = 0.0025;
+            player.yaw -= e.movementX * sensitivity;
+            player.pitch -= e.movementY * sensitivity;
+            player.pitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, player.pitch));
             return;
         }
-        mouseScreenX = canvas.width / 2;
-        mouseScreenY = canvas.height / 2;
-        const sensitivity = 0.0025;
-        player.yaw -= e.movementX * sensitivity;
-        player.pitch -= e.movementY * sensitivity;
-        player.pitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, player.pitch));
+
+        mouseScreenX = e.clientX;
+        mouseScreenY = e.clientY;
+
+        // When mouse button is held down over viewport, drag-orbit camera view
+        if (isMouseDown) {
+            const dist = Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY);
+            if (dist > 3) {
+                isDragging = true;
+            }
+            if (isDragging) {
+                const dx = e.clientX - dragLastX;
+                const dy = e.clientY - dragLastY;
+                const sensitivity = 0.0035;
+                player.yaw -= dx * sensitivity;
+                player.pitch -= dy * sensitivity;
+                player.pitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, player.pitch));
+            }
+            dragLastX = e.clientX;
+            dragLastY = e.clientY;
+        }
     });
 
     document.querySelectorAll('.hotbar-slot').forEach(slot => {
@@ -2448,16 +2526,19 @@
     }
 
     function updatePhysics(dt) {
-        if (!isLocked) return;
+        // Suppress movement only when typing in chat or modals are open
+        if (chatInput && chatInput.style.display === 'block') return;
+        if (modal && modal.style.display !== 'none') return;
+        if (blockCreatorModal && blockCreatorModal.style.display === 'flex') return;
 
         const forward = [-Math.sin(player.yaw), 0, -Math.cos(player.yaw)];
         const right = [Math.cos(player.yaw), 0, -Math.sin(player.yaw)];
 
         let moveX = 0, moveZ = 0;
-        if (keys['KeyW']) { moveX += forward[0]; moveZ += forward[2]; }
-        if (keys['KeyS']) { moveX -= forward[0]; moveZ -= forward[2]; }
-        if (keys['KeyD']) { moveX += right[0]; moveZ += right[2]; }
-        if (keys['KeyA']) { moveX -= right[0]; moveZ -= right[2]; }
+        if (keys['KeyW'] || keys['ArrowUp']) { moveX += forward[0]; moveZ += forward[2]; }
+        if (keys['KeyS'] || keys['ArrowDown']) { moveX -= forward[0]; moveZ -= forward[2]; }
+        if (keys['KeyD'] || keys['ArrowRight']) { moveX += right[0]; moveZ += right[2]; }
+        if (keys['KeyA'] || keys['ArrowLeft']) { moveX -= right[0]; moveZ -= right[2]; }
 
         const isSprinting = (keys['ShiftLeft'] || keys['ShiftRight']) && !isFlying;
         const currentSpeed = isFlying ? (player.speed * 2.5) : (isSprinting ? (player.speed * 2.2) : player.speed);
