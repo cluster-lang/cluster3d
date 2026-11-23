@@ -129,9 +129,9 @@ fn load_world_config(world_dir: string) -> WorldConfig:
 
 fn main() -> int:
     println("==================================================")
-    println("Minecraft-Cluster World Loader & Parser")
+    println("Cluster3D World Loader & Config Parser")
     println("==================================================")
-    let cfg: WorldConfig = load_world_config("worlds/sample_world")
+    let cfg: WorldConfig = load_world_config("worlds/backrooms")
     if not cfg.is_valid:
         println("FAILED: Could not load world configuration!")
         return 1

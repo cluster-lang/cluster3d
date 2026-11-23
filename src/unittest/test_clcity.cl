@@ -79,9 +79,9 @@ fn run_test_clcity(&tr: t.TestRunner) -> void:
     t.test_runner_assert(tr, serialized[0:4] == "CLCT", "Serialized header starts with CLCT")
 
     // 6. Real Downloaded City Save Validation
-    let mut london_meta: string = read_file("worlds/imported_cities/london_city/metadata.json")
+    let mut london_meta: string = read_file("worlds/cities/london_city.metadata.json")
     if len(london_meta) == 0 or london_meta == "Error: File not found":
-        london_meta = read_file("worlds/minecraft_cities/london_city/metadata.json")
+        london_meta = read_file("worlds/cities/metadata.json")
     let has_meta: bool = len(london_meta) > 10 and london_meta != "Error: File not found"
     t.test_runner_assert(tr, has_meta, "Downloaded London city metadata loaded")
 

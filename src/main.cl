@@ -14,7 +14,7 @@ struct EngineContext:
     world_cfg: wld.WorldConfig
     is_dedicated_server: bool = false
     is_client: bool = true
-    world_path: string = "worlds/sample_world"
+    world_path: string = "worlds/cities"
 
 fn engine_init(dedicated: bool, world_path: string) -> EngineContext:
     let mut ctx: EngineContext = EngineContext()
@@ -41,7 +41,7 @@ fn main() -> int:
     println("Pure Cluster Language Voxel Engine Bootstrap")
     println("==================================================")
 
-    let mut ctx: EngineContext = engine_init(false, "worlds/sample_world")
+    let mut ctx: EngineContext = engine_init(false, "worlds/cities")
     if ctx.world_cfg.is_valid:
         println("Active World    : " + ctx.world_cfg.world_path)
         println("Game ID         : " + ctx.world_cfg.game_id)

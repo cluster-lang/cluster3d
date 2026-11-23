@@ -650,13 +650,13 @@
                     </div>
                     <span class="world-card-badge">Select</span>
                 </div>
-                <div class="world-card" data-world="sample_world">
-                    <div class="world-card-icon">🌍</div>
+                <div class="world-card" data-world="sofia_building">
+                    <div class="world-card-icon">🏛️</div>
                     <div class="world-card-content">
-                        <div class="world-card-title">Downloaded Luanti Skyblock (worlds/sample_world)</div>
-                        <div class="world-card-desc">Skyblock (Luanti ContentDB) • Mapgen: singlenode • Seed: 90003 • SQLite3 (6.5MB)</div>
+                        <div class="world-card-title">Sofia Academy of Arts (Pure .clcity Architecture)</div>
+                        <div class="world-card-desc">Neo-Classical Architecture • High columns, vaulted halls, pediment & interior galleries (.clcity blueprint)</div>
                     </div>
-                    <span class="world-card-badge">Select</span>
+                    <span class="world-card-badge">Pure .clcity</span>
                 </div>
                 <div class="world-card" data-world="classic_hills">
                     <div class="world-card-icon">🌲</div>
@@ -1908,24 +1908,20 @@
             }
             player.x = 16.5; player.y = 1.8; player.z = 16.5;
             selectHotbarSlot(10);
-        } else if (worldType === 'sample_world') {
-            setHudText('val-world', 'worlds/sample_world (Skyblock)');
-            setHudText('val-biome', 'Skyblock Void (Seed: 90003)');
-            const cx = Math.floor(WORLD_W / 2);
-            const cz = Math.floor(WORLD_D / 2);
-            for (let x = cx - 5; x <= cx + 5; x++) {
-                for (let z = cz - 5; z <= cz + 5; z++) {
-                    if (Math.hypot(x - cx, z - cz) <= 5.0) {
-                        setV(x, 6, z, 3);
-                        setV(x, 7, z, 2);
-                        setV(x, 8, z, 1);
-                    }
-                }
+        } else if (worldType === 'sofia_building' || worldType === 'sample_world') {
+            setHudText('val-world', 'Sofia National Academy of Arts (Pure .clcity)');
+            setHudText('val-biome', 'Neo-Classical Architectural District');
+            fillBox(0, 0, 0, WORLD_W - 1, 0, WORLD_D - 1, 4);
+            fillBox(0, 1, 0, WORLD_W - 1, 1, WORLD_D - 1, 3);
+            fillBox(24, 2, 24, 72, 14, 72, 3); // Main stone building
+            hollowBox(25, 2, 25, 71, 13, 71, 0); // Hollow gallery interior
+            for (let c = 26; c <= 70; c += 4) {
+                fillBox(c, 2, 23, c, 14, 23, 14); // Grand Columns
+                setV(c, 6, 24, 7); setV(c, 10, 24, 7); // Windows
             }
-            buildTree(cx - 2, cz - 2, 4);
-            setV(cx + 2, 9, cz, 8);
-            setV(cx, 9, cz + 2, 7);
-            player.x = cx + 0.5; player.y = 10.0; player.z = cz + 0.5;
+            player.x = 48.0; player.y = 8.0; player.z = 18.0;
+            player.pitch = -0.05; player.yaw = 0.0;
+            isFlying = true;
             selectHotbarSlot(10);
         } else if (worldType === 'classic_hills') {
             setHudText('val-world', 'Classic Hills (Mapgen V6)');
@@ -1994,6 +1990,7 @@
             btnPlay.innerText = worldType === 'city' ? 'Enter Metropolis City' :
                                 worldType === 'london_city' ? "Enter City of London (St Paul's)" :
                                 worldType === 'mars_colony' ? 'Enter Mars Space Colony' :
+                                worldType === 'sofia_building' ? 'Enter Sofia Academy of Arts' :
                                 worldType === 'backrooms' ? 'Enter Backrooms (Level 0)' :
                                 `Enter World (${worldType})`;
         }
