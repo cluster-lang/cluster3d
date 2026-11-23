@@ -601,8 +601,11 @@
 
     <!-- Instructions & World Selector Modal -->
     <div id="instructions-modal">
-        <h1>Cluster3D Game Development Engine</h1>
-        <p>100% Native Cluster Language backend compiled to machine code.<br>Select a world creation below to enter and play.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h1 style="margin: 0; font-size: 22px;">Cluster3D Game Development Engine</h1>
+            <button id="btn-modal-close" style="background: #334155; border: 1px solid #64748b; color: #fff; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-size: 13px; font-weight: bold; transition: all 0.2s;" title="Close panel and inspect 3D viewport">✕ Close</button>
+        </div>
+        <p style="margin-top: 0;">100% Native Cluster Language backend compiled to machine code.<br>Select a world creation below to enter and play.</p>
 
         <!-- World Selection Menu -->
         <div class="world-select-section">
@@ -710,6 +713,7 @@
             <button class="nav-btn-tool-toggle active" id="btn-tool-place" title="Place Mode: Click highlighted face to place block">➕ Place</button>
             <button class="nav-btn-tool-toggle" id="btn-tool-delete" title="Delete Mode: Click highlighted face or block to delete">❌ Delete</button>
         </div>
+        <button class="nav-btn-ghost" id="btn-toggle-worlds" style="background: #0369a1; color: #fff; border-color: #38bdf8;" title="Open Worlds & Creations menu (Hotkey: M or ESC)">🌐 Worlds Menu (M)</button>
         <button class="nav-btn-ghost" id="btn-toggle-ghost" title="Toggle Ghost Mode (Pass through walls to view hollow dome internals)">🧱 Solid Collision</button>
         <div class="nav-dpad">
             <button class="nav-btn" id="btn-nav-up" title="Pan Camera Forward / North">▲</button>
@@ -2010,8 +2014,25 @@
 
     loadWorld('city');
 
+    const btnModalClose = document.getElementById('btn-modal-close');
+    if (btnModalClose) {
+        btnModalClose.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+    }
+
+    const btnToggleWorlds = document.getElementById('btn-toggle-worlds');
+    if (btnToggleWorlds) {
+        btnToggleWorlds.addEventListener('click', () => {
+            modal.style.display = modal.style.display === 'none' ? 'block' : 'none';
+        });
+    }
+
     btnPlay.addEventListener('click', () => {
-        canvas.requestPointerLock();
+        modal.style.display = 'none';
+        try {
+            canvas.requestPointerLock();
+        } catch (err) {}
     });
 
     document.addEventListener('pointerlockchange', () => {
@@ -2020,7 +2041,6 @@
             modal.style.display = 'none';
         } else {
             isLocked = false;
-            modal.style.display = 'block';
         }
     });
 
@@ -2186,6 +2206,13 @@
         if (e.code === 'KeyT' || e.code === 'Slash') {
             if (isLocked) document.exitPointerLock();
             openChat(e.code === 'Slash' ? '/' : '');
+            e.preventDefault();
+            return;
+        }
+
+        if (e.code === 'KeyM' || e.code === 'Escape') {
+            modal.style.display = modal.style.display === 'none' ? 'block' : 'none';
+            if (isLocked) document.exitPointerLock();
             e.preventDefault();
             return;
         }
@@ -2695,9 +2722,6 @@
             gl.depthMask(true);
             gl.disable(gl.BLEND);
         }
-
-        requestAnimationFrame(render);
-    }
 
         requestAnimationFrame(render);
     }
