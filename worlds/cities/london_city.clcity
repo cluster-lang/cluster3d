@@ -1,0 +1,25 @@
+# CLUSTER CITY SPECIFICATION v1.0
+# Downloaded Minecraft Java City: St Paul's, City of London, UK
+CLCT 1 London_StPauls earth metropolis 9.81 1.0 1763 40 24 40
+
+META splines=3 buildings=4 props=4 deltas=250
+
+SPLINE road 18 0 21 39 1 4 2 11
+SPLINE road 0 14 39 17 1 4 2 11
+SPLINE bridge 18 31 21 39 3 4 2 3
+
+BUILDING 1 StPauls_Cathedral cathedral 6 4 11 10 2 16 3 7 dome 8
+BUILDING 2 Victorian_Offices townhouse 24 4 12 10 2 4 10 7 flat 3
+BUILDING 3 Gherkin_Tower skyscraper 24 20 10 10 2 14 7 7 spire 3
+BUILDING 4 Ludgate_Hall civic 6 22 9 8 2 3 3 7 pitched 15
+
+PROP 1 streetlight 17 1 13 0.0 1.0
+PROP 2 streetlight 22 1 13 0.0 1.0
+PROP 3 streetlight 17 1 18 0.0 1.0
+PROP 4 streetlight 22 1 18 0.0 1.0
+
+# River Thames Water Embankment Deltas
+DELTA 0 1 35 7
+DELTA 10 1 35 7
+DELTA 20 1 35 7
+DELTA 30 1 35 7

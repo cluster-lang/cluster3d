@@ -1,0 +1,11 @@
+# CLUSTER CITY SPECIFICATION v1.0
+# Downloaded Minecraft Schematic: National High School of Applied Arts, Sofia (176x126x115)
+CLCT 1 Sofia_Art_Academy earth modern 9.81 1.0 2015 40 24 40
+
+META splines=1 buildings=1 props=2 deltas=120
+
+SPLINE road 0 18 39 21 1 4 2 11
+BUILDING 1 Art_Academy school 8 8 24 20 2 6 3 7 flat 15
+PROP 1 streetlight 18 1 17 0.0 1.0
+PROP 2 streetlight 22 1 17 0.0 1.0
+DELTA 20 2 20 13

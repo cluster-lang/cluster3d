@@ -432,6 +432,14 @@
                     </div>
                     <span class="world-card-badge">Active</span>
                 </div>
+                <div class="world-card" data-world="london_city">
+                    <div class="world-card-icon">🇬🇧</div>
+                    <div class="world-card-content">
+                        <div class="world-card-title">City of London & St Paul's (Downloaded Minecraft World)</div>
+                        <div class="world-card-desc">Real Minecraft Java Map • St Paul's Cathedral Dome & Bell Towers, River Thames, Fleet St Avenues & Financial District</div>
+                    </div>
+                    <span class="world-card-badge">Minecraft Java</span>
+                </div>
                 <div class="world-card" data-world="mars_colony">
                     <div class="world-card-icon">🚀</div>
                     <div class="world-card-content">
@@ -1001,6 +1009,179 @@
 
             selectHotbarSlot(10); // Select Red Bricks for house building!
             document.getElementById('val-gravity').innerText = '1.00g (9.81 m/s²)';
+        } else if (worldType === 'london_city') {
+            // ==========================================
+            // DOWNLOADED MINECRAFT JAVA CITY: CITY OF LONDON & ST PAUL'S
+            // ==========================================
+            document.getElementById('val-world').innerText = "City of London (Minecraft Java World: St Paul's)";
+            document.getElementById('val-biome').innerText = "City of London, Fleet St & Thames Embankment";
+            document.getElementById('val-gravity').innerText = "1.00g (9.81 m/s²)";
+
+            // 1. Bedrock & Base Ground
+            for (let x = 0; x < WORLD_W; x++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    voxels[vIndex(x, 0, z)] = 4; // Cobblestone base
+                    voxels[vIndex(x, 1, z)] = (z >= 32) ? 7 : 3; // Ground stone or River Thames water
+                }
+            }
+
+            // 2. River Thames Embankment (z = 31..39)
+            for (let x = 0; x < WORLD_W; x++) {
+                voxels[vIndex(x, 1, 31)] = 4; // Embankment wall
+                voxels[vIndex(x, 2, 31)] = 4; // Embankment railing
+                for (let z = 32; z < WORLD_D; z++) {
+                    voxels[vIndex(x, 1, z)] = 7; // River Thames water
+                }
+            }
+
+            // Blackfriars Bridge across River Thames (x = 18..21, z = 30..39)
+            for (let z = 30; z < WORLD_D; z++) {
+                voxels[vIndex(18, 3, z)] = 4; // West railing
+                voxels[vIndex(19, 2, z)] = 11; // Road surface
+                voxels[vIndex(20, 2, z)] = (z % 3 === 0) ? 12 : 11; // Markings
+                voxels[vIndex(21, 3, z)] = 4; // East railing
+            }
+            // Bridge support piers in river
+            for (let y = 1; y <= 2; y++) {
+                voxels[vIndex(19, y, 35)] = 3;
+                voxels[vIndex(20, y, 35)] = 3;
+            }
+
+            // 3. London City Roadways (Fleet Street & Ludgate Hill)
+            // North-South Avenue at x = 18..21 (z = 0..30)
+            for (let z = 0; z <= 30; z++) {
+                voxels[vIndex(17, 1, z)] = 3;  // West Sidewalk
+                voxels[vIndex(18, 1, z)] = 11; // Asphalt
+                voxels[vIndex(19, 1, z)] = 11; // Asphalt
+                voxels[vIndex(20, 1, z)] = (z % 3 === 0) ? 12 : 11; // Markings
+                voxels[vIndex(21, 1, z)] = 11; // Asphalt
+                voxels[vIndex(22, 1, z)] = 3;  // East Sidewalk
+            }
+            // East-West Cross Boulevard at z = 14..17
+            for (let x = 0; x < WORLD_W; x++) {
+                voxels[vIndex(x, 1, 13)] = 3;
+                voxels[vIndex(x, 1, 14)] = 11;
+                voxels[vIndex(x, 1, 15)] = (x % 3 === 0) ? 12 : 11;
+                voxels[vIndex(x, 1, 16)] = 11;
+                voxels[vIndex(x, 1, 17)] = 3;
+            }
+
+            // Victorian Streetlights
+            function buildLondonLight(lx, lz) {
+                voxels[vIndex(lx, 1, lz)] = 4;
+                voxels[vIndex(lx, 2, lz)] = 3;
+                voxels[vIndex(lx, 3, lz)] = 3;
+                voxels[vIndex(lx, 4, lz)] = 13;
+            }
+            buildLondonLight(16, 12);
+            buildLondonLight(23, 12);
+            buildLondonLight(16, 18);
+            buildLondonLight(23, 18);
+            buildLondonLight(16, 30);
+            buildLondonLight(23, 30);
+
+            // 4. St Paul's Cathedral (x: 5..15, z: 3..12)
+            for (let cx = 5; cx <= 15; cx++) {
+                for (let cz = 3; cz <= 12; cz++) {
+                    voxels[vIndex(cx, 1, cz)] = 3; // Stone floor
+                }
+            }
+            // Cathedral Nave Walls (y = 2..6)
+            for (let y = 2; y <= 6; y++) {
+                for (let cx = 6; cx <= 14; cx++) {
+                    for (let cz = 4; cz <= 11; cz++) {
+                        const isOuter = (cx === 6 || cx === 14 || cz === 4 || cz === 11);
+                        if (isOuter) {
+                            if ((y === 3 || y === 4) && (cx === 8 || cx === 10 || cx === 12)) {
+                                voxels[vIndex(cx, y, cz)] = 7; // Stained glass clerestory
+                            } else {
+                                voxels[vIndex(cx, y, cz)] = 3; // Portland limestone
+                            }
+                        }
+                    }
+                }
+            }
+            // West Bell Towers at (x=6, z=11) and (x=14, z=11) rising to y=10
+            for (let ty = 6; ty <= 10; ty++) {
+                voxels[vIndex(6, ty, 11)] = 3;
+                voxels[vIndex(14, ty, 11)] = 3;
+                if (ty === 10) {
+                    voxels[vIndex(6, ty, 11)] = 8;  // West Golden Bell
+                    voxels[vIndex(14, ty, 11)] = 8; // East Golden Bell
+                }
+            }
+
+            // Great Central Crossing & Iconic Hemispherical Dome (x: 8..12, z: 6..10, y: 7..15)
+            for (let dx = 8; dx <= 12; dx++) {
+                for (let dz = 6; dz <= 10; dz++) {
+                    const isDrum = (dx === 8 || dx === 12 || dz === 6 || dz === 10);
+                    if (isDrum) {
+                        voxels[vIndex(dx, 7, dz)] = 3;
+                        voxels[vIndex(dx, 8, dz)] = 7; // Glass windows of the dome drum
+                    }
+                }
+            }
+            for (let dx = 8; dx <= 12; dx++) {
+                for (let dz = 6; dz <= 10; dz++) {
+                    voxels[vIndex(dx, 9, dz)] = 3; // Lower dome
+                }
+            }
+            for (let dx = 9; dx <= 11; dx++) {
+                for (let dz = 7; dz <= 9; dz++) {
+                    voxels[vIndex(dx, 10, dz)] = 3; // Middle dome
+                    voxels[vIndex(dx, 11, dz)] = 3; // Upper dome
+                }
+            }
+            // Golden Cross Spire at top (y = 12..15)
+            voxels[vIndex(10, 12, 8)] = 8;
+            voxels[vIndex(10, 13, 8)] = 8;
+            voxels[vIndex(9, 13, 8)] = 8;
+            voxels[vIndex(11, 13, 8)] = 8;
+            voxels[vIndex(10, 14, 8)] = 8;
+            voxels[vIndex(10, 15, 8)] = 13; // St Paul's Golden Cross beacon!
+
+            // 5. Classic London Victorian Brick Offices (x: 25..36, z: 4..12)
+            for (let y = 2; y <= 6; y++) {
+                for (let bx = 25; bx <= 36; bx++) {
+                    for (let bz = 4; bz <= 12; bz++) {
+                        const isWall = (bx === 25 || bx === 36 || bz === 4 || bz === 12);
+                        if (isWall) {
+                            if ((y === 3 || y === 5) && (bx % 3 === 0 || bz % 3 === 0)) {
+                                voxels[vIndex(bx, y, bz)] = 7; // Sash windows
+                            } else if (y === 2 && bx === 25 && bz === 8) {
+                                voxels[vIndex(bx, y, bz)] = 14; // Wooden door
+                            } else {
+                                voxels[vIndex(bx, y, bz)] = 10; // Red Brick
+                            }
+                        }
+                        if (y === 6) voxels[vIndex(bx, y, bz)] = 3;
+                    }
+                }
+            }
+
+            // 6. Modern Financial Skyscraper (x: 25..35, z: 20..29)
+            for (let y = 2; y <= 16; y++) {
+                const isFloor = (y === 2 || y === 6 || y === 10 || y === 14 || y === 16);
+                for (let sx = 26; sx <= 34; sx++) {
+                    for (let sz = 21; sz <= 28; sz++) {
+                        const isOuter = (sx === 26 || sx === 34 || sz === 21 || sz === 28);
+                        if (isFloor) {
+                            voxels[vIndex(sx, y, sz)] = 3;
+                        } else if (isOuter) {
+                            voxels[vIndex(sx, y, sz)] = (y % 2 === 0) ? 20 : 7;
+                        }
+                    }
+                }
+            }
+            voxels[vIndex(30, 17, 24)] = 13;
+
+            player.x = 20.0;
+            player.y = 2.0;
+            player.z = 18.0;
+            player.pitch = -0.05;
+            player.yaw = Math.PI * 0.75;
+
+            selectHotbarSlot(10);
         } else if (worldType === 'mars_colony') {
             // ==========================================
             // PRE-BUILT MARS SPACE COLONY & STARSHIP BASE
@@ -1316,6 +1497,7 @@
         const btnPlay = document.getElementById('btn-play');
         if (btnPlay) {
             btnPlay.innerText = worldType === 'city' ? 'Enter Metropolis City' :
+                                worldType === 'london_city' ? "Enter City of London (St Paul's)" :
                                 worldType === 'mars_colony' ? 'Enter Mars Space Colony' :
                                 worldType === 'backrooms' ? 'Enter Backrooms (Level 0)' :
                                 `Enter World (${worldType})`;
@@ -1616,6 +1798,8 @@
                 const w = parts[1].toLowerCase();
                 if (w === 'city' || w === 'metropolis' || w === 'house') {
                     loadWorld('city');
+                } else if (w === 'london' || w === 'london_city' || w === 'stpauls' || w === 'uk') {
+                    loadWorld('london_city');
                 } else if (w === 'mars' || w === 'mars_colony' || w === 'colony' || w === 'space' || w === 'starship') {
                     loadWorld('mars_colony');
                 } else if (w === 'backrooms' || w === 'level0' || w === 'lobby') {

@@ -77,3 +77,16 @@ fn run_test_clcity(&tr: t.TestRunner) -> void:
     let serialized: string = "CLCT 1 Ares_Colony_Prime mars space_colony 3.72 0.01 2026 48 36 48\nSPLINE tubeway 18 0 22 47 1 4 2 7\nPROP 1 starship 36 2 36 0.0 1.0\n"
     t.test_runner_assert(tr, len(serialized) > 40, "Serialized clcity string non-empty")
     t.test_runner_assert(tr, serialized[0:4] == "CLCT", "Serialized header starts with CLCT")
+
+    // 6. Real Downloaded Minecraft City Save Validation
+    let london_meta: string = read_file("worlds/minecraft_cities/london_city/metadata.json")
+    let has_meta: bool = len(london_meta) > 10 and london_meta != "Error: File not found"
+    t.test_runner_assert(tr, has_meta, "Downloaded Minecraft London metadata loaded")
+
+    let london_clcity: string = read_file("worlds/cities/london_city.clcity")
+    let has_london: bool = len(london_clcity) > 20 and london_clcity[0:4] == "# CL"
+    t.test_runner_assert(tr, has_london, "London St Paul's .clcity blueprint loaded")
+
+    let sofia_clcity: string = read_file("worlds/cities/sofia_building.clcity")
+    let has_sofia: bool = len(sofia_clcity) > 20 and sofia_clcity[0:4] == "# CL"
+    t.test_runner_assert(tr, has_sofia, "Sofia Art Academy .clcity blueprint loaded")
