@@ -6,6 +6,7 @@ import "config" as cfg
 import "constants" as cst
 import "server" as srv
 import "defaultsettings" as def_st
+import "world_loader" as wld
 
 fn get_html_payload() -> string:
     let mut content: string = read_file("/media/alamgir-zk/debian13-hdd/alamgir-zk/zk-company/CLUSTER-GAME/minecraft-cluster/src/web_client.html")
@@ -23,7 +24,16 @@ fn main() -> int:
     println("=================================================================")
     println("Engine Banner : " + cfg.get_project_name() + " " + ver.get_version_string())
     println("Engine Build  : Pure Cluster Language Native (" + ver.get_version_hash() + ")")
-    println("Status        : Initializing Voxel Engine and Server World...")
+    println("Status        : Initializing Voxel Engine and Loading World Data...")
+
+    let world_cfg: wld.WorldConfig = wld.load_world_config("worlds/sample_world")
+    if world_cfg.is_valid:
+        println("World Loaded  : " + world_cfg.world_path)
+        println("Game ID       : " + world_cfg.game_id)
+        println("Mapgen Seed   : " + world_cfg.seed + " (Profile: " + world_cfg.mapgen_name + ")")
+        println("World Backend : " + world_cfg.backend + " (Time: " + str(world_cfg.time_of_day) + ")")
+    else:
+        println("World Loaded  : Default Procedural Terrain")
 
     let mut server_inst: srv.Server = srv.server_new()
     def_st.set_default_settings(server_inst.settings_obj)
