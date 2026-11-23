@@ -42,8 +42,8 @@
         #crosshair::before, #crosshair::after {
             content: '';
             position: absolute;
-            background: rgba(255, 255, 255, 0.85);
-            box-shadow: 0 0 2px rgba(0,0,0,0.8);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 3px rgba(0,0,0,0.85);
         }
         #crosshair::before {
             top: 7px;
@@ -63,7 +63,7 @@
             position: absolute;
             top: 16px;
             left: 16px;
-            background: rgba(16, 20, 28, 0.85);
+            background: rgba(16, 20, 28, 0.88);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 8px;
@@ -95,13 +95,20 @@
         .hud-val {
             color: #38bdf8;
         }
+        .hud-controls-hint {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 11px;
+            color: #facc15;
+        }
 
         /* Top Right Server Telemetry */
         #hud-top-right {
             position: absolute;
             top: 16px;
             right: 16px;
-            background: rgba(16, 20, 28, 0.85);
+            background: rgba(16, 20, 28, 0.88);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 8px;
@@ -136,10 +143,10 @@
             padding: 24px 30px;
             text-align: center;
             z-index: 50;
-            box-shadow: 0 8px 36px rgba(0, 0, 0, 0.8);
-            max-width: 660px;
-            width: 92%;
-            max-height: 92vh;
+            box-shadow: 0 8px 36px rgba(0, 0, 0, 0.85);
+            max-width: 680px;
+            width: 94%;
+            max-height: 94vh;
             overflow-y: auto;
         }
         #instructions-modal h1 {
@@ -188,8 +195,8 @@
             background: #24344d;
         }
         .world-card.active {
-            border-color: #eab308;
-            background: rgba(234, 179, 8, 0.15);
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
         }
         .world-card-icon {
             font-size: 24px;
@@ -217,8 +224,8 @@
             font-weight: bold;
         }
         .world-card.active .world-card-badge {
-            background: #eab308;
-            color: #422006;
+            background: #38bdf8;
+            color: #0c4a6e;
         }
         .key-grid {
             display: grid;
@@ -238,22 +245,26 @@
             font-weight: bold;
             box-shadow: 0 2px 0 #0f172a;
         }
+        .highlight-action {
+            color: #4ade80;
+            font-weight: bold;
+        }
         .btn-start {
-            background: linear-gradient(135deg, #eab308, #ca8a04);
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
             border: none;
-            color: #1a1300;
+            color: #ffffff;
             font-weight: bold;
             padding: 12px 28px;
             border-radius: 8px;
             cursor: pointer;
             font-size: 15px;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 14px rgba(234, 179, 8, 0.4);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
         }
         .btn-start:hover {
-            background: linear-gradient(135deg, #facc15, #eab308);
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
             transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(234, 179, 8, 0.6);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.6);
         }
 
         /* Hotbar */
@@ -361,11 +372,14 @@
             <span>Minecraft-Cluster</span>
             <span class="badge">v5.10.0 Pure</span>
         </div>
-        <div>World: <span id="val-world" class="hud-val" style="color: #facc15;">worlds/backrooms (75abac35c7.zip)</span></div>
-        <div>XYZ: <span id="val-pos" class="hud-val">16.5, 1.8, 16.5</span></div>
+        <div>World: <span id="val-world" class="hud-val" style="color: #38bdf8;">Metropolis City & Creations</span></div>
+        <div>XYZ: <span id="val-pos" class="hud-val">20.5, 2.0, 20.5</span></div>
         <div>Target: <span id="val-target" class="hud-val">None</span></div>
-        <div>Selected: <span id="val-selected" class="hud-val">Backrooms Wallpaper</span></div>
-        <div>Biome: <span id="val-biome" class="hud-val">The Lobby - Level 0 (Monoyellow)</span></div>
+        <div>Selected: <span id="val-selected" class="hud-val">Red Bricks</span></div>
+        <div>Biome: <span id="val-biome" class="hud-val">Downtown Voxel Metropolis</span></div>
+        <div class="hud-controls-hint">
+            <b>BUILD:</b> Right Click or <b>F</b> / <b>E</b> to Place | <b>DIG:</b> Left Click or <b>Q</b>
+        </div>
     </div>
 
     <!-- HUD Top Right -->
@@ -384,22 +398,30 @@
     <!-- Instructions & World Selector Modal -->
     <div id="instructions-modal">
         <h1>Pure Cluster Voxel Engine</h1>
-        <p>100% Native Cluster Language backend compiled to machine code.<br>Select a world below to enter and play.</p>
+        <p>100% Native Cluster Language backend compiled to machine code.<br>Select a world creation below to enter and play.</p>
 
         <!-- World Selection Menu -->
         <div class="world-select-section">
             <div class="world-select-header">
-                <span>SELECT ACTIVE WORLD:</span>
-                <span style="color: #facc15;">Click card to switch</span>
+                <span>SELECT PRE-BUILT WORLD CREATION:</span>
+                <span style="color: #38bdf8;">Click card to switch</span>
             </div>
             <div class="world-cards">
-                <div class="world-card active" data-world="backrooms">
+                <div class="world-card active" data-world="city">
+                    <div class="world-card-icon">🏙️</div>
+                    <div class="world-card-content">
+                        <div class="world-card-title">Metropolis Voxel City (Skyscrapers, Houses & Parks)</div>
+                        <div class="world-card-desc">Pre-built modern city: 16-story Glass Skyscraper, 2-story Brick Houses, Avenues, Fountains & Streetlights</div>
+                    </div>
+                    <span class="world-card-badge">Active</span>
+                </div>
+                <div class="world-card" data-world="backrooms">
                     <div class="world-card-icon">🟨</div>
                     <div class="world-card-content">
                         <div class="world-card-title">The Backrooms (Level 0: The Lobby - 75abac35c7.zip)</div>
-                        <div class="world-card-desc">Official Luanti Game by Sumi • Infinite mono-yellow wallpaper, damp carpet, buzzing fluorescent ceiling lights</div>
+                        <div class="world-card-desc">Official Luanti Game by Sumi • Infinite mono-yellow wallpaper, damp carpet, buzzing fluorescent lights</div>
                     </div>
-                    <span class="world-card-badge">Active</span>
+                    <span class="world-card-badge">Select</span>
                 </div>
                 <div class="world-card" data-world="sample_world">
                     <div class="world-card-icon">🌍</div>
@@ -437,35 +459,37 @@
         </div>
 
         <div class="key-grid">
+            <span class="key-cap">RIGHT CLICK or F or E</span><span class="highlight-action">PLACE BLOCK (Build Houses, Walls & Roofs)</span>
+            <span class="key-cap">LEFT CLICK or Q</span><span class="highlight-action">DIG / BREAK BLOCK</span>
+            <span class="key-cap">MIDDLE CLICK or R</span><span>Pick Block from Target (Eyedropper)</span>
             <span class="key-cap">W, A, S, D</span><span>Walk / Strafe</span>
             <span class="key-cap">SPACE / SHIFT</span><span>Jump / Descend</span>
             <span class="key-cap">MOUSE LOOK</span><span>Rotate Camera (Pointer Lock)</span>
-            <span class="key-cap">LEFT / RIGHT CLICK</span><span>Dig Block / Place Block</span>
             <span class="key-cap">1 - 9 KEYS</span><span>Select Hotbar Item</span>
             <span class="key-cap">T or /</span><span>Chat / Console (/world, /tp, /status)</span>
             <span class="key-cap">ESC</span><span>Switch World / Pause</span>
         </div>
-        <button id="btn-play" class="btn-start">Enter Backrooms (Level 0)</button>
+        <button id="btn-play" class="btn-start">Enter Metropolis City</button>
     </div>
 
     <!-- Hotbar -->
     <div id="hotbar">
-        <div class="hotbar-slot active" data-id="10" title="Backrooms Wallpaper"><span class="slot-num">1</span><div class="block-preview" style="background: #c4a35a;"></div></div>
-        <div class="hotbar-slot" data-id="11" title="Damp Carpet"><span class="slot-num">2</span><div class="block-preview" style="background: #7a7445;"></div></div>
-        <div class="hotbar-slot" data-id="13" title="Fluorescent Light"><span class="slot-num">3</span><div class="block-preview" style="background: #fff8db; box-shadow: 0 0 8px #fff8db;"></div></div>
-        <div class="hotbar-slot" data-id="12" title="Ceiling Tiles"><span class="slot-num">4</span><div class="block-preview" style="background: #8a8e8f;"></div></div>
-        <div class="hotbar-slot" data-id="14" title="Dark Door Partition"><span class="slot-num">5</span><div class="block-preview" style="background: #5c3a21;"></div></div>
-        <div class="hotbar-slot" data-id="4" title="Cobblestone"><span class="slot-num">6</span><div class="block-preview" style="background: #475569;"></div></div>
-        <div class="hotbar-slot" data-id="5" title="Oak Wood"><span class="slot-num">7</span><div class="block-preview" style="background: #b45309;"></div></div>
-        <div class="hotbar-slot" data-id="7" title="Glass"><span class="slot-num">8</span><div class="block-preview" style="background: #7dd3fc; opacity: 0.85;"></div></div>
-        <div class="hotbar-slot" data-id="9" title="Diamond Ore"><span class="slot-num">9</span><div class="block-preview" style="background: #06b6d4;"></div></div>
+        <div class="hotbar-slot active" data-id="10" title="Red Bricks"><span class="slot-num">1</span><div class="block-preview" style="background: #b91c1c;"></div></div>
+        <div class="hotbar-slot" data-id="5" title="Oak Wood Planks"><span class="slot-num">2</span><div class="block-preview" style="background: #d97706;"></div></div>
+        <div class="hotbar-slot" data-id="7" title="Clear Glass Window"><span class="slot-num">3</span><div class="block-preview" style="background: #7dd3fc; opacity: 0.85;"></div></div>
+        <div class="hotbar-slot" data-id="15" title="Roof Terracotta"><span class="slot-num">4</span><div class="block-preview" style="background: #92400e;"></div></div>
+        <div class="hotbar-slot" data-id="13" title="Glow Lamp"><span class="slot-num">5</span><div class="block-preview" style="background: #fef08a; box-shadow: 0 0 8px #fef08a;"></div></div>
+        <div class="hotbar-slot" data-id="14" title="Dark Wooden Door"><span class="slot-num">6</span><div class="block-preview" style="background: #5c3a21;"></div></div>
+        <div class="hotbar-slot" data-id="3" title="Stone / Concrete"><span class="slot-num">7</span><div class="block-preview" style="background: #64748b;"></div></div>
+        <div class="hotbar-slot" data-id="6" title="Hedge Leaves"><span class="slot-num">8</span><div class="block-preview" style="background: #15803d;"></div></div>
+        <div class="hotbar-slot" data-id="9" title="Diamond Block"><span class="slot-num">9</span><div class="block-preview" style="background: #06b6d4;"></div></div>
     </div>
 
     <!-- Chat Console -->
     <div id="chat-container">
         <div id="chat-messages">
             <div class="chat-msg-sys">[System] Pure Cluster Voxel Server connected on port 8080.</div>
-            <div class="chat-msg-sys">[System] Loaded: The Backrooms Level 0 (75abac35c7.zip). Press T or / to chat.</div>
+            <div class="chat-msg-sys">[System] Ready to build! Press RIGHT CLICK, F, or E to place blocks.</div>
         </div>
         <input type="text" id="chat-input" placeholder="Type a command or chat message (e.g. /status, /world)...">
     </div>
@@ -583,29 +607,32 @@
         }
     };
 
-    // Voxel Block Registry (Classic + Authentic BackroomTest 75abac35c7.zip)
+    // Voxel Block Registry (Full Building & City Suite)
     const BLOCK_DEFS = {
         1: { name: 'Grass Block', top: [0.29, 0.87, 0.50], side: [0.52, 0.30, 0.05], bot: [0.52, 0.30, 0.05] },
         2: { name: 'Dirt', top: [0.52, 0.30, 0.05], side: [0.52, 0.30, 0.05], bot: [0.52, 0.30, 0.05] },
-        3: { name: 'Stone', top: [0.39, 0.45, 0.55], side: [0.39, 0.45, 0.55], bot: [0.39, 0.45, 0.55] },
-        4: { name: 'Cobblestone', top: [0.28, 0.33, 0.41], side: [0.28, 0.33, 0.41], bot: [0.28, 0.33, 0.41] },
-        5: { name: 'Oak Wood', top: [0.70, 0.50, 0.25], side: [0.70, 0.33, 0.04], bot: [0.70, 0.50, 0.25] },
-        6: { name: 'Oak Leaves', top: [0.08, 0.50, 0.24], side: [0.08, 0.50, 0.24], bot: [0.08, 0.50, 0.24] },
-        7: { name: 'Glass', top: [0.49, 0.83, 0.99], side: [0.49, 0.83, 0.99], bot: [0.49, 0.83, 0.99] },
-        8: { name: 'Gold Block', top: [0.92, 0.70, 0.03], side: [0.92, 0.70, 0.03], bot: [0.92, 0.70, 0.03] },
-        9: { name: 'Diamond Ore', top: [0.02, 0.71, 0.83], side: [0.02, 0.71, 0.83], bot: [0.02, 0.71, 0.83] },
-        // Backrooms Level 0 Authentic Palette (from 75abac35c7.zip)
-        10: { name: 'Backrooms Wallpaper', top: [0.77, 0.64, 0.35], side: [0.77, 0.64, 0.35], bot: [0.70, 0.57, 0.26] },
-        11: { name: 'Damp Carpet', top: [0.48, 0.45, 0.27], side: [0.42, 0.40, 0.24], bot: [0.35, 0.33, 0.20] },
-        12: { name: 'Ceiling Tiles', top: [0.54, 0.56, 0.56], side: [0.54, 0.56, 0.56], bot: [0.54, 0.56, 0.56] },
-        13: { name: 'Fluorescent Light', top: [1.0, 0.98, 0.88], side: [0.98, 0.94, 0.82], bot: [1.0, 0.98, 0.88] },
-        14: { name: 'Dark Partition Door', top: [0.36, 0.23, 0.13], side: [0.36, 0.23, 0.13], bot: [0.30, 0.18, 0.10] }
+        3: { name: 'Stone / Concrete', top: [0.55, 0.58, 0.62], side: [0.55, 0.58, 0.62], bot: [0.55, 0.58, 0.62] },
+        4: { name: 'Cobblestone', top: [0.38, 0.40, 0.44], side: [0.38, 0.40, 0.44], bot: [0.38, 0.40, 0.44] },
+        5: { name: 'Oak Wood Planks', top: [0.76, 0.56, 0.32], side: [0.76, 0.56, 0.32], bot: [0.76, 0.56, 0.32] },
+        6: { name: 'Oak Leaves / Hedge', top: [0.12, 0.55, 0.22], side: [0.12, 0.55, 0.22], bot: [0.12, 0.55, 0.22] },
+        7: { name: 'Clear Glass Window', top: [0.55, 0.85, 0.98], side: [0.55, 0.85, 0.98], bot: [0.55, 0.85, 0.98] },
+        8: { name: 'Gold Block', top: [0.95, 0.75, 0.12], side: [0.95, 0.75, 0.12], bot: [0.95, 0.75, 0.12] },
+        9: { name: 'Diamond Block', top: [0.15, 0.85, 0.88], side: [0.15, 0.85, 0.88], bot: [0.15, 0.85, 0.88] },
+        10: { name: 'Red Bricks', top: [0.72, 0.22, 0.18], side: [0.72, 0.22, 0.18], bot: [0.72, 0.22, 0.18] },
+        11: { name: 'Dark Asphalt Road', top: [0.18, 0.20, 0.24], side: [0.18, 0.20, 0.24], bot: [0.18, 0.20, 0.24] },
+        12: { name: 'Road Yellow Marking', top: [0.92, 0.75, 0.10], side: [0.18, 0.20, 0.24], bot: [0.18, 0.20, 0.24] },
+        13: { name: 'Glow Lamp / Streetlight', top: [1.0, 0.98, 0.75], side: [1.0, 0.98, 0.75], bot: [1.0, 0.98, 0.75], emissive: true },
+        14: { name: 'Dark Wooden Door', top: [0.36, 0.23, 0.13], side: [0.36, 0.23, 0.13], bot: [0.30, 0.18, 0.10] },
+        15: { name: 'Roof Terracotta', top: [0.58, 0.26, 0.12], side: [0.58, 0.26, 0.12], bot: [0.58, 0.26, 0.12] },
+        16: { name: 'Backrooms Wallpaper', top: [0.77, 0.64, 0.35], side: [0.77, 0.64, 0.35], bot: [0.70, 0.57, 0.26] },
+        17: { name: 'Damp Carpet', top: [0.48, 0.45, 0.27], side: [0.42, 0.40, 0.24], bot: [0.35, 0.33, 0.20] },
+        18: { name: 'Ceiling Tiles', top: [0.54, 0.56, 0.56], side: [0.54, 0.56, 0.56], bot: [0.54, 0.56, 0.56] }
     };
 
-    // World Grid Dimensions
-    const WORLD_W = 36;
-    const WORLD_H = 16;
-    const WORLD_D = 36;
+    // World Grid Dimensions (40 x 24 x 40 = 38,400 voxels)
+    const WORLD_W = 40;
+    const WORLD_H = 24;
+    const WORLD_D = 40;
     const voxels = new Uint8Array(WORLD_W * WORLD_H * WORLD_D);
 
     function vIndex(x, y, z) {
@@ -704,231 +731,352 @@
     }
 
     // --- Dynamic World Loading & Generator Engine ---
-    let currentWorldType = 'backrooms';
+    let currentWorldType = 'city';
 
     function loadWorld(worldType) {
         currentWorldType = worldType;
         voxels.fill(0);
 
-        if (worldType === 'backrooms') {
-            // 1. Authentic The Backrooms (Level 0: The Lobby) from 75abac35c7.zip
-            document.getElementById('val-world').innerText = 'worlds/backrooms (75abac35c7.zip)';
-            document.getElementById('val-biome').innerText = 'Level 0: The Lobby (Mono-yellow)';
+        if (worldType === 'city') {
+            // ==========================================
+            // PRE-BUILT METROPOLIS CITY & CREATIONS
+            // ==========================================
+            document.getElementById('val-world').innerText = 'Metropolis Voxel City (Skyscrapers & Houses)';
+            document.getElementById('val-biome').innerText = 'Downtown Urban District';
 
-            // Floor: Damp Carpet (11) at y = 0
+            // 1. Bedrock & Foundation (y = 0)
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
-                    voxels[vIndex(x, 0, z)] = 11;
+                    voxels[vIndex(x, 0, z)] = 4; // Bedrock Cobblestone
+                    voxels[vIndex(x, 1, z)] = 1; // Default Ground Grass
                 }
             }
 
-            // Ceiling: Ceiling Tiles (12) at y = 4, with Fluorescent Lights (13) in regular office grid
-            for (let x = 0; x < WORLD_W; x++) {
-                for (let z = 0; z < WORLD_D; z++) {
-                    voxels[vIndex(x, 5, z)] = 3; // Upper concrete seal
+            // 2. City Road Network & Sidewalks (y = 1)
+            // North-South Main Boulevard at x = 18..21
+            for (let z = 0; z < WORLD_D; z++) {
+                voxels[vIndex(18, 1, z)] = 3; // West Sidewalk
+                voxels[vIndex(19, 1, z)] = 11; // Asphalt
+                voxels[vIndex(20, 1, z)] = (z % 3 === 0) ? 12 : 11; // Center lane marking
+                voxels[vIndex(21, 1, z)] = 11; // Asphalt
+                voxels[vIndex(22, 1, z)] = 3; // East Sidewalk
+            }
 
-                    // Fluorescent light panels in pairs
-                    if ((x % 6 === 2 || x % 6 === 3) && (z % 6 === 2 || z % 6 === 3)) {
-                        voxels[vIndex(x, 4, z)] = 13; // Fluorescent light
-                    } else {
-                        voxels[vIndex(x, 4, z)] = 12; // Acoustical ceiling tile
+            // East-West Cross Boulevard at z = 18..21
+            for (let x = 0; x < WORLD_W; x++) {
+                voxels[vIndex(x, 1, 18)] = 3; // North Sidewalk
+                voxels[vIndex(x, 1, 19)] = 11; // Asphalt
+                voxels[vIndex(x, 1, 20)] = (x % 3 === 0) ? 12 : 11; // Center lane marking
+                voxels[vIndex(x, 1, 21)] = 11; // Asphalt
+                voxels[vIndex(x, 1, 22)] = 3; // South Sidewalk
+            }
+
+            // Street Lamps with Glow Lamps (13) at corners
+            function buildStreetLamp(lx, lz) {
+                voxels[vIndex(lx, 1, lz)] = 4; // Base
+                voxels[vIndex(lx, 2, lz)] = 3; // Pole
+                voxels[vIndex(lx, 3, lz)] = 3; // Pole
+                voxels[vIndex(lx, 4, lz)] = 13; // Glow Lamp!
+            }
+            buildStreetLamp(17, 17);
+            buildStreetLamp(23, 17);
+            buildStreetLamp(17, 23);
+            buildStreetLamp(23, 23);
+            buildStreetLamp(17, 6);
+            buildStreetLamp(23, 6);
+            buildStreetLamp(17, 34);
+            buildStreetLamp(23, 34);
+
+            // ==========================================
+            // DISTRICT 1: MODERN GLASS SKYSCRAPER (x: 4..16, z: 4..16)
+            // Height: 18 floors high!
+            // ==========================================
+            // Concrete plaza base
+            for (let px = 4; px <= 16; px++) {
+                for (let pz = 4; pz <= 16; pz++) {
+                    voxels[vIndex(px, 1, pz)] = 3; // Smooth concrete
+                }
+            }
+            // Tower footprint: x = 6..14, z = 6..14
+            for (let y = 2; y <= 18; y++) {
+                const isFloor = (y === 2 || y === 6 || y === 10 || y === 14 || y === 18);
+                for (let x = 6; x <= 14; x++) {
+                    for (let z = 6; z <= 14; z++) {
+                        // Pillars at corners
+                        const isCorner = (x === 6 || x === 14) && (z === 6 || z === 14);
+                        if (isFloor) {
+                            voxels[vIndex(x, y, z)] = 3; // Concrete floor slab
+                            if (x === 10 && z === 10 && y > 2) voxels[vIndex(x, y - 1, z)] = 13; // Overhead ceiling light
+                        } else if (isCorner) {
+                            voxels[vIndex(x, y, z)] = 3; // Structural column
+                        } else if (x === 6 || x === 14 || z === 6 || z === 14) {
+                            // Glass facade
+                            if (y === 2 && z === 14 && (x === 9 || x === 10)) {
+                                voxels[vIndex(x, y, z)] = 14; // Entrance door
+                            } else {
+                                voxels[vIndex(x, y, z)] = 7; // Blue Glass Window!
+                            }
+                        }
                     }
                 }
             }
+            // Rooftop terrace & antenna
+            for (let ax = 8; ax <= 12; ax++) {
+                for (let az = 8; az <= 12; az++) {
+                    voxels[vIndex(ax, 19, az)] = 3;
+                }
+            }
+            voxels[vIndex(10, 20, 10)] = 4;
+            voxels[vIndex(10, 21, 10)] = 4;
+            voxels[vIndex(10, 22, 10)] = 13; // Rooftop beacon
 
-            // Perimeter walls (y = 1..3)
+            // ==========================================
+            // DISTRICT 2: TWO-STORY RED BRICK FAMILY HOUSE (x: 25..34, z: 5..14)
+            // Complete with Doors, Windows, Roof & Garden
+            // ==========================================
+            // Brick House Walls (y = 2..7)
+            for (let y = 2; y <= 7; y++) {
+                for (let x = 26; x <= 33; x++) {
+                    for (let z = 6; z <= 13; z++) {
+                        const isWall = (x === 26 || x === 33 || z === 6 || z === 13);
+                        if (y === 2) {
+                            voxels[vIndex(x, 1, z)] = 5; // Wooden floor interior
+                        }
+                        if (y === 5) {
+                            voxels[vIndex(x, 5, z)] = 5; // Second floor ceiling/wood
+                        }
+                        if (isWall) {
+                            // Windows on 1st & 2nd floor
+                            if ((y === 3 || y === 6) && (z === 8 || z === 11 || x === 29 || x === 30)) {
+                                voxels[vIndex(x, y, z)] = 7; // Clear Glass Window
+                            } else if (y === 2 && x === 26 && z === 9) {
+                                voxels[vIndex(x, y, z)] = 14; // Front Door!
+                            } else if (y === 3 && x === 26 && z === 9) {
+                                voxels[vIndex(x, y, z)] = 0; // Doorway clearance
+                            } else {
+                                voxels[vIndex(x, y, z)] = 10; // Red Bricks!
+                            }
+                        }
+                    }
+                }
+            }
+            // Interior Lights
+            voxels[vIndex(29, 4, 9)] = 13; // 1st floor chandelier
+            voxels[vIndex(29, 7, 9)] = 13; // 2nd floor chandelier
+
+            // Pitched Terracotta Roof (y = 8..11)
+            for (let r = 0; r <= 3; r++) {
+                const ry = 8 + r;
+                for (let z = 5; z <= 14; z++) {
+                    voxels[vIndex(25 + r, ry, z)] = 15; // Left roof slope
+                    voxels[vIndex(34 - r, ry, z)] = 15; // Right roof slope
+                }
+            }
+            // Front Garden Hedge (6) and Porch
+            for (let gz = 4; gz <= 15; gz++) {
+                voxels[vIndex(24, 2, gz)] = (gz === 9) ? 0 : 6; // Hedge with gate
+            }
+            voxels[vIndex(25, 2, 8)] = 5; // Porch pillar
+            voxels[vIndex(25, 3, 8)] = 5;
+            voxels[vIndex(25, 2, 10)] = 5;
+            voxels[vIndex(25, 3, 10)] = 5;
+            voxels[vIndex(25, 4, 8)] = 15; // Porch awning
+            voxels[vIndex(25, 4, 9)] = 15;
+            voxels[vIndex(25, 4, 10)] = 15;
+
+            // ==========================================
+            // DISTRICT 3: MODERN WOOD & STONE VILLA (x: 26..34, z: 25..34)
+            // ==========================================
+            for (let y = 2; y <= 5; y++) {
+                for (let x = 27; x <= 34; x++) {
+                    for (let z = 26; z <= 33; z++) {
+                        const isWall = (x === 27 || x === 34 || z === 26 || z === 33);
+                        if (isWall) {
+                            if (y === 3 && (x === 30 || x === 31 || z === 29 || z === 30)) {
+                                voxels[vIndex(x, y, z)] = 7; // Panoramic Glass
+                            } else if (y === 2 && x === 27 && z === 29) {
+                                voxels[vIndex(x, y, z)] = 14; // Entrance Door
+                            } else {
+                                voxels[vIndex(x, y, z)] = 5; // Oak Wood Planks
+                            }
+                        }
+                        if (y === 5) {
+                            voxels[vIndex(x, 5, z)] = 3; // Rooftop terrace
+                        }
+                    }
+                }
+            }
+            // Terrace Cobblestone railing
+            for (let x = 27; x <= 34; x++) {
+                voxels[vIndex(x, 6, 26)] = 4;
+                voxels[vIndex(x, 6, 33)] = 4;
+            }
+            for (let z = 26; z <= 33; z++) {
+                voxels[vIndex(27, 6, z)] = 4;
+                voxels[vIndex(34, 6, z)] = 4;
+            }
+            voxels[vIndex(30, 4, 30)] = 13; // Interior lamp
+
+            // ==========================================
+            // DISTRICT 4: CITY PARK & WATER FOUNTAIN (x: 4..16, z: 25..36)
+            // ==========================================
+            // Footpaths (Cobblestone 4)
+            for (let px = 4; px <= 16; px++) voxels[vIndex(px, 1, 30)] = 4;
+            for (let pz = 25; pz <= 36; pz++) voxels[vIndex(10, 1, pz)] = 4;
+
+            // Central Water Fountain (5x5 stone basin) at x = 8..12, z = 28..32
+            for (let fx = 8; fx <= 12; fx++) {
+                for (let fz = 28; fz <= 32; fz++) {
+                    const isBasinRim = (fx === 8 || fx === 12 || fz === 28 || fz === 32);
+                    if (isBasinRim) {
+                        voxels[vIndex(fx, 2, fz)] = 3; // Stone rim
+                    } else {
+                        voxels[vIndex(fx, 2, fz)] = 7; // Water pool (Glass proxy)
+                    }
+                }
+            }
+            // Fountain Center Pillar & Water Spout
+            voxels[vIndex(10, 2, 30)] = 3;
+            voxels[vIndex(10, 3, 30)] = 3;
+            voxels[vIndex(10, 4, 30)] = 13; // Glowing water centerpiece!
+
+            // Park Oak Trees
+            function buildTree(tx, tz) {
+                for (let ty = 2; ty <= 5; ty++) voxels[vIndex(tx, ty, tz)] = 5; // Trunk
+                for (let lx = -1; lx <= 1; lx++) {
+                    for (let lz = -1; lz <= 1; lz++) {
+                        for (let ly = 4; ly <= 6; ly++) {
+                            if (lx === 0 && lz === 0 && ly < 6) continue;
+                            const idx = vIndex(tx + lx, ly, tz + lz);
+                            if (idx >= 0) voxels[idx] = 6; // Leaves
+                        }
+                    }
+                }
+            }
+            buildTree(6, 26);
+            buildTree(14, 34);
+
+            // Spawn Player at the Boulevard Crosswalk looking at the City
+            player.x = 20.5;
+            player.y = 2.0;
+            player.z = 20.5;
+            player.pitch = -0.05;
+            player.yaw = Math.PI * 0.75;
+
+            selectHotbarSlot(10); // Select Red Bricks for house building!
+        } else if (worldType === 'backrooms') {
+            // Authentic Backrooms Level 0 (75abac35c7.zip)
+            document.getElementById('val-world').innerText = 'worlds/backrooms (75abac35c7.zip)';
+            document.getElementById('val-biome').innerText = 'Level 0: The Lobby (Mono-yellow)';
+
+            for (let x = 0; x < WORLD_W; x++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    voxels[vIndex(x, 0, z)] = 17; // Damp Carpet
+                    voxels[vIndex(x, 5, z)] = 3;  // Concrete ceiling seal
+                    if ((x % 6 === 2 || x % 6 === 3) && (z % 6 === 2 || z % 6 === 3)) {
+                        voxels[vIndex(x, 4, z)] = 13; // Fluorescent light
+                    } else {
+                        voxels[vIndex(x, 4, z)] = 18; // Ceiling tile
+                    }
+                }
+            }
+            // Perimeter walls
             for (let x = 0; x < WORLD_W; x++) {
                 for (let y = 1; y <= 3; y++) {
-                    voxels[vIndex(x, y, 0)] = 10;
-                    voxels[vIndex(x, y, WORLD_D - 1)] = 10;
+                    voxels[vIndex(x, y, 0)] = 16;
+                    voxels[vIndex(x, y, WORLD_D - 1)] = 16;
                 }
             }
             for (let z = 0; z < WORLD_D; z++) {
                 for (let y = 1; y <= 3; y++) {
-                    voxels[vIndex(0, y, z)] = 10;
-                    voxels[vIndex(WORLD_W - 1, y, z)] = 10;
+                    voxels[vIndex(0, y, z)] = 16;
+                    voxels[vIndex(WORLD_W - 1, y, z)] = 16;
                 }
             }
-
-            // Interior Corridor Columns (y = 1..3) at regular intervals
-            const colCoords = [6, 12, 18, 24, 30];
-            for (const cx of colCoords) {
-                for (const cz of colCoords) {
-                    if (cx === 18 && cz === 18) continue; // Keep player spawn corridor open
-                    for (let y = 1; y <= 3; y++) {
-                        voxels[vIndex(cx, y, cz)] = 10;
-                    }
+            // Columns
+            for (let cx = 6; cx < WORLD_W; cx += 8) {
+                for (let cz = 6; cz < WORLD_D; cz += 8) {
+                    for (let y = 1; y <= 3; y++) voxels[vIndex(cx, y, cz)] = 16;
                 }
             }
-
-            // Interior Wall Partitions & Maze Corridors
-            function buildWall(x1, z1, x2, z2, doorPos = -1) {
-                if (x1 === x2) {
-                    const startZ = Math.min(z1, z2);
-                    const endZ = Math.max(z1, z2);
-                    for (let z = startZ; z <= endZ; z++) {
-                        for (let y = 1; y <= 3; y++) {
-                            if (z === doorPos && y <= 2) {
-                                voxels[vIndex(x1, y, z)] = 14; // Doorway
-                            } else {
-                                voxels[vIndex(x1, y, z)] = 10;
-                            }
-                        }
-                    }
-                } else if (z1 === z2) {
-                    const startX = Math.min(x1, x2);
-                    const endX = Math.max(x1, x2);
-                    for (let x = startX; x <= endX; x++) {
-                        for (let y = 1; y <= 3; y++) {
-                            if (x === doorPos && y <= 2) {
-                                voxels[vIndex(x, y, z1)] = 14; // Doorway
-                            } else {
-                                voxels[vIndex(x, y, z1)] = 10;
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Maze partitions forming recognizable Level 0 liminal office rooms
-            buildWall(0, 10, 14, 10, 8);
-            buildWall(14, 0, 14, 10, 4);
-            buildWall(14, 10, 14, 20);
-            buildWall(22, 0, 22, 14, 7);
-            buildWall(22, 14, 35, 14, 28);
-            buildWall(8, 20, 26, 20, 16);
-            buildWall(8, 20, 8, 30, 25);
-            buildWall(8, 30, 20, 30, 14);
-            buildWall(26, 20, 26, 35, 27);
-            buildWall(20, 26, 30, 26, 23);
-
-            // Spawn player safely inside an open corridor at center
-            player.x = 16.5;
-            player.y = 1.8;
-            player.z = 16.5;
-            player.pitch = 0.0;
-            player.yaw = 0.0;
-
-            selectHotbarSlot(10); // Select Backrooms Wallpaper
+            player.x = 16.5; player.y = 1.8; player.z = 16.5;
+            selectHotbarSlot(10);
         } else if (worldType === 'sample_world') {
-            // 2. Downloaded Luanti World: Skyblock (singlenode void + floating island)
-            document.getElementById('val-world').innerText = 'worlds/sample_world (Luanti Skyblock)';
+            // Skyblock
+            document.getElementById('val-world').innerText = 'worlds/sample_world (Skyblock)';
             document.getElementById('val-biome').innerText = 'Skyblock Void (Seed: 90003)';
-
-            // Build floating Skyblock island at center
-            for (let x = 13; x <= 23; x++) {
-                for (let z = 13; z <= 23; z++) {
-                    const distCenter = Math.hypot(x - 18, z - 18);
-                    if (distCenter <= 4.2) {
-                        voxels[vIndex(x, 7, z)] = 3; // Stone layer
-                        voxels[vIndex(x, 8, z)] = 2; // Dirt layer
-                        voxels[vIndex(x, 9, z)] = 1; // Top Grass
+            for (let x = 16; x <= 24; x++) {
+                for (let z = 16; z <= 24; z++) {
+                    if (Math.hypot(x - 20, z - 20) <= 4.0) {
+                        voxels[vIndex(x, 6, z)] = 3;
+                        voxels[vIndex(x, 7, z)] = 2;
+                        voxels[vIndex(x, 8, z)] = 1;
                     }
                 }
             }
-            // Bedrock bottom anchor
-            voxels[vIndex(18, 6, 18)] = 4; // Cobblestone anchor
-
-            // Sacred Apple Tree at (16, 9, 16)
-            for (let ty = 1; ty <= 4; ty++) {
-                voxels[vIndex(16, 9 + ty, 16)] = 5; // Oak Wood
-            }
+            for (let ty = 1; ty <= 4; ty++) voxels[vIndex(18, 8 + ty, 18)] = 5;
             for (let lx = -1; lx <= 1; lx++) {
                 for (let lz = -1; lz <= 1; lz++) {
                     for (let ly = 3; ly <= 5; ly++) {
                         if (lx === 0 && lz === 0 && ly < 5) continue;
-                        const idx = vIndex(16 + lx, 9 + ly, 16 + lz);
-                        if (idx >= 0) voxels[idx] = 6; // Leaves
+                        const idx = vIndex(18 + lx, 8 + ly, 18 + lz);
+                        if (idx >= 0) voxels[idx] = 6;
                     }
                 }
             }
-
-            // Supply Block / Chest proxy
-            voxels[vIndex(20, 10, 17)] = 8; // Gold block
-            voxels[vIndex(20, 9, 19)] = 7; // Glass / Ice
-            voxels[vIndex(17, 10, 20)] = 4; // Cobblestone
-            voxels[vIndex(18, 7, 18)] = 9; // Diamond Ore
-
-            // Spawn player safely on the Skyblock island
-            player.x = 18.5;
-            player.y = 11.0;
-            player.z = 18.5;
-            player.pitch = -0.1;
-            player.yaw = 0.0;
-            selectHotbarSlot(1);
+            voxels[vIndex(22, 9, 20)] = 8;
+            voxels[vIndex(20, 9, 22)] = 7;
+            player.x = 20.5; player.y = 10.0; player.z = 20.5;
+            selectHotbarSlot(10);
         } else if (worldType === 'classic_hills') {
-            // 3. Mapgen V6: Rolling Hills & Caves
+            // Hills & Caves
             document.getElementById('val-world').innerText = 'Classic Hills (Mapgen V6)';
             document.getElementById('val-biome').innerText = 'Voxel Plains (Seed: 42)';
-
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
                     const h = Math.floor(4 + 3.0 * Math.sin(x * 0.25) * Math.cos(z * 0.25) + 1.5 * Math.sin((x+z)*0.15));
                     for (let y = 0; y < WORLD_H; y++) {
-                        if (y < h - 2) {
-                            voxels[vIndex(x, y, z)] = 3; // Stone
-                        } else if (y < h) {
-                            voxels[vIndex(x, y, z)] = 2; // Dirt
-                        } else if (y === h) {
-                            voxels[vIndex(x, y, z)] = 1; // Grass
-                        }
-                    }
-                    if ((x === 8 && z === 8) || (x === 20 && z === 20) || (x === 12 && z === 24) || (x === 28 && z === 12)) {
-                        const baseH = h + 1;
-                        for (let ty = 0; ty < 4; ty++) voxels[vIndex(x, baseH + ty, z)] = 5;
-                        for (let lx = -1; lx <= 1; lx++) {
-                            for (let lz = -1; lz <= 1; lz++) {
-                                for (let ly = 3; ly <= 5; ly++) {
-                                    if (lx === 0 && lz === 0 && ly < 5) continue;
-                                    const idx = vIndex(x + lx, baseH + ly, z + lz);
-                                    if (idx >= 0) voxels[idx] = 6;
-                                }
-                            }
-                        }
+                        if (y < h - 2) voxels[vIndex(x, y, z)] = 3;
+                        else if (y < h) voxels[vIndex(x, y, z)] = 2;
+                        else if (y === h) voxels[vIndex(x, y, z)] = 1;
                     }
                 }
             }
-            player.x = 18.0; player.y = 10.0; player.z = 18.0;
-            selectHotbarSlot(1);
+            player.x = 20.0; player.y = 10.0; player.z = 20.0;
+            selectHotbarSlot(10);
         } else if (worldType === 'extreme_mountains') {
-            // 4. Mapgen V7: High Alpine Peaks & Cliffs
+            // Alpine Mountains
             document.getElementById('val-world').innerText = 'Extreme Mountains (Mapgen V7)';
             document.getElementById('val-biome').innerText = 'Alpine Summits (Seed: 777)';
-
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
-                    const nx = (x - 18) / 9.0;
-                    const nz = (z - 18) / 9.0;
-                    const peak = Math.max(0, 8.5 - Math.hypot(nx, nz) * 4.0);
+                    const nx = (x - 20) / 10.0;
+                    const nz = (z - 20) / 10.0;
+                    const peak = Math.max(0, 10.0 - Math.hypot(nx, nz) * 4.5);
                     const h = Math.min(WORLD_H - 2, Math.floor(3 + peak + 2.5 * Math.sin(x * 0.4) * Math.cos(z * 0.4)));
                     for (let y = 0; y < WORLD_H; y++) {
-                        if (y < h - 1) {
-                            voxels[vIndex(x, y, z)] = 3; // Stone
-                        } else if (y === h - 1) {
-                            voxels[vIndex(x, y, z)] = 4; // Cobble
-                        } else if (y === h) {
-                            voxels[vIndex(x, y, z)] = h > 8 ? 7 : 1; // Snow or Grass
-                        }
+                        if (y < h - 1) voxels[vIndex(x, y, z)] = 3;
+                        else if (y === h - 1) voxels[vIndex(x, y, z)] = 4;
+                        else if (y === h) voxels[vIndex(x, y, z)] = h > 9 ? 7 : 1;
                     }
                 }
             }
-            player.x = 18.0; player.y = 14.0; player.z = 18.0;
-            selectHotbarSlot(1);
+            player.x = 20.0; player.y = 14.0; player.z = 20.0;
+            selectHotbarSlot(10);
         } else if (worldType === 'flat_sandbox') {
-            // 5. Creative Flatland
+            // Creative Flatland
             document.getElementById('val-world').innerText = 'Flatland Sandbox (Creative)';
             document.getElementById('val-biome').innerText = 'Flat Plains (Seed: 100)';
-
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
-                    voxels[vIndex(x, 0, z)] = 4; // Bedrock
-                    voxels[vIndex(x, 1, z)] = 3; // Stone
-                    voxels[vIndex(x, 2, z)] = 2; // Dirt
-                    voxels[vIndex(x, 3, z)] = 1; // Grass
+                    voxels[vIndex(x, 0, z)] = 4;
+                    voxels[vIndex(x, 1, z)] = 3;
+                    voxels[vIndex(x, 2, z)] = 2;
+                    voxels[vIndex(x, 3, z)] = 1;
                 }
             }
-            player.x = 18.0; player.y = 6.0; player.z = 18.0;
-            selectHotbarSlot(1);
+            player.x = 20.0; player.y = 6.0; player.z = 20.0;
+            selectHotbarSlot(10);
         }
 
         rebuildWorldMesh();
@@ -946,22 +1094,24 @@
 
         const btnPlay = document.getElementById('btn-play');
         if (btnPlay) {
-            btnPlay.innerText = worldType === 'backrooms' ? 'Enter Backrooms (Level 0)' : `Enter World (${worldType})`;
+            btnPlay.innerText = worldType === 'city' ? 'Enter Metropolis City' :
+                                worldType === 'backrooms' ? 'Enter Backrooms (Level 0)' :
+                                `Enter World (${worldType})`;
         }
     }
 
     // Camera & Player Physics
     const player = {
-        x: 16.5,
-        y: 1.8,
-        z: 16.5,
-        pitch: 0.0,
-        yaw: 0.0,
-        speed: 7.0,
+        x: 20.5,
+        y: 2.0,
+        z: 20.5,
+        pitch: -0.05,
+        yaw: Math.PI * 0.75,
+        speed: 7.5,
         vy: 0.0
     };
 
-    let selectedBlockId = 10;
+    let selectedBlockId = 10; // Default Red Bricks for house building
     const keys = {};
     let isLocked = false;
 
@@ -977,72 +1127,143 @@
         });
     });
 
-    // Initialize with Backrooms by default
-    loadWorld('backrooms');
-
-    // Subtle Fluorescent Hum Synthesizer (Web Audio API)
-    let audioCtx = null;
-    let humOsc = null;
-    let humGain = null;
-
-    function startFluorescentHum() {
-        if (currentWorldType !== 'backrooms') {
-            if (humGain) humGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
-            return;
-        }
-        try {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            if (!humOsc) {
-                humOsc = audioCtx.createOscillator();
-                humGain = audioCtx.createGain();
-                const filter = audioCtx.createBiquadFilter();
-
-                humOsc.type = 'sawtooth';
-                humOsc.frequency.setValueAtTime(60, audioCtx.currentTime); // 60 Hz hum
-
-                filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(240, audioCtx.currentTime);
-
-                humGain.gain.setValueAtTime(0.015, audioCtx.currentTime); // Quiet background hum
-
-                humOsc.connect(filter);
-                filter.connect(humGain);
-                humGain.connect(audioCtx.destination);
-                humOsc.start();
-            } else if (humGain) {
-                humGain.gain.setTargetAtTime(0.015, audioCtx.currentTime, 0.1);
-            }
-        } catch(e) {}
-    }
-
-    function stopFluorescentHum() {
-        if (humGain && audioCtx) {
-            humGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
-        }
-    }
+    // Initialize with Metropolis City by default
+    loadWorld('city');
 
     btnPlay.addEventListener('click', () => {
         canvas.requestPointerLock();
-        startFluorescentHum();
     });
 
     document.addEventListener('pointerlockchange', () => {
         if (document.pointerLockElement === canvas) {
             isLocked = true;
             modal.style.display = 'none';
-            startFluorescentHum();
         } else {
             isLocked = false;
             modal.style.display = 'block';
-            stopFluorescentHum();
         }
     });
 
+    // ==========================================
+    // PRECISE VOXEL RAYCASTING & SURFACE NORMAL DETECTION
+    // ==========================================
+    function getLookingVector() {
+        return [
+            -Math.sin(player.yaw) * Math.cos(player.pitch),
+            Math.sin(player.pitch),
+            -Math.cos(player.yaw) * Math.cos(player.pitch)
+        ];
+    }
+
+    function raycast() {
+        const dir = getLookingVector();
+        const maxDist = 8.0;
+        const step = 0.025;
+        let dist = 0.0;
+
+        let prevBx = Math.floor(player.x);
+        let prevBy = Math.floor(player.y);
+        let prevBz = Math.floor(player.z);
+
+        while (dist < maxDist) {
+            dist += step;
+            const rx = player.x + dir[0] * dist;
+            const ry = player.y + dir[1] * dist;
+            const rz = player.z + dir[2] * dist;
+
+            const bx = Math.floor(rx);
+            const by = Math.floor(ry);
+            const bz = Math.floor(rz);
+
+            const v = getVoxel(bx, by, bz);
+            if (v > 0) {
+                // Determine exact surface normal (+Y, -Y, +X, -X, +Z, -Z)
+                let nx = 0, ny = 0, nz = 0;
+                if (prevBx !== bx) nx = prevBx > bx ? 1 : -1;
+                else if (prevBy !== by) ny = prevBy > by ? 1 : -1;
+                else if (prevBz !== bz) nz = prevBz > bz ? 1 : -1;
+
+                return {
+                    hit: true,
+                    block: { x: bx, y: by, z: bz, id: v },
+                    place: { x: bx + nx, y: by + ny, z: bz + nz, nx: nx, ny: ny, nz: nz }
+                };
+            }
+            prevBx = bx;
+            prevBy = by;
+            prevBz = bz;
+        }
+        return { hit: false };
+    }
+
+    // ==========================================
+    // BLOCK ACTIONS: PLACE, BREAK, PICK (EYEDROPPER)
+    // ==========================================
+    function doPlaceBlock() {
+        const target = raycast();
+        if (target.hit && target.place) {
+            const p = target.place;
+            if (p.x >= 0 && p.x < WORLD_W && p.y >= 0 && p.y < WORLD_H && p.z >= 0 && p.z < WORLD_D) {
+                // Check player collision to prevent self-suffocation
+                const pMinX = player.x - 0.35, pMaxX = player.x + 0.35;
+                const pMinY = player.y - 1.6,  pMaxY = player.y + 0.2;
+                const pMinZ = player.z - 0.35, pMaxZ = player.z + 0.35;
+                const inside = (p.x + 1 > pMinX && p.x < pMaxX &&
+                                p.y + 1 > pMinY && p.y < pMaxY &&
+                                p.z + 1 > pMinZ && p.z < pMaxZ);
+                if (!inside) {
+                    setVoxel(p.x, p.y, p.z, selectedBlockId);
+                    const name = BLOCK_DEFS[selectedBlockId] ? BLOCK_DEFS[selectedBlockId].name : 'Block';
+                    addChatMessage(`[Place] Placed ${name} at (${p.x}, ${p.y}, ${p.z})`, 'chat-msg-user');
+                } else {
+                    addChatMessage(`[Notice] Cannot place block inside player position`, 'chat-msg-err');
+                }
+            }
+        }
+    }
+
+    function doBreakBlock() {
+        const target = raycast();
+        if (target.hit) {
+            const name = BLOCK_DEFS[target.block.id] ? BLOCK_DEFS[target.block.id].name : 'Block';
+            setVoxel(target.block.x, target.block.y, target.block.z, 0);
+            addChatMessage(`[Dig] Broke ${name} at (${target.block.x}, ${target.block.y}, ${target.block.z})`, 'chat-msg-user');
+        }
+    }
+
+    function doPickBlock() {
+        const target = raycast();
+        if (target.hit && BLOCK_DEFS[target.block.id]) {
+            selectHotbarSlot(target.block.id);
+            addChatMessage(`[Eyedropper] Picked ${BLOCK_DEFS[target.block.id].name}`, 'chat-msg-sys');
+        }
+    }
+
+    // Mouse Listeners
+    canvas.addEventListener('mousedown', (e) => {
+        if (!isLocked) return;
+        e.preventDefault();
+        if (e.button === 0) {
+            doBreakBlock();
+        } else if (e.button === 2) {
+            doPlaceBlock();
+        } else if (e.button === 1) {
+            doPickBlock();
+        }
+    });
+
+    // Pointerdown fallback
+    canvas.addEventListener('pointerdown', (e) => {
+        if (!isLocked) return;
+        if (e.button === 2) {
+            e.preventDefault();
+            doPlaceBlock();
+        }
+    });
+
+    window.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Keyboard Listeners (Dedicated Place Key: F and E)
     document.addEventListener('keydown', (e) => {
         keys[e.code] = true;
 
@@ -1052,6 +1273,21 @@
             }
             openChat(e.code === 'Slash' ? '/' : '');
             e.preventDefault();
+            return;
+        }
+
+        if (isLocked) {
+            // Dedicated building keys
+            if (e.code === 'KeyF' || e.code === 'KeyE') {
+                doPlaceBlock();
+                e.preventDefault();
+            } else if (e.code === 'KeyQ') {
+                doBreakBlock();
+                e.preventDefault();
+            } else if (e.code === 'KeyR') {
+                doPickBlock();
+                e.preventDefault();
+            }
         }
 
         if (e.key >= '1' && e.key <= '9') {
@@ -1074,61 +1310,6 @@
         player.pitch -= e.movementY * sensitivity;
         player.pitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, player.pitch));
     });
-
-    // Raycast for Block Dig & Place
-    function getLookingVector() {
-        return [
-            -Math.sin(player.yaw) * Math.cos(player.pitch),
-            Math.sin(player.pitch),
-            -Math.cos(player.yaw) * Math.cos(player.pitch)
-        ];
-    }
-
-    function raycast() {
-        const dir = getLookingVector();
-        const maxDist = 7.0;
-        const step = 0.05;
-        let dist = 0.0;
-        let lastAir = null;
-
-        while (dist < maxDist) {
-            const rx = player.x + dir[0] * dist;
-            const ry = player.y + dir[1] * dist;
-            const rz = player.z + dir[2] * dist;
-
-            const bx = Math.floor(rx);
-            const by = Math.floor(ry);
-            const bz = Math.floor(rz);
-
-            const v = getVoxel(bx, by, bz);
-            if (v > 0) {
-                return { hit: true, block: {x: bx, y: by, z: bz, id: v}, prev: lastAir };
-            }
-            lastAir = { x: bx, y: by, z: bz };
-            dist += step;
-        }
-        return { hit: false };
-    }
-
-    canvas.addEventListener('mousedown', (e) => {
-        if (!isLocked) return;
-        const target = raycast();
-        if (target.hit) {
-            if (e.button === 0) {
-                // Break block
-                setVoxel(target.block.x, target.block.y, target.block.z, 0);
-                addChatMessage(`[Dig] Broke ${BLOCK_DEFS[target.block.id].name} at (${target.block.x}, ${target.block.y}, ${target.block.z})`, 'chat-msg-user');
-            } else if (e.button === 2) {
-                // Place block
-                if (target.prev) {
-                    setVoxel(target.prev.x, target.prev.y, target.prev.z, selectedBlockId);
-                    addChatMessage(`[Place] Placed ${BLOCK_DEFS[selectedBlockId].name} at (${target.prev.x}, ${target.prev.y}, ${target.prev.z})`, 'chat-msg-user');
-                }
-            }
-        }
-    });
-
-    window.addEventListener('contextmenu', e => e.preventDefault());
 
     // Hotbar click handling
     document.querySelectorAll('.hotbar-slot').forEach(slot => {
@@ -1201,7 +1382,9 @@
             const parts = cmd.split(' ');
             if (parts.length >= 2) {
                 const w = parts[1].toLowerCase();
-                if (w === 'backrooms' || w === 'level0' || w === 'lobby') {
+                if (w === 'city' || w === 'metropolis' || w === 'house') {
+                    loadWorld('city');
+                } else if (w === 'backrooms' || w === 'level0' || w === 'lobby') {
                     loadWorld('backrooms');
                 } else if (w === 'sample' || w === 'skyblock' || w === 'downloaded') {
                     loadWorld('sample_world');
@@ -1212,10 +1395,10 @@
                 } else if (w === 'flat' || w === 'creative') {
                     loadWorld('flat_sandbox');
                 } else {
-                    addChatMessage('Unknown world: ' + parts[1] + '. Options: backrooms, sample, hills, mountains, flat', 'chat-msg-err');
+                    addChatMessage('Unknown world: ' + parts[1] + '. Options: city, backrooms, sample, hills, mountains, flat', 'chat-msg-err');
                 }
             } else {
-                addChatMessage('Current world: ' + currentWorldType + ' | Use: /world <backrooms|sample|hills|mountains|flat>', 'chat-msg-sys');
+                addChatMessage('Current world: ' + currentWorldType + ' | Use: /world <city|backrooms|sample|hills|mountains|flat>', 'chat-msg-sys');
             }
         } else if (cmd.startsWith('/tp')) {
             const parts = cmd.split(' ');
@@ -1228,7 +1411,7 @@
                 addChatMessage('Usage: /tp <x> <y> <z>', 'chat-msg-err');
             }
         } else if (cmd === '/help') {
-            addChatMessage('Commands: /world <backrooms|sample|hills|mountains|flat>, /status, /ping, /tp <x> <y> <z>, /clear, /help', 'chat-msg-sys');
+            addChatMessage('Commands: /world <city|backrooms|sample|hills|mountains|flat>, /status, /ping, /tp <x> <y> <z>, /clear, /help', 'chat-msg-sys');
         } else {
             addChatMessage(`[Server] Unknown command: ${cmd}`, 'chat-msg-err');
         }
@@ -1286,9 +1469,9 @@
         }
 
         if (currentWorldType === 'backrooms') {
-            player.y = Math.max(1.2, Math.min(3.5, player.y)); // Keep inside ceiling
+            player.y = Math.max(1.2, Math.min(3.5, player.y));
         } else {
-            player.y = Math.max(1.0, Math.min(WORLD_H + 8.0, player.y));
+            player.y = Math.max(1.0, Math.min(WORLD_H + 10.0, player.y));
         }
     }
 
@@ -1317,21 +1500,20 @@
 
         // Atmosphere setup depending on world
         if (currentWorldType === 'backrooms') {
-            // Eerie dim yellowish liminal atmosphere
             gl.clearColor(0.12, 0.11, 0.08, 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.enable(gl.DEPTH_TEST);
             gl.enable(gl.CULL_FACE);
 
-            gl.uniform3f(uLightDir, 0.0, 1.0, 0.0); // Top-down ceiling lights
-            gl.uniform3f(uSunColor, 0.95, 0.90, 0.75); // Warm fluorescent light
-            gl.uniform3f(uAmbientColor, 0.65, 0.60, 0.45); // Ambient fluorescent glow
+            gl.uniform3f(uLightDir, 0.0, 1.0, 0.0);
+            gl.uniform3f(uSunColor, 0.95, 0.90, 0.75);
+            gl.uniform3f(uAmbientColor, 0.65, 0.60, 0.45);
 
             gl.uniform3f(uFogColor, 0.15, 0.14, 0.09);
             gl.uniform1f(uFogNear, 10.0);
             gl.uniform1f(uFogFar, 28.0);
         } else {
-            // Outdoor daylight atmosphere
+            // Bright daylight sky for city, mountains, and hills
             gl.clearColor(0.53, 0.81, 0.98, 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.enable(gl.DEPTH_TEST);
@@ -1339,11 +1521,11 @@
 
             gl.uniform3f(uLightDir, 0.6, 1.0, 0.4);
             gl.uniform3f(uSunColor, 1.0, 0.95, 0.85);
-            gl.uniform3f(uAmbientColor, 0.4, 0.45, 0.55);
+            gl.uniform3f(uAmbientColor, 0.45, 0.50, 0.58);
 
             gl.uniform3f(uFogColor, 0.53, 0.81, 0.98);
-            gl.uniform1f(uFogNear, 20.0);
-            gl.uniform1f(uFogFar, 45.0);
+            gl.uniform1f(uFogNear, 25.0);
+            gl.uniform1f(uFogFar, 60.0);
         }
 
         // View & Projection Matrices
@@ -1381,7 +1563,7 @@
 
         // Bind Vertex Attributes & Draw World Mesh
         gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-        const stride = 9 * 4; // 9 floats per vertex (pos:3, norm:3, col:3)
+        const stride = 9 * 4;
         gl.enableVertexAttribArray(aPos);
         gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
 
