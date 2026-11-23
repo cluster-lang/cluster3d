@@ -1,0 +1,11 @@
+[package]
+name = "minecraft-cluster"
+version = "0.1.0"
+authors = ["zk-mohammad <zk-mohammad@proton.me>"]
+description = "Pure Cluster Language port of the Luanti/Minetest voxel game engine"
+license = "CCFL-2.0"
+
+[entry]
+main = "src/main.cl"
+
+[dependencies]

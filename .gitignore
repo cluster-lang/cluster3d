@@ -1,0 +1,21 @@
+# Build artifacts and caches
+**/.cl_cache/
+cl-binary/
+*.out
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+
+# Python exclusions (Zero Python Mandate)
+*.py
+*.pyc
+*.pyo
+__pycache__/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

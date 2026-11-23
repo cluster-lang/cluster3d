@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft-Cluster | Pure Cluster Language Voxel Engine</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b0e14;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #f0f0f0;
+        }
+        #viewport {
+            width: 100%;
+            height: 100%;
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: pointer;
+        }
+        /* Crosshair */
+        #crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 16px;
+            height: 16px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10;
+        }
+        #crosshair::before, #crosshair::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 2px rgba(0,0,0,0.8);
+        }
+        #crosshair::before {
+            top: 7px;
+            left: 0;
+            width: 16px;
+            height: 2px;
+        }
+        #crosshair::after {
+            top: 0;
+            left: 7px;
+            width: 2px;
+            height: 16px;
+        }
+
+        /* Top HUD */
+        #hud-top-left {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(16, 20, 28, 0.75);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            pointer-events: none;
+            z-index: 10;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+        .hud-title {
+            font-weight: bold;
+            color: #4ade80;
+            margin-bottom: 4px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge {
+            font-size: 10px;
+            background: #2563eb;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .hud-val {
+            color: #38bdf8;
+        }
+
+        /* Top Right Server Telemetry */
+        #hud-top-right {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(16, 20, 28, 0.75);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            pointer-events: none;
+            z-index: 10;
+            min-width: 200px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        /* Instructions Overlay */
+        #instructions-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 28px 36px;
+            text-align: center;
+            z-index: 50;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            max-width: 520px;
+        }
+        #instructions-modal h1 {
+            color: #60a5fa;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        #instructions-modal p {
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .key-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px 16px;
+            text-align: left;
+            margin: 16px 0 24px 0;
+            font-size: 13px;
+        }
+        .key-cap {
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-family: monospace;
+            color: #38bdf8;
+            font-weight: bold;
+            box-shadow: 0 2px 0 #0f172a;
+        }
+        .btn-start {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 12px 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+        .btn-start:hover {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.6);
+        }
+
+        /* Hotbar */
+        #hotbar {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 6px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            z-index: 10;
+        }
+        .hotbar-slot {
+            width: 48px;
+            height: 48px;
+            border-radius: 6px;
+            background: #1e293b;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .hotbar-slot.active {
+            border-color: #38bdf8;
+            background: #334155;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+        .hotbar-slot .slot-num {
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            font-size: 10px;
+            color: #94a3b8;
+            font-family: monospace;
+        }
+        .hotbar-slot .block-preview {
+            width: 22px;
+            height: 22px;
+            border-radius: 3px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Chat / Console */
+        #chat-container {
+            position: absolute;
+            bottom: 90px;
+            left: 16px;
+            width: 380px;
+            max-height: 220px;
+            display: flex;
+            flex-direction: column;
+            z-index: 20;
+            pointer-events: auto;
+        }
+        #chat-messages {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 6px;
+            padding: 8px;
+            overflow-y: auto;
+            max-height: 160px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 6px;
+        }
+        .chat-msg-sys { color: #4ade80; }
+        .chat-msg-user { color: #38bdf8; }
+        .chat-msg-err { color: #f87171; }
+        #chat-input {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #475569;
+            color: white;
+            font-family: 'Consolas', monospace;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            display: none;
+        }
+        #chat-input:focus {
+            border-color: #38bdf8;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="viewport"></canvas>
+    <div id="crosshair"></div>
+
+    <!-- HUD Top Left -->
+    <div id="hud-top-left">
+        <div class="hud-title">
+            <span>Minecraft-Cluster</span>
+            <span class="badge">v5.10.0 Pure</span>
+        </div>
+        <div>XYZ: <span id="val-pos" class="hud-val">0.0, 12.0, 0.0</span></div>
+        <div>Target: <span id="val-target" class="hud-val">None</span></div>
+        <div>Selected: <span id="val-selected" class="hud-val">Grass Block</span></div>
+        <div>Biome: <span id="val-biome" class="hud-val">Voxel Plains</span></div>
+    </div>
+
+    <!-- HUD Top Right -->
+    <div id="hud-top-right">
+        <div style="margin-bottom: 4px;">
+            <span class="status-dot"></span>
+            <span style="font-weight: bold; margin-left: 6px;">Cluster Host Online</span>
+        </div>
+        <div>Port: <span class="hud-val">8080 (POSIX Socket)</span></div>
+        <div>Server TPS: <span id="val-tps" class="hud-val">20.0</span></div>
+        <div>Client FPS: <span id="val-fps" class="hud-val">60</span></div>
+        <div>Ping: <span id="val-ping" class="hud-val">1 ms</span></div>
+        <div>Voxels Active: <span id="val-blocks" class="hud-val">4,096</span></div>
+    </div>
+
+    <!-- Instructions Overlay -->
+    <div id="instructions-modal">
+        <h1>Pure Cluster Voxel Engine</h1>
+        <p>100% Native Cluster Language backend compiled to machine code.<br>Experience native voxel terrain in your browser.</p>
+        <div class="key-grid">
+            <span class="key-cap">W, A, S, D</span><span>Walk / Strafe</span>
+            <span class="key-cap">SPACE</span><span>Jump / Fly</span>
+            <span class="key-cap">MOUSE LOOK</span><span>Rotate Camera (Pointer Lock)</span>
+            <span class="key-cap">LEFT CLICK</span><span>Dig / Break Voxel</span>
+            <span class="key-cap">RIGHT CLICK</span><span>Place Selected Voxel</span>
+            <span class="key-cap">1 - 9 KEYS</span><span>Select Hotbar Item</span>
+            <span class="key-cap">T or /</span><span>Open Engine Chat / Terminal</span>
+            <span class="key-cap">ESC</span><span>Release Cursor / Menu</span>
+        </div>
+        <button id="btn-play" class="btn-start">Click to Enter Voxel World</button>
+    </div>
+
+    <!-- Hotbar -->
+    <div id="hotbar">
+        <div class="hotbar-slot active" data-id="1"><span class="slot-num">1</span><div class="block-preview" style="background: #4ade80;"></div></div>
+        <div class="hotbar-slot" data-id="2"><span class="slot-num">2</span><div class="block-preview" style="background: #854d0e;"></div></div>
+        <div class="hotbar-slot" data-id="3"><span class="slot-num">3</span><div class="block-preview" style="background: #64748b;"></div></div>
+        <div class="hotbar-slot" data-id="4"><span class="slot-num">4</span><div class="block-preview" style="background: #475569;"></div></div>
+        <div class="hotbar-slot" data-id="5"><span class="slot-num">5</span><div class="block-preview" style="background: #b45309;"></div></div>
+        <div class="hotbar-slot" data-id="6"><span class="slot-num">6</span><div class="block-preview" style="background: #15803d;"></div></div>
+        <div class="hotbar-slot" data-id="7"><span class="slot-num">7</span><div class="block-preview" style="background: #7dd3fc; opacity: 0.85;"></div></div>
+        <div class="hotbar-slot" data-id="8"><span class="slot-num">8</span><div class="block-preview" style="background: #eab308;"></div></div>
+        <div class="hotbar-slot" data-id="9"><span class="slot-num">9</span><div class="block-preview" style="background: #06b6d4;"></div></div>
+    </div>
+
+    <!-- Chat Console -->
+    <div id="chat-container">
+        <div id="chat-messages">
+            <div class="chat-msg-sys">[System] Pure Cluster Voxel Server connected on port 8080.</div>
+            <div class="chat-msg-sys">[System] Type /help to view engine commands. Press T or / to chat.</div>
+        </div>
+        <input type="text" id="chat-input" placeholder="Type a command or chat message (e.g. /status, /time)...">
+    </div>
+
+    <script>
+    // --- 3D VOXEL WEBGL ENGINE ---
+    const canvas = document.getElementById('viewport');
+    const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+
+    if (!gl) {
+        alert('WebGL not supported on this browser.');
+    }
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Shaders
+    const vsSource = `
+        attribute vec3 aPosition;
+        attribute vec3 aNormal;
+        attribute vec3 aColor;
+
+        uniform mat4 uProjection;
+        uniform mat4 uView;
+        uniform mat4 uModel;
+        uniform vec3 uLightDir;
+        uniform vec3 uSunColor;
+        uniform vec3 uAmbientColor;
+
+        varying vec3 vColor;
+        varying float vFogDepth;
+
+        void main() {
+            vec4 worldPos = uModel * vec4(aPosition, 1.0);
+            gl_Position = uProjection * uView * worldPos;
+
+            // Simple diffuse directional + ambient lighting
+            float diff = max(dot(aNormal, normalize(uLightDir)), 0.0);
+            vec3 lighting = uAmbientColor + uSunColor * diff * 0.75;
+            vColor = aColor * lighting;
+
+            vFogDepth = length((uView * worldPos).xyz);
+        }
+    `;
+
+    const fsSource = `
+        precision mediump float;
+        varying vec3 vColor;
+        varying float vFogDepth;
+
+        uniform vec3 uFogColor;
+        uniform float uFogNear;
+        uniform float uFogFar;
+
+        void main() {
+            float fogFactor = clamp((uFogFar - vFogDepth) / (uFogFar - uFogNear), 0.0, 1.0);
+            vec3 finalColor = mix(uFogColor, vColor, fogFactor);
+            gl_FragColor = vec4(finalColor, 1.0);
+        }
+    `;
+
+    function createShader(gl, type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(shader));
+            gl.deleteShader(shader);
+            return null;
+        }
+        return shader;
+    }
+
+    const program = gl.createProgram();
+    gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
+    gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    const aPos = gl.getAttribLocation(program, 'aPosition');
+    const aNorm = gl.getAttribLocation(program, 'aNormal');
+    const aCol = gl.getAttribLocation(program, 'aColor');
+
+    const uProj = gl.getUniformLocation(program, 'uProjection');
+    const uView = gl.getUniformLocation(program, 'uView');
+    const uModel = gl.getUniformLocation(program, 'uModel');
+    const uLightDir = gl.getUniformLocation(program, 'uLightDir');
+    const uSunColor = gl.getUniformLocation(program, 'uSunColor');
+    const uAmbientColor = gl.getUniformLocation(program, 'uAmbientColor');
+    const uFogColor = gl.getUniformLocation(program, 'uFogColor');
+    const uFogNear = gl.getUniformLocation(program, 'uFogNear');
+    const uFogFar = gl.getUniformLocation(program, 'uFogFar');
+
+    // Matrix Helpers
+    const mat4 = {
+        perspective: function(out, fovy, aspect, near, far) {
+            const f = 1.0 / Math.tan(fovy / 2);
+            out.fill(0);
+            out[0] = f / aspect;
+            out[5] = f;
+            out[10] = (far + near) / (near - far);
+            out[11] = -1;
+            out[14] = (2 * far * near) / (near - far);
+            return out;
+        },
+        identity: function(out) {
+            out.fill(0);
+            out[0] = out[5] = out[10] = out[15] = 1;
+            return out;
+        }
+    };
+
+    // Voxel Block Colors & Registry
+    const BLOCK_DEFS = {
+        1: { name: 'Grass Block', top: [0.29, 0.87, 0.50], side: [0.52, 0.30, 0.05], bot: [0.52, 0.30, 0.05] },
+        2: { name: 'Dirt', top: [0.52, 0.30, 0.05], side: [0.52, 0.30, 0.05], bot: [0.52, 0.30, 0.05] },
+        3: { name: 'Stone', top: [0.39, 0.45, 0.55], side: [0.39, 0.45, 0.55], bot: [0.39, 0.45, 0.55] },
+        4: { name: 'Cobblestone', top: [0.28, 0.33, 0.41], side: [0.28, 0.33, 0.41], bot: [0.28, 0.33, 0.41] },
+        5: { name: 'Oak Wood', top: [0.70, 0.50, 0.25], side: [0.70, 0.33, 0.04], bot: [0.70, 0.50, 0.25] },
+        6: { name: 'Oak Leaves', top: [0.08, 0.50, 0.24], side: [0.08, 0.50, 0.24], bot: [0.08, 0.50, 0.24] },
+        7: { name: 'Glass', top: [0.49, 0.83, 0.99], side: [0.49, 0.83, 0.99], bot: [0.49, 0.83, 0.99] },
+        8: { name: 'Gold Block', top: [0.92, 0.70, 0.03], side: [0.92, 0.70, 0.03], bot: [0.92, 0.70, 0.03] },
+        9: { name: 'Diamond Ore', top: [0.02, 0.71, 0.83], side: [0.02, 0.71, 0.83], bot: [0.02, 0.71, 0.83] }
+    };
+
+    // World Grid: 32 x 16 x 32 chunks
+    const WORLD_W = 32;
+    const WORLD_H = 16;
+    const WORLD_D = 32;
+    const voxels = new Uint8Array(WORLD_W * WORLD_H * WORLD_D);
+
+    function vIndex(x, y, z) {
+        if (x < 0 || x >= WORLD_W || y < 0 || y >= WORLD_H || z < 0 || z >= WORLD_D) return -1;
+        return x + WORLD_W * (y + WORLD_H * z);
+    }
+    function getVoxel(x, y, z) {
+        const idx = vIndex(x, y, z);
+        return idx >= 0 ? voxels[idx] : 0;
+    }
+    function setVoxel(x, y, z, val) {
+        const idx = vIndex(x, y, z);
+        if (idx >= 0) {
+            voxels[idx] = val;
+            rebuildWorldMesh();
+        }
+    }
+
+    // Procedural Terrain Generation matching Cluster mapgen
+    for (let x = 0; x < WORLD_W; x++) {
+        for (let z = 0; z < WORLD_D; z++) {
+            const h = Math.floor(4 + 3.0 * Math.sin(x * 0.25) * Math.cos(z * 0.25) + 1.5 * Math.sin((x+z)*0.15));
+            for (let y = 0; y < WORLD_H; y++) {
+                if (y < h - 2) {
+                    voxels[vIndex(x, y, z)] = 3; // Stone
+                } else if (y < h) {
+                    voxels[vIndex(x, y, z)] = 2; // Dirt
+                } else if (y === h) {
+                    voxels[vIndex(x, y, z)] = 1; // Grass
+                } else {
+                    voxels[vIndex(x, y, z)] = 0; // Air
+                }
+            }
+            // Add occasional trees
+            if ((x === 8 && z === 8) || (x === 20 && z === 20) || (x === 12 && z === 24) || (x === 24 && z === 10)) {
+                const baseH = h + 1;
+                for (let ty = 0; ty < 4; ty++) {
+                    voxels[vIndex(x, baseH + ty, z)] = 5; // Wood trunk
+                }
+                for (let lx = -1; lx <= 1; lx++) {
+                    for (let lz = -1; lz <= 1; lz++) {
+                        for (let ly = 3; ly <= 5; ly++) {
+                            if (lx === 0 && lz === 0 && ly < 5) continue;
+                            const idx = vIndex(x + lx, baseH + ly, z + lz);
+                            if (idx >= 0) voxels[idx] = 6; // Leaves
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Voxel Mesh Generation with Face Culling
+    let vertexBuffer = gl.createBuffer();
+    let numVertices = 0;
+
+    function rebuildWorldMesh() {
+        const vertices = [];
+        let count = 0;
+
+        const faces = [
+            // Top (+Y)
+            { dir: [0, 1, 0], norm: [0, 1, 0], typeKey: 'top', quad: [
+                [0, 1, 1], [1, 1, 1], [1, 1, 0],
+                [0, 1, 1], [1, 1, 0], [0, 1, 0]
+            ]},
+            // Bottom (-Y)
+            { dir: [0, -1, 0], norm: [0, -1, 0], typeKey: 'bot', quad: [
+                [0, 0, 0], [1, 0, 0], [1, 0, 1],
+                [0, 0, 0], [1, 0, 1], [0, 0, 1]
+            ]},
+            // North (+Z)
+            { dir: [0, 0, 1], norm: [0, 0, 1], typeKey: 'side', quad: [
+                [0, 0, 1], [1, 0, 1], [1, 1, 1],
+                [0, 0, 1], [1, 1, 1], [0, 1, 1]
+            ]},
+            // South (-Z)
+            { dir: [0, 0, -1], norm: [0, 0, -1], typeKey: 'side', quad: [
+                [1, 0, 0], [0, 0, 0], [0, 1, 0],
+                [1, 0, 0], [0, 1, 0], [1, 1, 0]
+            ]},
+            // East (+X)
+            { dir: [1, 0, 0], norm: [1, 0, 0], typeKey: 'side', quad: [
+                [1, 0, 1], [1, 0, 0], [1, 1, 0],
+                [1, 0, 1], [1, 1, 0], [1, 1, 1]
+            ]},
+            // West (-X)
+            { dir: [-1, 0, 0], norm: [-1, 0, 0], typeKey: 'side', quad: [
+                [0, 0, 0], [0, 0, 1], [0, 1, 1],
+                [0, 0, 0], [0, 1, 1], [0, 1, 0]
+            ]}
+        ];
+
+        for (let x = 0; x < WORLD_W; x++) {
+            for (let y = 0; y < WORLD_H; y++) {
+                for (let z = 0; z < WORLD_D; z++) {
+                    const blockId = getVoxel(x, y, z);
+                    if (blockId === 0) continue;
+                    count++;
+                    const def = BLOCK_DEFS[blockId] || BLOCK_DEFS[1];
+
+                    for (let f = 0; f < 6; f++) {
+                        const face = faces[f];
+                        const nx = x + face.dir[0];
+                        const ny = y + face.dir[1];
+                        const nz = z + face.dir[2];
+                        const neighbor = getVoxel(nx, ny, nz);
+
+                        if (neighbor === 0 || (neighbor === 7 && blockId !== 7)) {
+                            const col = def[face.typeKey];
+                            for (let v = 0; v < 6; v++) {
+                                const pt = face.quad[v];
+                                vertices.push(
+                                    x + pt[0], y + pt[1], z + pt[2],
+                                    face.norm[0], face.norm[1], face.norm[2],
+                                    col[0], col[1], col[2]
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        numVertices = vertices.length / 9;
+        gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+
+        document.getElementById('val-blocks').innerText = count.toLocaleString();
+    }
+
+    rebuildWorldMesh();
+
+    // Camera & Player Physics
+    const player = {
+        x: 16.0,
+        y: 10.0,
+        z: 16.0,
+        pitch: -0.2,
+        yaw: 0.0,
+        speed: 8.0,
+        vy: 0.0
+    };
+
+    let selectedBlockId = 1;
+    const keys = {};
+    let isLocked = false;
+
+    // Pointer Lock Setup
+    const btnPlay = document.getElementById('btn-play');
+    const modal = document.getElementById('instructions-modal');
+
+    btnPlay.addEventListener('click', () => {
+        canvas.requestPointerLock();
+    });
+
+    document.addEventListener('pointerlockchange', () => {
+        if (document.pointerLockElement === canvas) {
+            isLocked = true;
+            modal.style.display = 'none';
+        } else {
+            isLocked = false;
+            modal.style.display = 'block';
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        keys[e.code] = true;
+
+        if (e.code === 'KeyT' || e.code === 'Slash') {
+            if (isLocked) {
+                document.exitPointerLock();
+            }
+            openChat(e.code === 'Slash' ? '/' : '');
+            e.preventDefault();
+        }
+
+        if (e.key >= '1' && e.key <= '9') {
+            const slotIdx = parseInt(e.key);
+            selectHotbarSlot(slotIdx);
+        }
+    });
+
+    document.addEventListener('keyup', (e) => {
+        keys[e.code] = false;
+    });
+
+    document.addEventListener('mousemove', (e) => {
+        if (!isLocked) return;
+        const sensitivity = 0.0025;
+        player.yaw -= e.movementX * sensitivity;
+        player.pitch -= e.movementY * sensitivity;
+        player.pitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, player.pitch));
+    });
+
+    // Raycast for Block Dig & Place
+    function getLookingVector() {
+        return [
+            -Math.sin(player.yaw) * Math.cos(player.pitch),
+            Math.sin(player.pitch),
+            -Math.cos(player.yaw) * Math.cos(player.pitch)
+        ];
+    }
+
+    function raycast() {
+        const dir = getLookingVector();
+        const maxDist = 7.0;
+        const step = 0.05;
+        let dist = 0.0;
+        let lastAir = null;
+
+        while (dist < maxDist) {
+            const rx = player.x + dir[0] * dist;
+            const ry = player.y + dir[1] * dist;
+            const rz = player.z + dir[2] * dist;
+
+            const bx = Math.floor(rx);
+            const by = Math.floor(ry);
+            const bz = Math.floor(rz);
+
+            const v = getVoxel(bx, by, bz);
+            if (v > 0) {
+                return { hit: true, block: {x: bx, y: by, z: bz, id: v}, prev: lastAir };
+            }
+            lastAir = { x: bx, y: by, z: bz };
+            dist += step;
+        }
+        return { hit: false };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+        if (!isLocked) return;
+        const target = raycast();
+        if (target.hit) {
+            if (e.button === 0) {
+                // Break block
+                setVoxel(target.block.x, target.block.y, target.block.z, 0);
+                addChatMessage(`[Dig] Broke ${BLOCK_DEFS[target.block.id].name} at (${target.block.x}, ${target.block.y}, ${target.block.z})`, 'chat-msg-user');
+            } else if (e.button === 2) {
+                // Place block
+                if (target.prev) {
+                    setVoxel(target.prev.x, target.prev.y, target.prev.z, selectedBlockId);
+                    addChatMessage(`[Place] Placed ${BLOCK_DEFS[selectedBlockId].name} at (${target.prev.x}, ${target.prev.y}, ${target.prev.z})`, 'chat-msg-user');
+                }
+            }
+        }
+    });
+
+    // Prevent context menu on right click
+    window.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Hotbar click handling
+    document.querySelectorAll('.hotbar-slot').forEach(slot => {
+        slot.addEventListener('click', () => {
+            selectHotbarSlot(parseInt(slot.getAttribute('data-id')));
+        });
+    });
+
+    function selectHotbarSlot(id) {
+        if (!BLOCK_DEFS[id]) return;
+        selectedBlockId = id;
+        document.querySelectorAll('.hotbar-slot').forEach(s => s.classList.remove('active'));
+        const el = document.querySelector(`.hotbar-slot[data-id="${id}"]`);
+        if (el) el.classList.add('active');
+        document.getElementById('val-selected').innerText = BLOCK_DEFS[id].name;
+    }
+
+    // Chat Console Implementation
+    const chatInput = document.getElementById('chat-input');
+    const chatMessages = document.getElementById('chat-messages');
+
+    function openChat(prefix = '') {
+        chatInput.style.display = 'block';
+        chatInput.value = prefix;
+        chatInput.focus();
+    }
+
+    function addChatMessage(text, className = 'chat-msg-sys') {
+        const div = document.createElement('div');
+        div.className = className;
+        div.innerText = text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const msg = chatInput.value.trim();
+            chatInput.style.display = 'none';
+            chatInput.value = '';
+            if (msg.length > 0) {
+                handleCommand(msg);
+            }
+        } else if (e.key === 'Escape') {
+            chatInput.style.display = 'none';
+        }
+    });
+
+    function handleCommand(cmd) {
+        addChatMessage('> ' + cmd, 'chat-msg-user');
+        if (cmd === '/status') {
+            fetch('/api/status')
+                .then(r => r.json())
+                .then(data => {
+                    addChatMessage(`[Status] Engine: ${data.engine} | Version: ${data.version} | TPS: ${data.tps} | Pure Cluster: Native`, 'chat-msg-sys');
+                })
+                .catch(() => addChatMessage('[Error] Cluster backend offline', 'chat-msg-err'));
+        } else if (cmd === '/ping') {
+            const start = performance.now();
+            fetch('/api/ping')
+                .then(r => r.json())
+                .then(data => {
+                    const lat = Math.round(performance.now() - start);
+                    addChatMessage(`[Ping] Pong! Round-trip latency: ${lat}ms`, 'chat-msg-sys');
+                })
+                .catch(() => addChatMessage('[Error] Ping failed', 'chat-msg-err'));
+        } else if (cmd === '/clear') {
+            chatMessages.innerHTML = '';
+        } else if (cmd.startsWith('/tp')) {
+            const parts = cmd.split(' ');
+            if (parts.length >= 4) {
+                player.x = parseFloat(parts[1]);
+                player.y = parseFloat(parts[2]);
+                player.z = parseFloat(parts[3]);
+                addChatMessage(`[Teleport] Moved to (${player.x}, ${player.y}, ${player.z})`, 'chat-msg-sys');
+            } else {
+                addChatMessage('Usage: /tp <x> <y> <z>', 'chat-msg-err');
+            }
+        } else if (cmd === '/help') {
+            addChatMessage('Commands: /status, /ping, /tp <x> <y> <z>, /clear, /help', 'chat-msg-sys');
+        } else {
+            addChatMessage(`[Server] Unknown command: ${cmd}`, 'chat-msg-err');
+        }
+    }
+
+    // Live Telemetry Polling (every 3 seconds)
+    function pollServer() {
+        const start = performance.now();
+        fetch('/api/ping')
+            .then(r => r.json())
+            .then(data => {
+                const ping = Math.round(performance.now() - start);
+                document.getElementById('val-ping').innerText = ping + ' ms';
+            })
+            .catch(() => {
+                document.getElementById('val-ping').innerText = 'Offline';
+            });
+    }
+    setInterval(pollServer, 3000);
+    pollServer();
+
+    // Main Render & Game Loop
+    let lastTime = performance.now();
+    let frameCount = 0;
+    let fpsTime = lastTime;
+
+    const projMatrix = new Float32Array(16);
+    const viewMatrix = new Float32Array(16);
+    const modelMatrix = new Float32Array(16);
+    mat4.identity(modelMatrix);
+
+    function updatePhysics(dt) {
+        if (!isLocked) return;
+
+        const forward = [-Math.sin(player.yaw), 0, -Math.cos(player.yaw)];
+        const right = [Math.cos(player.yaw), 0, -Math.sin(player.yaw)];
+
+        let moveX = 0, moveZ = 0;
+        if (keys['KeyW']) { moveX += forward[0]; moveZ += forward[2]; }
+        if (keys['KeyS']) { moveX -= forward[0]; moveZ -= forward[2]; }
+        if (keys['KeyD']) { moveX += right[0]; moveZ += right[2]; }
+        if (keys['KeyA']) { moveX -= right[0]; moveZ -= right[2]; }
+
+        const len = Math.hypot(moveX, moveZ);
+        if (len > 0) {
+            player.x += (moveX / len) * player.speed * dt;
+            player.z += (moveZ / len) * player.speed * dt;
+        }
+
+        if (keys['Space']) {
+            player.y += player.speed * dt;
+        }
+        if (keys['ShiftLeft'] || keys['ShiftRight']) {
+            player.y -= player.speed * dt;
+        }
+
+        player.y = Math.max(1.0, Math.min(WORLD_H + 8.0, player.y));
+    }
+
+    function render(currentTime) {
+        const dt = Math.min(0.1, (currentTime - lastTime) / 1000.0);
+        lastTime = currentTime;
+
+        // FPS calculation
+        frameCount++;
+        if (currentTime - fpsTime >= 1000.0) {
+            document.getElementById('val-fps').innerText = frameCount;
+            frameCount = 0;
+            fpsTime = currentTime;
+        }
+
+        updatePhysics(dt);
+
+        // Update HUD position
+        document.getElementById('val-pos').innerText = `${player.x.toFixed(1)}, ${player.y.toFixed(1)}, ${player.z.toFixed(1)}`;
+        const hit = raycast();
+        if (hit.hit) {
+            document.getElementById('val-target').innerText = `${BLOCK_DEFS[hit.block.id].name} (${hit.block.x}, ${hit.block.y}, ${hit.block.z})`;
+        } else {
+            document.getElementById('val-target').innerText = 'None';
+        }
+
+        // Sky / Clear Color
+        gl.clearColor(0.53, 0.81, 0.98, 1.0); // Daylight blue
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.CULL_FACE);
+
+        // View & Projection Matrices
+        mat4.perspective(projMatrix, 60 * Math.PI / 180, canvas.width / canvas.height, 0.1, 100.0);
+
+        // Camera LookAt calculation
+        const dir = getLookingVector();
+        const targetX = player.x + dir[0];
+        const targetY = player.y + dir[1];
+        const targetZ = player.z + dir[2];
+
+        // Simple lookAt
+        const eyex = player.x, eyey = player.y, eyez = player.z;
+        let z0 = eyex - targetX, z1 = eyey - targetY, z2 = eyez - targetZ;
+        let len = 1 / Math.hypot(z0, z1, z2);
+        z0 *= len; z1 *= len; z2 *= len;
+
+        let x0 = z2, x1 = 0, x2 = -z0;
+        len = Math.hypot(x0, x1, x2);
+        if (len > 0) { x0 /= len; x2 /= len; }
+
+        const y0 = z1 * x2, y1 = z2 * x0 - z0 * x2, y2 = -z1 * x0;
+
+        viewMatrix[0] = x0; viewMatrix[1] = y0; viewMatrix[2] = z0; viewMatrix[3] = 0;
+        viewMatrix[4] = x1; viewMatrix[5] = y1; viewMatrix[6] = z1; viewMatrix[7] = 0;
+        viewMatrix[8] = x2; viewMatrix[9] = y2; viewMatrix[10] = z2; viewMatrix[11] = 0;
+        viewMatrix[12] = -(x0 * eyex + x1 * eyey + x2 * eyez);
+        viewMatrix[13] = -(y0 * eyex + y1 * eyey + y2 * eyez);
+        viewMatrix[14] = -(z0 * eyex + z1 * eyey + z2 * eyez);
+        viewMatrix[15] = 1;
+
+        // Bind Uniforms
+        gl.uniformMatrix4fv(uProj, false, projMatrix);
+        gl.uniformMatrix4fv(uView, false, viewMatrix);
+        gl.uniformMatrix4fv(uModel, false, modelMatrix);
+
+        gl.uniform3f(uLightDir, 0.6, 1.0, 0.4);
+        gl.uniform3f(uSunColor, 1.0, 0.95, 0.85);
+        gl.uniform3f(uAmbientColor, 0.4, 0.45, 0.55);
+
+        gl.uniform3f(uFogColor, 0.53, 0.81, 0.98);
+        gl.uniform1f(uFogNear, 20.0);
+        gl.uniform1f(uFogFar, 45.0);
+
+        // Bind Vertex Attributes & Draw World Mesh
+        gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+        const stride = 9 * 4; // 9 floats per vertex (pos:3, norm:3, col:3)
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
+
+        gl.enableVertexAttribArray(aNorm);
+        gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, stride, 3 * 4);
+
+        gl.enableVertexAttribArray(aCol);
+        gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, stride, 6 * 4);
+
+        gl.drawArrays(gl.TRIANGLES, 0, numVertices);
+
+        requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+    </script>
+</body>
+</html>
