@@ -1,28 +1,51 @@
 # CLUSTER CITY SPECIFICATION v1.0
-CLCT 1 Metropolis_Downtown earth metropolis 9.81 1.00 101 48 32 48
+CLCT 1 Metropolis_Downtown earth metropolis 9.81 1.00 101 96 40 96
 
 # METADATA
-META splines=3 buildings=4 props=6 deltas=2
+META splines=8 buildings=12 props=16 deltas=250
 
-# TRANSIT & ROADWAY GRAPH
-SPLINE road 18 0 22 47 1 4 2 11
-SPLINE road 0 18 47 22 1 4 2 11
-SPLINE rail 0 10 47 10 1 2 1 4
+# TRANSIT & ROADWAY GRAPH (6 Multi-Lane Avenues + Monorail + Suspension Bridge)
+SPLINE road 20 0 24 74 1 5 2 11
+SPLINE road 46 0 50 74 1 5 2 11
+SPLINE road 72 0 76 74 1 5 2 11
+SPLINE road 0 18 95 22 1 5 2 11
+SPLINE road 0 44 95 48 1 5 2 11
+SPLINE road 0 68 95 72 1 5 2 11
+SPLINE monorail 2 50 94 51 8 2 1 20
+SPLINE suspension_bridge 46 74 50 95 3 5 2 11
 
 # ZONED BUILDINGS & ARCHITECTURE
-BUILDING 1 Apex_Tower skyscraper 6 6 9 9 2 16 3 7 flat 3
-BUILDING 2 Suburban_Home brick_house 26 6 8 8 2 2 10 7 pitched 15
-BUILDING 3 Glass_Villa villa 26 26 9 9 2 2 5 7 terrace 3
-BUILDING 4 Civic_Center city_hall 6 26 11 11 2 3 3 7 spire 8
+BUILDING 1 Apex_Tower skyscraper 6 6 13 12 2 36 3 7 spire 13
+BUILDING 2 Metropolitan_Bank skyscraper 27 6 17 12 2 30 3 7 helipad 8
+BUILDING 3 Tech_Plaza skyscraper 6 24 13 19 2 26 20 7 solar 22
+BUILDING 4 International_Tower skyscraper 27 24 17 19 2 24 3 7 skybridge 7
+BUILDING 5 City_Hall civic 54 6 15 11 2 10 3 10 clocktower 13
+BUILDING 6 Central_Plaza plaza 52 24 19 19 1 1 3 4 fountain 7
+BUILDING 7 Townhouse_Row1 townhouse 78 6 7 11 2 3 10 7 pitched 15
+BUILDING 8 Townhouse_Row2 townhouse 86 6 7 11 2 3 10 7 pitched 15
+BUILDING 9 French_Cafe commercial 86 24 7 7 2 1 10 7 awning 15
+BUILDING 10 Grand_Hotel hotel 78 32 16 11 2 8 10 7 pool 7
+BUILDING 11 Shopping_Galleria mall 6 54 13 13 2 3 3 7 atrium 7
+BUILDING 12 Harbor_Warehouses warehouse 26 54 19 13 2 2 4 14 crane 20
 
 # VEHICLES & PROPS
-PROP 1 starship 40 2 40 0.0 1.0
-PROP 2 airplane 25 1 35 90.0 1.0
-PROP 3 train 20 1 10 0.0 1.0
-PROP 4 bus 19 1 15 0.0 1.0
-PROP 5 car 21 1 25 180.0 1.0
-PROP 6 fountain 10 1 30 0.0 1.0
+PROP 1 monorail_train 33 9 50 0.0 1.0
+PROP 2 bridge_tower_north 48 3 80 0.0 1.0
+PROP 3 bridge_tower_south 48 3 90 0.0 1.0
+PROP 4 river_barge 14 1 85 90.0 1.0
+PROP 5 river_ferry 60 1 84 90.0 1.0
+PROP 6 yellow_cab 22 1 10 0.0 1.0
+PROP 7 yellow_cab 48 1 12 0.0 1.0
+PROP 8 yellow_cab 74 1 12 0.0 1.0
+PROP 9 yellow_cab 36 1 20 90.0 1.0
+PROP 10 red_sports_car 22 1 36 0.0 1.0
+PROP 11 red_sports_car 48 1 34 0.0 1.0
+PROP 12 red_sports_car 60 1 46 90.0 1.0
+PROP 13 blue_bus 74 1 38 0.0 1.0
+PROP 14 silver_suv 22 1 60 0.0 1.0
+PROP 15 delivery_van 48 1 62 0.0 1.0
+PROP 16 central_fountain 61 2 33 0.0 1.0
 
 # SPARSE VOXEL DELTAS
-DELTA 10 4 30 13
-DELTA 20 1 20 12
+DELTA 12 40 11 13
+DELTA 61 24 11 8

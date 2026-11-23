@@ -1,25 +1,43 @@
 # CLUSTER CITY SPECIFICATION v1.0
-# Downloaded Minecraft Java City: St Paul's, City of London, UK
-CLCT 1 London_StPauls earth metropolis 9.81 1.0 1763 40 24 40
+# Downloaded Minecraft Java City: St Paul's Cathedral & City of London, UK
+CLCT 1 London_StPauls earth metropolis 9.81 1.00 1763 96 40 96
 
-META splines=3 buildings=4 props=4 deltas=250
+# METADATA
+META splines=6 buildings=8 props=12 deltas=400
 
-SPLINE road 18 0 21 39 1 4 2 11
-SPLINE road 0 14 39 17 1 4 2 11
-SPLINE bridge 18 31 21 39 3 4 2 3
+# TRANSIT & ROADWAY GRAPH
+SPLINE road 46 0 50 74 1 5 2 11
+SPLINE road 72 0 76 74 1 5 2 11
+SPLINE road 0 44 95 48 1 5 2 11
+SPLINE bridge_blackfriars 46 74 50 95 3 5 2 11
+SPLINE bridge_london 72 74 76 95 3 5 2 11
+SPLINE embankment 0 74 95 76 1 3 1 4
 
-BUILDING 1 StPauls_Cathedral cathedral 6 4 11 10 2 16 3 7 dome 8
-BUILDING 2 Victorian_Offices townhouse 24 4 12 10 2 4 10 7 flat 3
-BUILDING 3 Gherkin_Tower skyscraper 24 20 10 10 2 14 7 7 spire 3
-BUILDING 4 Ludgate_Hall civic 6 22 9 8 2 3 3 7 pitched 15
+# MONUMENTAL CATHEDRAL & ARCHITECTURE
+BUILDING 1 StPauls_Cathedral cathedral 14 20 25 9 2 36 3 7 great_dome 8
+BUILDING 2 West_Bell_Towers towers 36 16 5 17 2 24 3 8 baroque 8
+BUILDING 3 West_Portico portico 38 21 5 7 2 12 3 7 pediment 3
+BUILDING 4 Victorian_Townhouses townhouse 54 48 15 11 2 4 10 7 pitched 15
+BUILDING 5 Bank_Of_England civic 62 48 15 11 2 4 3 7 flat 3
+BUILDING 6 The_Gherkin skyscraper 60 12 11 11 2 28 7 20 curved 13
+BUILDING 7 The_Cheesegrater skyscraper 78 12 15 15 2 32 3 7 wedge 13
+BUILDING 8 Ludgate_Offices townhouse 54 60 15 11 2 4 10 7 pitched 15
 
-PROP 1 streetlight 17 1 13 0.0 1.0
-PROP 2 streetlight 22 1 13 0.0 1.0
-PROP 3 streetlight 17 1 18 0.0 1.0
-PROP 4 streetlight 22 1 18 0.0 1.0
+# VEHICLES & PROPS
+PROP 1 red_double_decker_bus 48 1 14 0.0 1.0
+PROP 2 red_double_decker_bus 48 1 38 0.0 1.0
+PROP 3 black_cab 48 1 62 0.0 1.0
+PROP 4 golden_cross 26 38 24 0.0 1.0
+PROP 5 west_bell_tower1 38 18 17 0.0 1.0
+PROP 6 west_bell_tower2 38 18 30 0.0 1.0
+PROP 7 streetlamp 45 1 12 0.0 1.0
+PROP 8 streetlamp 51 1 12 0.0 1.0
+PROP 9 streetlamp 45 1 36 0.0 1.0
+PROP 10 streetlamp 51 1 36 0.0 1.0
+PROP 11 bridge_lantern_w 45 4 84 0.0 1.0
+PROP 12 bridge_lantern_e 51 4 84 0.0 1.0
 
-# River Thames Water Embankment Deltas
-DELTA 0 1 35 7
-DELTA 10 1 35 7
-DELTA 20 1 35 7
-DELTA 30 1 35 7
+# SPARSE VOXEL DELTAS
+DELTA 26 38 24 13
+DELTA 38 18 17 8
+DELTA 38 18 30 8

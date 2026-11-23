@@ -394,8 +394,9 @@
         <div>Selected: <span id="val-selected" class="hud-val">Red Bricks</span></div>
         <div>Biome: <span id="val-biome" class="hud-val">Downtown Voxel Metropolis</span></div>
         <div>Gravity: <span id="val-gravity" class="hud-val">1.00g (9.81 m/s²)</span></div>
+        <div>Mode: <span id="val-mode" class="hud-val" style="color: #4ade80;">Walk / Sprint (G for Fly)</span></div>
         <div class="hud-controls-hint">
-            <b>BUILD:</b> Right Click or <b>F</b> / <b>E</b> to Place | <b>DIG:</b> Left Click or <b>Q</b>
+            <b>BUILD:</b> Right Click or <b>F</b>/<b>E</b> | <b>FLY:</b> <b>G</b> | <b>SPRINT:</b> <b>Shift</b> | <b>DESCEND:</b> <b>C</b>
         </div>
     </div>
 
@@ -427,16 +428,16 @@
                 <div class="world-card active" data-world="city">
                     <div class="world-card-icon">🏙️</div>
                     <div class="world-card-content">
-                        <div class="world-card-title">Metropolis Voxel City (Skyscrapers, Houses & Parks)</div>
-                        <div class="world-card-desc">Pre-built modern city: 16-story Glass Skyscraper, 2-story Brick Houses, Avenues, Fountains & Streetlights</div>
+                        <div class="world-card-title">Metropolis Voxel City (Massive 96x96 Complete City)</div>
+                        <div class="world-card-desc">Complete Modern Metropolis • 38-Story Apex Tower, 4-Lane Avenues, Elevated Monorail, Suspension Bridge over River Thames, Victorian Townhouses & Traffic</div>
                     </div>
                     <span class="world-card-badge">Active</span>
                 </div>
                 <div class="world-card" data-world="london_city">
                     <div class="world-card-icon">🇬🇧</div>
                     <div class="world-card-content">
-                        <div class="world-card-title">City of London & St Paul's (Downloaded Minecraft World)</div>
-                        <div class="world-card-desc">Real Minecraft Java Map • St Paul's Cathedral Dome & Bell Towers, River Thames, Fleet St Avenues & Financial District</div>
+                        <div class="world-card-title">City of London & St Paul's (Monumental 96x96 Java Map)</div>
+                        <div class="world-card-desc">Real Minecraft Java Map • Monumental St Paul's Cathedral (37m Dome Spire), River Thames, Blackfriars Bridge, Fleet St & Modern Financial Towers</div>
                     </div>
                     <span class="world-card-badge">Minecraft Java</span>
                 </div>
@@ -496,7 +497,9 @@
             <span class="key-cap">LEFT CLICK or Q</span><span class="highlight-action">DIG / BREAK BLOCK</span>
             <span class="key-cap">MIDDLE CLICK or R</span><span>Pick Block from Target (Eyedropper)</span>
             <span class="key-cap">W, A, S, D</span><span>Walk / Strafe</span>
-            <span class="key-cap">SPACE / SHIFT</span><span>Jump / Descend</span>
+            <span class="key-cap">G</span><span class="highlight-action">TOGGLE FLIGHT MODE (Fly & Soar Across City)</span>
+            <span class="key-cap">SHIFT</span><span class="highlight-action">Sprint (18 m/s) / Descend</span>
+            <span class="key-cap">SPACE / C</span><span>Fly Up (Space) / Descend (C)</span>
             <span class="key-cap">MOUSE LOOK</span><span>Rotate Camera (Pointer Lock)</span>
             <span class="key-cap">1 - 9, 0</span><span>Select Hotbar Item</span>
             <span class="key-cap">T or /</span><span>Chat / Console (/world, /tp, /export)</span>
@@ -673,10 +676,10 @@
         23: { name: 'Pressurized Hab Wall', top: [0.89, 0.91, 0.94], side: [0.85, 0.88, 0.91], bot: [0.80, 0.83, 0.86] }
     };
 
-    // World Grid Dimensions (40 x 24 x 40 = 38,400 voxels)
-    const WORLD_W = 40;
-    const WORLD_H = 24;
-    const WORLD_D = 40;
+    // World Grid Dimensions (96 x 40 x 96 = 368,640 voxels)
+    const WORLD_W = 96;
+    const WORLD_H = 40;
+    const WORLD_D = 96;
     const voxels = new Uint8Array(WORLD_W * WORLD_H * WORLD_D);
 
     function vIndex(x, y, z) {
@@ -781,699 +784,893 @@
         currentWorldType = worldType;
         voxels.fill(0);
 
+        // Core helper functions for ultra-fast procedural voxel generation
+        function setV(x, y, z, id) {
+            if (x >= 0 && x < WORLD_W && y >= 0 && y < WORLD_H && z >= 0 && z < WORLD_D) {
+                voxels[x + WORLD_W * (y + WORLD_H * z)] = id;
+            }
+        }
+
+        function fillBox(x1, y1, z1, x2, y2, z2, id) {
+            const minX = Math.max(0, Math.min(x1, x2)), maxX = Math.min(WORLD_W - 1, Math.max(x1, x2));
+            const minY = Math.max(0, Math.min(y1, y2)), maxY = Math.min(WORLD_H - 1, Math.max(y1, y2));
+            const minZ = Math.max(0, Math.min(z1, z2)), maxZ = Math.min(WORLD_D - 1, Math.max(z1, z2));
+            for (let x = minX; x <= maxX; x++) {
+                for (let y = minY; y <= maxY; y++) {
+                    for (let z = minZ; z <= maxZ; z++) {
+                        voxels[x + WORLD_W * (y + WORLD_H * z)] = id;
+                    }
+                }
+            }
+        }
+
+        function hollowBox(x1, y1, z1, x2, y2, z2, id) {
+            const minX = Math.max(0, Math.min(x1, x2)), maxX = Math.min(WORLD_W - 1, Math.max(x1, x2));
+            const minY = Math.max(0, Math.min(y1, y2)), maxY = Math.min(WORLD_H - 1, Math.max(y1, y2));
+            const minZ = Math.max(0, Math.min(z1, z2)), maxZ = Math.min(WORLD_D - 1, Math.max(z1, z2));
+            for (let x = minX; x <= maxX; x++) {
+                for (let y = minY; y <= maxY; y++) {
+                    for (let z = minZ; z <= maxZ; z++) {
+                        const isBorder = (x === minX || x === maxX || y === minY || y === maxY || z === minZ || z === maxZ);
+                        if (isBorder) voxels[x + WORLD_W * (y + WORLD_H * z)] = id;
+                    }
+                }
+            }
+        }
+
+        function buildStreetLamp(lx, lz) {
+            setV(lx, 1, lz, 4); // Cobblestone Base
+            setV(lx, 2, lz, 3); // Pole
+            setV(lx, 3, lz, 3); // Pole
+            setV(lx, 4, lz, 13); // Glow Lamp!
+        }
+
+        function buildTrafficSignal(x, z) {
+            setV(x, 2, z, 3);
+            setV(x, 3, z, 3);
+            setV(x, 4, z, 3);
+            setV(x, 5, z, 13); // Glowing traffic light
+        }
+
+        function buildTree(tx, tz, h = 4) {
+            fillBox(tx, 2, tz, tx, 1 + h, tz, 5); // Wood Trunk
+            for (let lx = -2; lx <= 2; lx++) {
+                for (let lz = -2; lz <= 2; lz++) {
+                    for (let ly = h; ly <= h + 2; ly++) {
+                        if (Math.abs(lx) === 2 && Math.abs(lz) === 2 && ly === h + 2) continue;
+                        if (lx === 0 && lz === 0 && ly < h + 2) continue;
+                        setV(tx + lx, ly, tz + lz, 6); // Foliage leaves
+                    }
+                }
+            }
+            setV(tx, h + 3, tz, 6);
+        }
+
+        function buildCar(cx, cz, isNS, colorId) {
+            if (isNS) {
+                setV(cx - 1, 1, cz - 1, 11); setV(cx + 1, 1, cz - 1, 11);
+                setV(cx - 1, 1, cz + 1, 11); setV(cx + 1, 1, cz + 1, 11);
+                fillBox(cx - 1, 2, cz - 2, cx + 1, 2, cz + 2, colorId);
+                fillBox(cx - 1, 3, cz - 1, cx + 1, 3, cz + 1, 7); // Windows
+                setV(cx, 4, cz, colorId); // Roof
+                setV(cx - 1, 2, cz - 2, 13); setV(cx + 1, 2, cz - 2, 13); // Headlights
+                setV(cx - 1, 2, cz + 2, 10); setV(cx + 1, 2, cz + 2, 10); // Taillights
+            } else {
+                setV(cx - 1, 1, cz - 1, 11); setV(cx - 1, 1, cz + 1, 11);
+                setV(cx + 1, 1, cz - 1, 11); setV(cx + 1, 1, cz + 1, 11);
+                fillBox(cx - 2, 2, cz - 1, cx + 2, 2, cz + 1, colorId);
+                fillBox(cx - 1, 3, cz - 1, cx + 1, 3, cz + 1, 7);
+                setV(cx, 4, cz, colorId);
+                setV(cx + 2, 2, cz - 1, 13); setV(cx + 2, 2, cz + 1, 13);
+                setV(cx - 2, 2, cz - 1, 10); setV(cx - 2, 2, cz + 1, 10);
+            }
+        }
+
+        function buildTownhouse(x1, z1, x2, z2, floors = 3) {
+            const h = floors * 3;
+            for (let y = 2; y <= 2 + h; y++) {
+                for (let x = x1; x <= x2; x++) {
+                    for (let z = z1; z <= z2; z++) {
+                        const isWall = (x === x1 || x === x2 || z === z1 || z === z2);
+                        const isFloor = ((y - 2) % 3 === 0);
+                        if (isFloor) {
+                            setV(x, y, z, 5); // Wood floor
+                        } else if (isWall) {
+                            if ((y % 3 === 0) && (x % 3 === 0 || z % 3 === 0)) {
+                                setV(x, y, z, 7); // Sash window
+                            } else {
+                                setV(x, y, z, 10); // Red brick
+                            }
+                        }
+                    }
+                }
+            }
+            setV(Math.floor((x1 + x2) / 2), 2, z1, 14); // Front door
+            setV(Math.floor((x1 + x2) / 2), 3, z1, 0);  // Clearance
+            for (let f = 1; f <= floors; f++) {
+                setV(Math.floor((x1 + x2) / 2), 2 + f * 3 - 1, Math.floor((z1 + z2) / 2), 13);
+            }
+            const roofBaseY = 3 + h;
+            for (let r = 0; r <= 2; r++) {
+                const rx1 = x1 + r, rx2 = x2 - r;
+                const rz1 = z1 + r, rz2 = z2 - r;
+                if (rx1 <= rx2 && rz1 <= rz2) {
+                    fillBox(rx1, roofBaseY + r, rz1, rx2, roofBaseY + r, rz2, 15); // Terracotta roof
+                }
+            }
+            fillBox(x2 - 1, roofBaseY, z2 - 1, x2 - 1, roofBaseY + 4, z2 - 1, 10); // Chimney
+        }
+
         if (worldType === 'city') {
             // ==========================================
-            // PRE-BUILT METROPOLIS CITY & CREATIONS
+            // PRE-BUILT METROPOLIS CITY (MASSIVE 96x96 SKYLINE)
             // ==========================================
-            document.getElementById('val-world').innerText = 'Metropolis Voxel City (Skyscrapers & Houses)';
-            document.getElementById('val-biome').innerText = 'Downtown Urban District';
+            document.getElementById('val-world').innerText = 'Metropolis Voxel City (Massive 96x96 Skyline)';
+            document.getElementById('val-biome').innerText = 'Downtown Metropolis & River Thames Embankment';
 
-            // 1. Bedrock & Foundation (y = 0)
-            for (let x = 0; x < WORLD_W; x++) {
-                for (let z = 0; z < WORLD_D; z++) {
-                    voxels[vIndex(x, 0, z)] = 4; // Bedrock Cobblestone
-                    voxels[vIndex(x, 1, z)] = 1; // Default Ground Grass
+            // 1. Bedrock across full 96x96 world (y = 0)
+            fillBox(0, 0, 0, WORLD_W - 1, 0, WORLD_D - 1, 4);
+
+            // Ground Grass north of river (z < 76)
+            fillBox(0, 1, 0, WORLD_W - 1, 1, 75, 1);
+
+            // River Thames Basin (z: 78..95)
+            fillBox(0, 1, 78, WORLD_W - 1, 1, WORLD_D - 1, 7); // River water
+
+            // River Thames Embankment Wall & Promenade (z = 74..77)
+            fillBox(0, 1, 76, WORLD_W - 1, 1, 77, 4); // Stone wall
+            fillBox(0, 2, 76, WORLD_W - 1, 2, 76, 4); // Balustrade railing
+            fillBox(0, 1, 74, WORLD_W - 1, 1, 75, 3); // Riverside walking promenade
+            for (let x = 4; x < WORLD_W; x += 8) {
+                buildStreetLamp(x, 75);
+            }
+
+            // 2. City Road Network (6 Multi-Lane Avenues creating 9 distinct sectors)
+            function buildAvenueNS(xStart) {
+                fillBox(xStart - 1, 1, 0, xStart - 1, 1, 73, 3); // West Sidewalk
+                fillBox(xStart, 1, 0, xStart + 4, 1, 73, 11);     // 5-lane Asphalt
+                fillBox(xStart + 5, 1, 0, xStart + 5, 1, 73, 3); // East Sidewalk
+                for (let z = 0; z <= 73; z++) {
+                    if (z % 3 !== 0) setV(xStart + 2, 1, z, 12); // Dashed center stripe
+                }
+                for (let z = 4; z <= 70; z += 8) {
+                    buildStreetLamp(xStart - 1, z);
+                    buildStreetLamp(xStart + 5, z);
                 }
             }
 
-            // 2. City Road Network & Sidewalks (y = 1)
-            // North-South Main Boulevard at x = 18..21
-            for (let z = 0; z < WORLD_D; z++) {
-                voxels[vIndex(18, 1, z)] = 3; // West Sidewalk
-                voxels[vIndex(19, 1, z)] = 11; // Asphalt
-                voxels[vIndex(20, 1, z)] = (z % 3 === 0) ? 12 : 11; // Center lane marking
-                voxels[vIndex(21, 1, z)] = 11; // Asphalt
-                voxels[vIndex(22, 1, z)] = 3; // East Sidewalk
-            }
-
-            // East-West Cross Boulevard at z = 18..21
-            for (let x = 0; x < WORLD_W; x++) {
-                voxels[vIndex(x, 1, 18)] = 3; // North Sidewalk
-                voxels[vIndex(x, 1, 19)] = 11; // Asphalt
-                voxels[vIndex(x, 1, 20)] = (x % 3 === 0) ? 12 : 11; // Center lane marking
-                voxels[vIndex(x, 1, 21)] = 11; // Asphalt
-                voxels[vIndex(x, 1, 22)] = 3; // South Sidewalk
-            }
-
-            // Street Lamps with Glow Lamps (13) at corners
-            function buildStreetLamp(lx, lz) {
-                voxels[vIndex(lx, 1, lz)] = 4; // Base
-                voxels[vIndex(lx, 2, lz)] = 3; // Pole
-                voxels[vIndex(lx, 3, lz)] = 3; // Pole
-                voxels[vIndex(lx, 4, lz)] = 13; // Glow Lamp!
-            }
-            buildStreetLamp(17, 17);
-            buildStreetLamp(23, 17);
-            buildStreetLamp(17, 23);
-            buildStreetLamp(23, 23);
-            buildStreetLamp(17, 6);
-            buildStreetLamp(23, 6);
-            buildStreetLamp(17, 34);
-            buildStreetLamp(23, 34);
-
-            // ==========================================
-            // DISTRICT 1: MODERN GLASS SKYSCRAPER (x: 4..16, z: 4..16)
-            // Height: 18 floors high!
-            // ==========================================
-            // Concrete plaza base
-            for (let px = 4; px <= 16; px++) {
-                for (let pz = 4; pz <= 16; pz++) {
-                    voxels[vIndex(px, 1, pz)] = 3; // Smooth concrete
+            function buildAvenueEW(zStart) {
+                fillBox(0, 1, zStart - 1, WORLD_W - 1, 1, zStart - 1, 3); // North Sidewalk
+                fillBox(0, 1, zStart, WORLD_W - 1, 1, zStart + 4, 11);     // Asphalt
+                fillBox(0, 1, zStart + 5, WORLD_W - 1, 1, zStart + 5, 3); // South Sidewalk
+                for (let x = 0; x < WORLD_W; x++) {
+                    if (x % 3 !== 0) setV(x, 1, zStart + 2, 12); // Center line
                 }
             }
-            // Tower footprint: x = 6..14, z = 6..14
-            for (let y = 2; y <= 18; y++) {
-                const isFloor = (y === 2 || y === 6 || y === 10 || y === 14 || y === 18);
-                for (let x = 6; x <= 14; x++) {
-                    for (let z = 6; z <= 14; z++) {
-                        // Pillars at corners
-                        const isCorner = (x === 6 || x === 14) && (z === 6 || z === 14);
+
+            buildAvenueNS(20); // 1st Avenue (West)
+            buildAvenueNS(46); // Grand Central Parkway
+            buildAvenueNS(72); // 3rd Avenue (East)
+
+            buildAvenueEW(18); // North Crossway
+            buildAvenueEW(44); // Broadway / Central Cross Boulevard
+            buildAvenueEW(68); // South Riverside Parkway
+
+            // Zebra Crossings & Traffic Lights at all 9 intersections
+            const avenueXs = [20, 46, 72];
+            const avenueZs = [18, 44, 68];
+            for (let ax of avenueXs) {
+                for (let az of avenueZs) {
+                    for (let c = 0; c <= 4; c++) {
+                        setV(ax + c, 1, az - 1, 12);
+                        setV(ax + c, 1, az + 5, 12);
+                        setV(ax - 1, 1, az + c, 12);
+                        setV(ax + 5, 1, az + c, 12);
+                    }
+                    buildTrafficSignal(ax - 1, az - 1);
+                    buildTrafficSignal(ax + 5, az - 1);
+                    buildTrafficSignal(ax - 1, az + 5);
+                    buildTrafficSignal(ax + 5, az + 5);
+                }
+            }
+
+            // ==========================================
+            // DISTRICT 1: DOWNTOWN FINANCIAL CORE
+            // ==========================================
+            // Building 1A: The Apex Skyscraper (x: 6..18, z: 6..17) - 38 Floors High!
+            fillBox(5, 1, 5, 19, 1, 18, 3); // Plaza base
+            for (let y = 2; y <= 36; y++) {
+                const isFloor = (y === 2 || y % 4 === 0);
+                const step = y > 30 ? 2 : (y > 22 ? 1 : 0);
+                const minX = 6 + step, maxX = 18 - step;
+                const minZ = 6 + step, maxZ = 17 - step;
+                for (let x = minX; x <= maxX; x++) {
+                    for (let z = minZ; z <= maxZ; z++) {
+                        const isOuter = (x === minX || x === maxX || z === minZ || z === maxZ);
+                        const isCorner = (x === minX || x === maxX) && (z === minZ || z === maxZ);
                         if (isFloor) {
-                            voxels[vIndex(x, y, z)] = 3; // Concrete floor slab
-                            if (x === 10 && z === 10 && y > 2) voxels[vIndex(x, y - 1, z)] = 13; // Overhead ceiling light
+                            setV(x, y, z, 3);
+                            if (x === 12 && z === 11 && y > 2) setV(x, y - 1, z, 13);
                         } else if (isCorner) {
-                            voxels[vIndex(x, y, z)] = 3; // Structural column
-                        } else if (x === 6 || x === 14 || z === 6 || z === 14) {
-                            // Glass facade
-                            if (y === 2 && z === 14 && (x === 9 || x === 10)) {
-                                voxels[vIndex(x, y, z)] = 14; // Entrance door
+                            setV(x, y, z, 3); // Concrete corner structural column
+                        } else if (isOuter) {
+                            setV(x, y, z, 7); // Blue glass curtain wall
+                        }
+                    }
+                }
+            }
+            setV(12, 2, 18, 14); setV(12, 3, 18, 0); // Double-height entrance
+            fillBox(12, 37, 11, 12, 39, 11, 4); // Communications Spire
+            setV(12, 40, 11, 13); // Red/Gold Beacon Light at top of city!
+
+            // Building 1B: Metropolitan Banking Tower (x: 27..43, z: 6..17) - 31 Floors High!
+            fillBox(26, 1, 5, 44, 1, 18, 3);
+            for (let y = 2; y <= 30; y++) {
+                const isFloor = (y === 2 || y % 4 === 0);
+                for (let x = 27; x <= 43; x++) {
+                    for (let z = 6; z <= 17; z++) {
+                        const isOuter = (x === 27 || x === 43 || z === 6 || z === 17);
+                        if (isFloor) {
+                            setV(x, y, z, 3);
+                        } else if (isOuter) {
+                            setV(x, y, z, ((x + z) % 2 === 0) ? 3 : 7); // Stone & glass grid
+                        }
+                    }
+                }
+            }
+            // Grand Executive Helipad on Tower 1B Roof (y = 31)
+            fillBox(31, 31, 8, 39, 31, 15, 3);
+            setV(33, 31, 10, 8); setV(33, 31, 11, 8); setV(33, 31, 12, 8); setV(33, 31, 13, 8);
+            setV(37, 31, 10, 8); setV(37, 31, 11, 8); setV(37, 31, 12, 8); setV(37, 31, 13, 8);
+            setV(34, 31, 11, 8); setV(35, 31, 11, 8); setV(36, 31, 11, 8);
+            setV(31, 32, 8, 13); setV(39, 32, 8, 13); setV(31, 32, 15, 13); setV(39, 32, 15, 13);
+
+            // Building 1C: Tech Plaza Center (x: 6..18, z: 24..42) - 27 Floors High!
+            for (let y = 2; y <= 26; y++) {
+                const isFloor = (y === 2 || y % 4 === 0);
+                for (let x = 6; x <= 18; x++) {
+                    for (let z = 24; z <= 42; z++) {
+                        const isOuter = (x === 6 || x === 18 || z === 24 || z === 42);
+                        if (isFloor) {
+                            setV(x, y, z, 3);
+                        } else if (isOuter) {
+                            setV(x, y, z, (y % 2 === 0) ? 20 : 7); // Modern steel & glass
+                        }
+                    }
+                }
+            }
+            // Solar PV Array on Tech Plaza Roof
+            for (let sx = 8; sx <= 16; sx += 2) {
+                for (let sz = 26; sz <= 40; sz += 3) {
+                    setV(sx, 27, sz, 22); setV(sx, 27, sz + 1, 22);
+                }
+            }
+
+            // Building 1D: International Commercial Tower (x: 27..43, z: 24..42) - 25 Floors High!
+            for (let y = 2; y <= 24; y++) {
+                const isFloor = (y === 2 || y % 4 === 0);
+                for (let x = 27; x <= 43; x++) {
+                    for (let z = 24; z <= 42; z++) {
+                        const isOuter = (x === 27 || x === 43 || z === 24 || z === 42);
+                        if (isFloor) {
+                            setV(x, y, z, 3);
+                        } else if (isOuter) {
+                            setV(x, y, z, (y % 3 === 0) ? 4 : 7);
+                        }
+                    }
+                }
+            }
+
+            // High-Altitude Glass Skybridge connecting 1C and 1D over 1st Avenue (Floor 10, y: 12..14, x: 18..27, z: 32..35)
+            for (let bx = 18; bx <= 27; bx++) {
+                for (let bz = 32; bz <= 35; bz++) {
+                    setV(bx, 12, bz, 3);
+                    setV(bx, 15, bz, 3);
+                    setV(bx, 13, 32, 7); setV(bx, 14, 32, 7);
+                    setV(bx, 13, 35, 7); setV(bx, 14, 35, 7);
+                }
+                setV(bx, 14, 33, 13); // Overhead skybridge light
+            }
+
+            // ==========================================
+            // DISTRICT 2: CENTRAL PARK & CIVIC PLAZA
+            // ==========================================
+            // City Hall & Civic Palace (x: 53..69, z: 6..16)
+            fillBox(53, 1, 5, 69, 1, 17, 3);
+            fillBox(57, 2, 17, 65, 2, 17, 3); // Steps
+            fillBox(58, 3, 17, 64, 3, 17, 3);
+            for (let y = 2; y <= 10; y++) {
+                for (let x = 54; x <= 68; x++) {
+                    for (let z = 6; z <= 16; z++) {
+                        const isOuter = (x === 54 || x === 68 || z === 6 || z === 16);
+                        if (y === 2) setV(x, 1, z, 5);
+                        if (y === 6 || y === 10) setV(x, y, z, 3);
+                        if (isOuter) {
+                            if (z === 16 && (x === 56 || x === 58 || x === 60 || x === 62 || x === 64 || x === 66)) {
+                                setV(x, y, z, 3); // Colonnade columns
+                            } else if (y === 4 && (x % 3 === 0)) {
+                                setV(x, y, z, 7); // Windows
                             } else {
-                                voxels[vIndex(x, y, z)] = 7; // Blue Glass Window!
+                                setV(x, y, z, 10);
                             }
                         }
                     }
                 }
             }
-            // Rooftop terrace & antenna
-            for (let ax = 8; ax <= 12; ax++) {
-                for (let az = 8; az <= 12; az++) {
-                    voxels[vIndex(ax, 19, az)] = 3;
-                }
-            }
-            voxels[vIndex(10, 20, 10)] = 4;
-            voxels[vIndex(10, 21, 10)] = 4;
-            voxels[vIndex(10, 22, 10)] = 13; // Rooftop beacon
+            // Civic Clock Tower rising to y = 22 at (x: 59..63, z: 9..13)
+            fillBox(59, 11, 9, 63, 21, 13, 3);
+            setV(61, 19, 8, 13); setV(61, 19, 14, 13);
+            setV(58, 19, 11, 13); setV(64, 19, 11, 13);
+            fillBox(60, 22, 10, 62, 23, 12, 15);
+            setV(61, 24, 11, 8); // Golden finial
 
-            // ==========================================
-            // DISTRICT 2: TWO-STORY RED BRICK FAMILY HOUSE (x: 25..34, z: 5..14)
-            // Complete with Doors, Windows, Roof & Garden
-            // ==========================================
-            // Brick House Walls (y = 2..7)
-            for (let y = 2; y <= 7; y++) {
-                for (let x = 26; x <= 33; x++) {
-                    for (let z = 6; z <= 13; z++) {
-                        const isWall = (x === 26 || x === 33 || z === 6 || z === 13);
-                        if (y === 2) {
-                            voxels[vIndex(x, 1, z)] = 5; // Wooden floor interior
-                        }
-                        if (y === 5) {
-                            voxels[vIndex(x, 5, z)] = 5; // Second floor ceiling/wood
-                        }
-                        if (isWall) {
-                            // Windows on 1st & 2nd floor
-                            if ((y === 3 || y === 6) && (z === 8 || z === 11 || x === 29 || x === 30)) {
-                                voxels[vIndex(x, y, z)] = 7; // Clear Glass Window
-                            } else if (y === 2 && x === 26 && z === 9) {
-                                voxels[vIndex(x, y, z)] = 14; // Front Door!
-                            } else if (y === 3 && x === 26 && z === 9) {
-                                voxels[vIndex(x, y, z)] = 0; // Doorway clearance
-                            } else {
-                                voxels[vIndex(x, y, z)] = 10; // Red Bricks!
-                            }
-                        }
-                    }
-                }
+            // Grand Central Civic Plaza & Park (x: 52..70, z: 24..42)
+            fillBox(52, 1, 24, 70, 1, 42, 1);
+            for (let i = 0; i <= 18; i++) {
+                setV(52 + i, 1, 24 + i, 4);
+                setV(70 - i, 1, 24 + i, 4);
+                setV(61, 1, 24 + i, 4);
+                setV(52 + i, 1, 33, 4);
             }
-            // Interior Lights
-            voxels[vIndex(29, 4, 9)] = 13; // 1st floor chandelier
-            voxels[vIndex(29, 7, 9)] = 13; // 2nd floor chandelier
-
-            // Pitched Terracotta Roof (y = 8..11)
-            for (let r = 0; r <= 3; r++) {
-                const ry = 8 + r;
-                for (let z = 5; z <= 14; z++) {
-                    voxels[vIndex(25 + r, ry, z)] = 15; // Left roof slope
-                    voxels[vIndex(34 - r, ry, z)] = 15; // Right roof slope
-                }
-            }
-            // Front Garden Hedge (6) and Porch
-            for (let gz = 4; gz <= 15; gz++) {
-                voxels[vIndex(24, 2, gz)] = (gz === 9) ? 0 : 6; // Hedge with gate
-            }
-            voxels[vIndex(25, 2, 8)] = 5; // Porch pillar
-            voxels[vIndex(25, 3, 8)] = 5;
-            voxels[vIndex(25, 2, 10)] = 5;
-            voxels[vIndex(25, 3, 10)] = 5;
-            voxels[vIndex(25, 4, 8)] = 15; // Porch awning
-            voxels[vIndex(25, 4, 9)] = 15;
-            voxels[vIndex(25, 4, 10)] = 15;
-
-            // ==========================================
-            // DISTRICT 3: MODERN WOOD & STONE VILLA (x: 26..34, z: 25..34)
-            // ==========================================
-            for (let y = 2; y <= 5; y++) {
-                for (let x = 27; x <= 34; x++) {
-                    for (let z = 26; z <= 33; z++) {
-                        const isWall = (x === 27 || x === 34 || z === 26 || z === 33);
-                        if (isWall) {
-                            if (y === 3 && (x === 30 || x === 31 || z === 29 || z === 30)) {
-                                voxels[vIndex(x, y, z)] = 7; // Panoramic Glass
-                            } else if (y === 2 && x === 27 && z === 29) {
-                                voxels[vIndex(x, y, z)] = 14; // Entrance Door
-                            } else {
-                                voxels[vIndex(x, y, z)] = 5; // Oak Wood Planks
-                            }
-                        }
-                        if (y === 5) {
-                            voxels[vIndex(x, 5, z)] = 3; // Rooftop terrace
-                        }
-                    }
-                }
-            }
-            // Terrace Cobblestone railing
-            for (let x = 27; x <= 34; x++) {
-                voxels[vIndex(x, 6, 26)] = 4;
-                voxels[vIndex(x, 6, 33)] = 4;
-            }
-            for (let z = 26; z <= 33; z++) {
-                voxels[vIndex(27, 6, z)] = 4;
-                voxels[vIndex(34, 6, z)] = 4;
-            }
-            voxels[vIndex(30, 4, 30)] = 13; // Interior lamp
-
-            // ==========================================
-            // DISTRICT 4: CITY PARK & WATER FOUNTAIN (x: 4..16, z: 25..36)
-            // ==========================================
-            // Footpaths (Cobblestone 4)
-            for (let px = 4; px <= 16; px++) voxels[vIndex(px, 1, 30)] = 4;
-            for (let pz = 25; pz <= 36; pz++) voxels[vIndex(10, 1, pz)] = 4;
-
-            // Central Water Fountain (5x5 stone basin) at x = 8..12, z = 28..32
-            for (let fx = 8; fx <= 12; fx++) {
-                for (let fz = 28; fz <= 32; fz++) {
-                    const isBasinRim = (fx === 8 || fx === 12 || fz === 28 || fz === 32);
-                    if (isBasinRim) {
-                        voxels[vIndex(fx, 2, fz)] = 3; // Stone rim
+            // Monumental 3-Tiered Water Fountain (Center: 61, 33)
+            fillBox(56, 1, 28, 66, 1, 38, 3);
+            for (let fx = 56; fx <= 66; fx++) {
+                for (let fz = 28; fz <= 38; fz++) {
+                    const isRim = (fx === 56 || fx === 66 || fz === 28 || fz === 38);
+                    if (isRim) {
+                        setV(fx, 2, fz, 3);
                     } else {
-                        voxels[vIndex(fx, 2, fz)] = 7; // Water pool (Glass proxy)
+                        setV(fx, 2, fz, 7);
                     }
                 }
             }
-            // Fountain Center Pillar & Water Spout
-            voxels[vIndex(10, 2, 30)] = 3;
-            voxels[vIndex(10, 3, 30)] = 3;
-            voxels[vIndex(10, 4, 30)] = 13; // Glowing water centerpiece!
+            fillBox(58, 3, 30, 64, 3, 36, 3);
+            for (let fx = 59; fx <= 63; fx++) {
+                for (let fz = 31; fz <= 35; fz++) setV(fx, 3, fz, 7);
+            }
+            fillBox(61, 2, 33, 61, 5, 33, 3);
+            setV(61, 6, 33, 13); // Glowing water spout!
 
-            // Park Oak Trees
-            function buildTree(tx, tz) {
-                for (let ty = 2; ty <= 5; ty++) voxels[vIndex(tx, ty, tz)] = 5; // Trunk
-                for (let lx = -1; lx <= 1; lx++) {
-                    for (let lz = -1; lz <= 1; lz++) {
-                        for (let ly = 4; ly <= 6; ly++) {
-                            if (lx === 0 && lz === 0 && ly < 6) continue;
-                            const idx = vIndex(tx + lx, ly, tz + lz);
-                            if (idx >= 0) voxels[idx] = 6; // Leaves
+            // Mature Park Oak & Birch Trees
+            buildTree(54, 26, 4);
+            buildTree(68, 26, 5);
+            buildTree(54, 40, 5);
+            buildTree(68, 40, 4);
+            buildTree(55, 33, 4);
+            buildTree(67, 33, 4);
+
+            // ==========================================
+            // DISTRICT 3: HISTORIC VICTORIAN TOWNHOUSES & HOTEL
+            // ==========================================
+            buildTownhouse(78, 6, 84, 16, 3);
+            buildTownhouse(86, 6, 92, 16, 3);
+            fillBox(78, 1, 17, 93, 1, 20, 1);
+            for (let gx = 78; gx <= 93; gx++) setV(gx, 2, 21, 6);
+
+            // French Café & Bakery
+            buildTownhouse(78, 24, 84, 30, 2);
+            fillBox(86, 1, 24, 92, 1, 30, 5);
+            hollowBox(86, 2, 24, 92, 5, 30, 10);
+            fillBox(86, 2, 24, 92, 3, 24, 7);
+            fillBox(86, 4, 23, 92, 4, 24, 15);
+            setV(89, 2, 24, 14);
+            setV(89, 4, 27, 13);
+
+            // Grand Metropolitan Hotel (x: 78..93, z: 32..42) - 8 Stories!
+            fillBox(78, 1, 32, 93, 1, 42, 3);
+            for (let y = 2; y <= 16; y++) {
+                const isFloor = (y === 2 || y % 2 === 0);
+                for (let x = 78; x <= 93; x++) {
+                    for (let z = 32; z <= 42; z++) {
+                        const isOuter = (x === 78 || x === 93 || z === 32 || z === 42);
+                        if (isFloor) {
+                            setV(x, y, z, 3);
+                        } else if (isOuter) {
+                            if (z === 32 && (x % 3 === 0)) {
+                                setV(x, y, z, 7);
+                            } else {
+                                setV(x, y, z, 10);
+                            }
                         }
                     }
                 }
             }
-            buildTree(6, 26);
-            buildTree(14, 34);
+            // Rooftop Swimming Pool (y = 17)
+            fillBox(80, 17, 34, 91, 17, 40, 3);
+            fillBox(82, 17, 35, 89, 17, 39, 7);
+            setV(80, 18, 34, 13); setV(91, 18, 34, 13);
 
-            // Spawn Player at the Boulevard Crosswalk looking at the City
-            player.x = 20.5;
-            player.y = 2.0;
-            player.z = 20.5;
+            // ==========================================
+            // DISTRICT 4: ELEVATED MONORAIL & HIGH-SPEED TRAIN
+            // ==========================================
+            fillBox(2, 8, 50, 93, 8, 51, 3);
+            for (let x = 2; x <= 93; x++) {
+                setV(x, 9, 50, 20); setV(x, 9, 51, 20);
+            }
+            for (let px = 6; px <= 90; px += 8) {
+                fillBox(px, 1, 50, px, 7, 51, 3);
+                setV(px, 7, 49, 3); setV(px, 7, 52, 3);
+            }
+            // Grand Central Monorail Station (x: 43..53, z: 48..53, y: 8..12)
+            fillBox(43, 8, 48, 53, 8, 53, 3);
+            for (let sx = 43; sx <= 53; sx++) {
+                setV(sx, 12, 49, 7); setV(sx, 13, 50, 7); setV(sx, 13, 51, 7); setV(sx, 12, 52, 7);
+                setV(sx, 11, 48, 13);
+            }
+            for (let st = 0; st <= 6; st++) {
+                fillBox(42 - st, 8 - st, 48, 42 - st, 8 - st, 49, 3);
+                fillBox(54 + st, 8 - st, 48, 54 + st, 8 - st, 49, 3);
+            }
+            // Futuristic 3-Car Passenger Monorail Train (x: 21..38, y: 9..11, z: 50..51)
+            fillBox(33, 9, 50, 38, 11, 51, 20);
+            setV(38, 10, 50, 7); setV(38, 10, 51, 7);
+            setV(39, 9, 50, 13); setV(39, 9, 51, 13);
+            fillBox(27, 9, 50, 32, 11, 51, 20);
+            for (let cx = 28; cx <= 31; cx++) { setV(cx, 10, 50, 7); setV(cx, 10, 51, 7); }
+            fillBox(21, 9, 50, 26, 11, 51, 20);
+            for (let cx = 22; cx <= 25; cx++) { setV(cx, 10, 50, 7); setV(cx, 10, 51, 7); }
+            setV(20, 9, 50, 10); setV(20, 9, 51, 10);
+
+            // ==========================================
+            // DISTRICT 5: GRAND SUSPENSION BRIDGE OVER RIVER THAMES
+            // ==========================================
+            fillBox(45, 3, 74, 51, 3, 95, 3);
+            fillBox(46, 3, 74, 50, 3, 95, 11);
+            for (let bz = 74; bz <= 95; bz++) {
+                if (bz % 3 !== 0) setV(48, 3, bz, 12);
+                setV(45, 4, bz, 4); setV(51, 4, bz, 4);
+                if (bz % 4 === 0) { setV(45, 5, bz, 13); setV(51, 5, bz, 13); }
+            }
+            function buildBridgeTower(tz) {
+                fillBox(44, 1, tz - 1, 46, 2, tz + 1, 3);
+                fillBox(50, 1, tz - 1, 52, 2, tz + 1, 3);
+                fillBox(44, 3, tz - 1, 46, 22, tz + 1, 3);
+                fillBox(50, 3, tz - 1, 52, 22, tz + 1, 3);
+                fillBox(44, 14, tz, 52, 15, tz, 3);
+                fillBox(44, 21, tz, 52, 22, tz, 3);
+                setV(45, 23, tz, 8); setV(51, 23, tz, 8);
+                setV(45, 24, tz, 13); setV(51, 24, tz, 13);
+            }
+            buildBridgeTower(80);
+            buildBridgeTower(90);
+
+            for (let cz = 74; cz <= 95; cz++) {
+                const distToT1 = Math.abs(cz - 80);
+                const distToT2 = Math.abs(cz - 90);
+                const minDist = Math.min(distToT1, distToT2);
+                const cableY = Math.min(22, Math.floor(4 + (1 - minDist / 10.0) * 17));
+                setV(45, cableY, cz, 20);
+                setV(51, cableY, cz, 20);
+                if (cz % 2 === 0) {
+                    fillBox(45, 4, cz, 45, cableY, cz, 20);
+                    fillBox(51, 4, cz, 51, cableY, cz, 20);
+                }
+            }
+
+            // Stone Rail Bridge across river (x: 72..76, z: 74..95)
+            fillBox(72, 8, 74, 76, 8, 95, 3);
+            for (let rz = 74; rz <= 95; rz++) { setV(73, 9, rz, 20); setV(75, 9, rz, 20); }
+            for (let ay = 1; ay <= 7; ay++) { setV(74, ay, 82, 4); setV(74, ay, 88, 4); }
+
+            // River Freight Barge & Passenger Ferry
+            fillBox(12, 1, 84, 28, 1, 88, 4);
+            fillBox(12, 2, 84, 28, 2, 84, 4); fillBox(12, 2, 88, 28, 2, 88, 4);
+            fillBox(14, 2, 85, 17, 3, 87, 10);
+            fillBox(19, 2, 85, 22, 3, 87, 8);
+            fillBox(24, 2, 85, 27, 3, 87, 20);
+
+            fillBox(58, 1, 83, 70, 2, 87, 3);
+            fillBox(60, 3, 84, 68, 3, 86, 7);
+            fillBox(60, 4, 84, 68, 4, 86, 3);
+            setV(58, 3, 85, 13);
+
+            // ==========================================
+            // DISTRICT 6: COMMERCIAL GALLERIA & VEHICLES
+            // ==========================================
+            fillBox(6, 1, 54, 18, 1, 66, 3);
+            hollowBox(6, 2, 54, 18, 7, 66, 3);
+            fillBox(8, 7, 56, 16, 7, 64, 7); // Atrium skylight
+            setV(12, 2, 54, 14);
+
+            fillBox(26, 1, 54, 44, 1, 66, 3);
+            hollowBox(26, 2, 54, 44, 6, 66, 4);
+            for (let wx = 30; wx <= 40; wx += 4) { setV(wx, 2, 54, 14); setV(wx, 3, 54, 0); }
+            fillBox(34, 1, 68, 36, 10, 70, 4);
+            fillBox(30, 10, 69, 44, 10, 69, 20); // Harbor crane
+
+            // Vehicles on the Avenues
+            buildCar(22, 10, true, 8);   // Yellow Cab
+            buildCar(22, 36, true, 10);  // Red Sports Car
+            buildCar(22, 60, true, 20);  // Silver SUV
+            buildCar(48, 12, true, 8);   // Yellow Cab
+            buildCar(48, 34, true, 10);  // Red Car
+            buildCar(48, 62, true, 23);  // Delivery Van
+            buildCar(74, 12, true, 8);   // Yellow Cab
+            buildCar(74, 38, true, 22);  // Blue Bus
+            buildCar(36, 20, false, 8);  // Yellow Cab
+            buildCar(60, 46, false, 10); // Red Car
+
+            // Player Spawn overlooking Grand Central Parkway & Skyline
+            player.x = 48.5;
+            player.y = 4.0;
+            player.z = 28.0;
             player.pitch = -0.05;
-            player.yaw = Math.PI * 0.75;
+            player.yaw = 0.0;
 
-            selectHotbarSlot(10); // Select Red Bricks for house building!
+            selectHotbarSlot(10);
             document.getElementById('val-gravity').innerText = '1.00g (9.81 m/s²)';
         } else if (worldType === 'london_city') {
             // ==========================================
-            // DOWNLOADED MINECRAFT JAVA CITY: CITY OF LONDON & ST PAUL'S
+            // DOWNLOADED MINECRAFT JAVA CITY: CITY OF LONDON & ST PAUL'S (96x96)
             // ==========================================
             document.getElementById('val-world').innerText = "City of London (Minecraft Java World: St Paul's)";
             document.getElementById('val-biome').innerText = "City of London, Fleet St & Thames Embankment";
             document.getElementById('val-gravity').innerText = "1.00g (9.81 m/s²)";
 
-            // 1. Bedrock & Base Ground
-            for (let x = 0; x < WORLD_W; x++) {
-                for (let z = 0; z < WORLD_D; z++) {
-                    voxels[vIndex(x, 0, z)] = 4; // Cobblestone base
-                    voxels[vIndex(x, 1, z)] = (z >= 32) ? 7 : 3; // Ground stone or River Thames water
+            // 1. Bedrock across full world
+            fillBox(0, 0, 0, WORLD_W - 1, 0, WORLD_D - 1, 4);
+
+            // Ground stone north of river
+            fillBox(0, 1, 0, WORLD_W - 1, 1, 75, 3);
+
+            // River Thames Basin (z: 78..95)
+            fillBox(0, 1, 78, WORLD_W - 1, 1, WORLD_D - 1, 7);
+
+            // Victoria Embankment Wall & Railing
+            fillBox(0, 1, 76, WORLD_W - 1, 1, 77, 4);
+            fillBox(0, 2, 76, WORLD_W - 1, 2, 76, 4);
+            for (let x = 4; x < WORLD_W; x += 8) buildStreetLamp(x, 75);
+
+            // Blackfriars Bridge (x: 45..51, z: 74..95)
+            fillBox(45, 3, 74, 51, 3, 95, 3);
+            fillBox(46, 3, 74, 50, 3, 95, 11);
+            for (let z = 74; z <= 95; z++) {
+                if (z % 3 !== 0) setV(48, 3, z, 12);
+                setV(45, 4, z, 4); setV(51, 4, z, 4);
+            }
+            fillBox(46, 1, 82, 50, 2, 84, 3);
+            fillBox(46, 1, 89, 50, 2, 91, 3);
+
+            // London Bridge (x: 72..76, z: 74..95)
+            fillBox(72, 3, 74, 76, 3, 95, 3);
+            fillBox(73, 3, 74, 75, 3, 95, 11);
+
+            // London Roadways: Fleet Street & Ludgate Hill
+            function buildLondonAvenue(xStart) {
+                fillBox(xStart - 1, 1, 0, xStart - 1, 1, 74, 3);
+                fillBox(xStart, 1, 0, xStart + 4, 1, 74, 11);
+                fillBox(xStart + 5, 1, 0, xStart + 5, 1, 74, 3);
+                for (let z = 0; z <= 74; z++) {
+                    if (z % 3 !== 0) setV(xStart + 2, 1, z, 12);
+                }
+                for (let z = 4; z <= 70; z += 8) {
+                    buildStreetLamp(xStart - 1, z);
+                    buildStreetLamp(xStart + 5, z);
                 }
             }
+            buildLondonAvenue(46);
+            buildLondonAvenue(72);
 
-            // 2. River Thames Embankment (z = 31..39)
+            fillBox(0, 1, 44, WORLD_W - 1, 1, 48, 11);
             for (let x = 0; x < WORLD_W; x++) {
-                voxels[vIndex(x, 1, 31)] = 4; // Embankment wall
-                voxels[vIndex(x, 2, 31)] = 4; // Embankment railing
-                for (let z = 32; z < WORLD_D; z++) {
-                    voxels[vIndex(x, 1, z)] = 7; // River Thames water
-                }
+                if (x % 3 !== 0) setV(x, 1, 46, 12);
+                setV(x, 1, 43, 3); setV(x, 1, 49, 3);
             }
 
-            // Blackfriars Bridge across River Thames (x = 18..21, z = 30..39)
-            for (let z = 30; z < WORLD_D; z++) {
-                voxels[vIndex(18, 3, z)] = 4; // West railing
-                voxels[vIndex(19, 2, z)] = 11; // Road surface
-                voxels[vIndex(20, 2, z)] = (z % 3 === 0) ? 12 : 11; // Markings
-                voxels[vIndex(21, 3, z)] = 4; // East railing
-            }
-            // Bridge support piers in river
-            for (let y = 1; y <= 2; y++) {
-                voxels[vIndex(19, y, 35)] = 3;
-                voxels[vIndex(20, y, 35)] = 3;
-            }
-
-            // 3. London City Roadways (Fleet Street & Ludgate Hill)
-            // North-South Avenue at x = 18..21 (z = 0..30)
-            for (let z = 0; z <= 30; z++) {
-                voxels[vIndex(17, 1, z)] = 3;  // West Sidewalk
-                voxels[vIndex(18, 1, z)] = 11; // Asphalt
-                voxels[vIndex(19, 1, z)] = 11; // Asphalt
-                voxels[vIndex(20, 1, z)] = (z % 3 === 0) ? 12 : 11; // Markings
-                voxels[vIndex(21, 1, z)] = 11; // Asphalt
-                voxels[vIndex(22, 1, z)] = 3;  // East Sidewalk
-            }
-            // East-West Cross Boulevard at z = 14..17
-            for (let x = 0; x < WORLD_W; x++) {
-                voxels[vIndex(x, 1, 13)] = 3;
-                voxels[vIndex(x, 1, 14)] = 11;
-                voxels[vIndex(x, 1, 15)] = (x % 3 === 0) ? 12 : 11;
-                voxels[vIndex(x, 1, 16)] = 11;
-                voxels[vIndex(x, 1, 17)] = 3;
-            }
-
-            // Victorian Streetlights
-            function buildLondonLight(lx, lz) {
-                voxels[vIndex(lx, 1, lz)] = 4;
-                voxels[vIndex(lx, 2, lz)] = 3;
-                voxels[vIndex(lx, 3, lz)] = 3;
-                voxels[vIndex(lx, 4, lz)] = 13;
-            }
-            buildLondonLight(16, 12);
-            buildLondonLight(23, 12);
-            buildLondonLight(16, 18);
-            buildLondonLight(23, 18);
-            buildLondonLight(16, 30);
-            buildLondonLight(23, 30);
-
-            // 4. St Paul's Cathedral (x: 5..15, z: 3..12)
-            for (let cx = 5; cx <= 15; cx++) {
-                for (let cz = 3; cz <= 12; cz++) {
-                    voxels[vIndex(cx, 1, cz)] = 3; // Stone floor
-                }
-            }
-            // Cathedral Nave Walls (y = 2..6)
-            for (let y = 2; y <= 6; y++) {
-                for (let cx = 6; cx <= 14; cx++) {
-                    for (let cz = 4; cz <= 11; cz++) {
-                        const isOuter = (cx === 6 || cx === 14 || cz === 4 || cz === 11);
+            // ==========================================
+            // MONUMENTAL ST PAUL'S CATHEDRAL (x: 10..42, z: 8..40)
+            // ==========================================
+            fillBox(9, 1, 7, 43, 1, 41, 3);
+            for (let y = 2; y <= 14; y++) {
+                for (let x = 14; x <= 38; x++) {
+                    for (let z = 20; z <= 28; z++) {
+                        const isOuter = (x === 14 || x === 38 || z === 20 || z === 28);
+                        if (y === 2) setV(x, 1, z, 3);
                         if (isOuter) {
-                            if ((y === 3 || y === 4) && (cx === 8 || cx === 10 || cx === 12)) {
-                                voxels[vIndex(cx, y, cz)] = 7; // Stained glass clerestory
+                            if ((y === 4 || y === 8 || y === 12) && (x % 3 === 0)) {
+                                setV(x, y, z, 7);
                             } else {
-                                voxels[vIndex(cx, y, cz)] = 3; // Portland limestone
+                                setV(x, y, z, 3);
                             }
                         }
                     }
                 }
             }
-            // West Bell Towers at (x=6, z=11) and (x=14, z=11) rising to y=10
-            for (let ty = 6; ty <= 10; ty++) {
-                voxels[vIndex(6, ty, 11)] = 3;
-                voxels[vIndex(14, ty, 11)] = 3;
-                if (ty === 10) {
-                    voxels[vIndex(6, ty, 11)] = 8;  // West Golden Bell
-                    voxels[vIndex(14, ty, 11)] = 8; // East Golden Bell
-                }
-            }
-
-            // Great Central Crossing & Iconic Hemispherical Dome (x: 8..12, z: 6..10, y: 7..15)
-            for (let dx = 8; dx <= 12; dx++) {
-                for (let dz = 6; dz <= 10; dz++) {
-                    const isDrum = (dx === 8 || dx === 12 || dz === 6 || dz === 10);
-                    if (isDrum) {
-                        voxels[vIndex(dx, 7, dz)] = 3;
-                        voxels[vIndex(dx, 8, dz)] = 7; // Glass windows of the dome drum
-                    }
-                }
-            }
-            for (let dx = 8; dx <= 12; dx++) {
-                for (let dz = 6; dz <= 10; dz++) {
-                    voxels[vIndex(dx, 9, dz)] = 3; // Lower dome
-                }
-            }
-            for (let dx = 9; dx <= 11; dx++) {
-                for (let dz = 7; dz <= 9; dz++) {
-                    voxels[vIndex(dx, 10, dz)] = 3; // Middle dome
-                    voxels[vIndex(dx, 11, dz)] = 3; // Upper dome
-                }
-            }
-            // Golden Cross Spire at top (y = 12..15)
-            voxels[vIndex(10, 12, 8)] = 8;
-            voxels[vIndex(10, 13, 8)] = 8;
-            voxels[vIndex(9, 13, 8)] = 8;
-            voxels[vIndex(11, 13, 8)] = 8;
-            voxels[vIndex(10, 14, 8)] = 8;
-            voxels[vIndex(10, 15, 8)] = 13; // St Paul's Golden Cross beacon!
-
-            // 5. Classic London Victorian Brick Offices (x: 25..36, z: 4..12)
-            for (let y = 2; y <= 6; y++) {
-                for (let bx = 25; bx <= 36; bx++) {
-                    for (let bz = 4; bz <= 12; bz++) {
-                        const isWall = (bx === 25 || bx === 36 || bz === 4 || bz === 12);
-                        if (isWall) {
-                            if ((y === 3 || y === 5) && (bx % 3 === 0 || bz % 3 === 0)) {
-                                voxels[vIndex(bx, y, bz)] = 7; // Sash windows
-                            } else if (y === 2 && bx === 25 && bz === 8) {
-                                voxels[vIndex(bx, y, bz)] = 14; // Wooden door
+            for (let y = 2; y <= 14; y++) {
+                for (let x = 22; x <= 30; x++) {
+                    for (let z = 12; z <= 36; z++) {
+                        const isOuter = (x === 22 || x === 30 || z === 12 || z === 36);
+                        if (isOuter) {
+                            if ((y === 4 || y === 8 || y === 12) && (z % 3 === 0)) {
+                                setV(x, y, z, 7);
                             } else {
-                                voxels[vIndex(bx, y, bz)] = 10; // Red Brick
+                                setV(x, y, z, 3);
                             }
                         }
-                        if (y === 6) voxels[vIndex(bx, y, bz)] = 3;
                     }
                 }
             }
+            // West Portico with Corinthian columns
+            fillBox(38, 2, 21, 42, 2, 27, 3);
+            for (let y = 3; y <= 12; y++) {
+                setV(42, y, 22, 3); setV(42, y, 24, 3); setV(42, y, 26, 3);
+            }
+            fillBox(38, 13, 21, 42, 14, 27, 3);
 
-            // 6. Modern Financial Skyscraper (x: 25..35, z: 20..29)
-            for (let y = 2; y <= 16; y++) {
-                const isFloor = (y === 2 || y === 6 || y === 10 || y === 14 || y === 16);
-                for (let sx = 26; sx <= 34; sx++) {
-                    for (let sz = 21; sz <= 28; sz++) {
-                        const isOuter = (sx === 26 || sx === 34 || sz === 21 || sz === 28);
-                        if (isFloor) {
-                            voxels[vIndex(sx, y, sz)] = 3;
-                        } else if (isOuter) {
-                            voxels[vIndex(sx, y, sz)] = (y % 2 === 0) ? 20 : 7;
+            // Twin West Baroque Bell Towers rising to y = 24!
+            fillBox(36, 2, 16, 40, 23, 19, 3);
+            fillBox(36, 2, 29, 40, 23, 32, 3);
+            for (let by = 16; by <= 20; by++) {
+                setV(38, by, 16, 0); setV(38, by, 19, 0);
+                setV(38, by, 29, 0); setV(38, by, 32, 0);
+            }
+            setV(38, 18, 17, 8); setV(38, 18, 30, 8); // Golden Bells
+            setV(38, 24, 17, 8); setV(38, 24, 30, 8);
+
+            // Colonnaded Drum (y: 15..22)
+            for (let dy = 15; dy <= 22; dy++) {
+                for (let dx = 21; dx <= 31; dx++) {
+                    for (let dz = 19; dz <= 29; dz++) {
+                        const distSq = (dx - 26)**2 + (dz - 24)**2;
+                        if (distSq >= 16 && distSq <= 26) {
+                            if (dy === 18 || dy === 20) setV(dx, dy, dz, 7);
+                            else setV(dx, dy, dz, 3);
                         }
                     }
                 }
             }
-            voxels[vIndex(30, 17, 24)] = 13;
 
-            player.x = 20.0;
-            player.y = 2.0;
-            player.z = 18.0;
+            // Hemispherical Great Dome (y = 23..33)
+            for (let y = 23; y <= 33; y++) {
+                const radius = Math.max(1, Math.round(5.0 * Math.cos(((y - 23) / 10.0) * (Math.PI / 2))));
+                for (let dx = 26 - radius; dx <= 26 + radius; dx++) {
+                    for (let dz = 24 - radius; dz <= 24 + radius; dz++) {
+                        const dSq = (dx - 26)**2 + (dz - 24)**2;
+                        if (dSq <= radius**2) {
+                            setV(dx, y, dz, 3);
+                        }
+                    }
+                }
+            }
+
+            // Golden Lantern, Orb & Cross (y = 34..38)
+            fillBox(25, 34, 23, 27, 35, 25, 3);
+            setV(26, 36, 24, 8);
+            setV(26, 37, 24, 8);
+            setV(25, 37, 24, 8); setV(27, 37, 24, 8);
+            setV(26, 38, 24, 13); // Golden Cross Beacon!
+
+            // Victorian London Red-Brick Townhouses & Offices
+            buildTownhouse(54, 48, 60, 58, 3);
+            buildTownhouse(62, 48, 68, 58, 3);
+            buildTownhouse(54, 60, 60, 70, 3);
+            buildTownhouse(62, 60, 68, 70, 3);
+
+            // The Gherkin (30 St Mary Axe, y: 2..28)
+            for (let y = 2; y <= 28; y++) {
+                const angle = (y / 28.0) * Math.PI;
+                const r = Math.max(1, Math.round(2.5 + 3.0 * Math.sin(angle)));
+                for (let gx = 65 - r; gx <= 65 + r; gx++) {
+                    for (let gz = 17 - r; gz <= 17 + r; gz++) {
+                        if ((gx - 65)**2 + (gz - 17)**2 <= r**2) {
+                            setV(gx, y, gz, (y % 2 === 0) ? 7 : 20);
+                        }
+                    }
+                }
+            }
+            setV(65, 29, 17, 13);
+
+            // The Cheesegrater (122 Leadenhall, y: 2..32)
+            for (let y = 2; y <= 32; y++) {
+                const wedgeOffset = Math.floor((y / 32.0) * 10);
+                for (let wx = 78; wx <= 92 - wedgeOffset; wx++) {
+                    for (let wz = 12; wz <= 26; wz++) {
+                        const isOuter = (wx === 78 || wx === 92 - wedgeOffset || wz === 12 || wz === 26);
+                        if (y % 4 === 0) setV(wx, y, wz, 3);
+                        else if (isOuter) setV(wx, y, wz, 7);
+                    }
+                }
+            }
+            setV(82, 33, 19, 13);
+
+            // Double-Decker Buses on Ludgate Hill
+            buildCar(48, 14, true, 10);
+            buildCar(48, 38, true, 10);
+            buildCar(48, 62, true, 8);
+
+            player.x = 48.0;
+            player.y = 4.0;
+            player.z = 24.0;
             player.pitch = -0.05;
             player.yaw = Math.PI * 0.75;
 
             selectHotbarSlot(10);
         } else if (worldType === 'mars_colony') {
-            // ==========================================
-            // PRE-BUILT MARS SPACE COLONY & STARSHIP BASE
-            // ==========================================
             document.getElementById('val-world').innerText = 'Mars Space Colony (Starship Base & Biodomes)';
             document.getElementById('val-biome').innerText = 'Ares Vallis Prime (0.38g Floaty Gravity)';
             document.getElementById('val-gravity').innerText = '0.38g (3.72 m/s²)';
 
-            // 1. Bedrock & Martian Regolith Terrain
+            fillBox(0, 0, 0, WORLD_W - 1, 0, WORLD_D - 1, 4);
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
-                    voxels[vIndex(x, 0, z)] = 4; // Bedrock
-                    const dune = Math.floor(1.5 + 0.6 * Math.sin(x * 0.25) * Math.cos(z * 0.25));
+                    const dune = Math.floor(1.5 + 0.8 * Math.sin(x * 0.15) * Math.cos(z * 0.15));
                     for (let y = 1; y <= dune; y++) {
-                        voxels[vIndex(x, y, z)] = 19; // Mars Red Regolith
+                        setV(x, y, z, 19);
                     }
                 }
             }
 
-            // 2. Launch Complex & SpaceX Starship Rocket (x: 27..35, z: 27..35)
-            // Heavy Reinforced Launch Stand
-            for (let lx = 27; lx <= 35; lx++) {
-                for (let lz = 27; lz <= 35; lz++) {
-                    voxels[vIndex(lx, 1, lz)] = 3; // Launchpad concrete
-                }
-            }
-            // Launch Mount Structural Pylons (y = 2..4)
-            for (let ly = 2; ly <= 4; ly++) {
-                voxels[vIndex(28, ly, 28)] = 3;
-                voxels[vIndex(34, ly, 28)] = 3;
-                voxels[vIndex(28, ly, 34)] = 3;
-                voxels[vIndex(34, ly, 34)] = 3;
-            }
-            // Launch Ring Mount Platform (y = 4)
-            for (let rx = 29; rx <= 33; rx++) {
-                for (let rz = 29; rz <= 33; rz++) {
-                    voxels[vIndex(rx, 4, rz)] = 3;
-                }
-            }
+            // Launch Stand & Table
+            fillBox(55, 1, 55, 75, 1, 75, 3);
+            fillBox(58, 2, 58, 60, 4, 60, 3);
+            fillBox(70, 2, 58, 72, 4, 60, 3);
+            fillBox(58, 2, 70, 60, 4, 72, 3);
+            fillBox(70, 2, 70, 72, 4, 72, 3);
+            fillBox(61, 4, 61, 69, 4, 69, 3);
 
-            // SpaceX Starship Rocket Body (y = 5..22, Center = 31, 31)
-            // Raptor Vacuum Engines at base (y = 5)
-            voxels[vIndex(31, 5, 31)] = 13; // Glowing center Raptor Vacuum
-            voxels[vIndex(30, 5, 31)] = 4;
-            voxels[vIndex(32, 5, 31)] = 4;
-            voxels[vIndex(31, 5, 30)] = 4;
-            voxels[vIndex(31, 5, 32)] = 4;
-
-            // Rocket Cylinder (y = 6..18)
-            for (let y = 6; y <= 18; y++) {
-                for (let sx = 29; sx <= 33; sx++) {
-                    for (let sz = 29; sz <= 33; sz++) {
-                        const isOuter = (sx === 29 || sx === 33 || sz === 29 || sz === 33);
-                        const isCorner = (sx === 29 || sx === 33) && (sz === 29 || sz === 33);
+            // Starship
+            setV(65, 5, 65, 13);
+            for (let y = 6; y <= 27; y++) {
+                for (let sx = 62; sx <= 68; sx++) {
+                    for (let sz = 62; sz <= 68; sz++) {
+                        const isOuter = (sx === 62 || sx === 68 || sz === 62 || sz === 68);
+                        const isCorner = (sx === 62 || sx === 68) && (sz === 62 || sz === 68);
                         if (isOuter && !isCorner) {
-                            // Heat shield on East (+X) side facing atmospheric re-entry, Stainless Steel on others
-                            if (sx === 33) {
-                                voxels[vIndex(sx, y, sz)] = 21; // Black Hex Heat Shield Tiles
-                            } else {
-                                voxels[vIndex(sx, y, sz)] = 20; // 304L Stainless Steel
-                            }
+                            setV(sx, y, sz, (sx === 68) ? 21 : 20);
                         }
                     }
                 }
             }
+            fillBox(65, 7, 60, 65, 10, 61, 20);
+            fillBox(65, 7, 69, 65, 10, 70, 20);
+            fillBox(65, 24, 60, 65, 26, 61, 20);
+            fillBox(65, 24, 69, 65, 26, 70, 20);
+            fillBox(63, 28, 63, 67, 30, 67, 20);
+            fillBox(64, 31, 64, 66, 32, 66, 20);
+            setV(65, 33, 65, 13);
 
-            // Starship Aft Flap Fins (y = 7..9)
-            for (let y = 7; y <= 9; y++) {
-                voxels[vIndex(31, y, 28)] = 20; // South aft fin
-                voxels[vIndex(31, y, 34)] = 20; // North aft fin
-            }
+            // Mechazilla Launch Tower
+            fillBox(54, 1, 63, 57, 38, 67, 3);
+            fillBox(57, 25, 62, 62, 26, 68, 20);
+            setV(55, 39, 65, 13);
 
-            // Starship Forward Elbow Flap Fins (y = 16..17)
-            for (let y = 16; y <= 17; y++) {
-                voxels[vIndex(31, y, 28)] = 20;
-                voxels[vIndex(31, y, 34)] = 20;
-            }
-
-            // Starship Aerodynamic Nosecone (y = 19..22)
-            for (let nx = 30; nx <= 32; nx++) {
-                for (let nz = 30; nz <= 32; nz++) {
-                    voxels[vIndex(nx, 19, nz)] = (nx === 32) ? 21 : 20;
-                    voxels[vIndex(nx, 20, nz)] = (nx === 32) ? 21 : 20;
-                }
-            }
-            voxels[vIndex(31, 21, 31)] = 20;
-            voxels[vIndex(31, 22, 31)] = 13; // Starship tip beacon light
-
-            // 3. Geodesic Glass Hydroponic Biodome (Center = 12, 12, Radius = 6)
-            for (let dx = 6; dx <= 18; dx++) {
-                for (let dz = 6; dz <= 18; dz++) {
-                    for (let dy = 1; dy <= 7; dy++) {
-                        const distSq = (dx - 12)**2 + ((dy - 1)*1.3)**2 + (dz - 12)**2;
-                        if (distSq >= 24 && distSq <= 36) {
-                            // Biodome Glass Shell with Structural Hab Ribs
-                            const isRib = (dx === 12 || dz === 12 || dy === 7);
-                            voxels[vIndex(dx, dy, dz)] = isRib ? 23 : 7;
+            // Geodesic Biodomes
+            for (let dx = 15; dx <= 35; dx++) {
+                for (let dz = 15; dz <= 35; dz++) {
+                    for (let dy = 1; dy <= 12; dy++) {
+                        const dSq = (dx - 25)**2 + ((dy - 1)*1.2)**2 + (dz - 25)**2;
+                        if (dSq >= 70 && dSq <= 100) {
+                            const isRib = (dx === 25 || dz === 25 || dy === 11);
+                            setV(dx, dy, dz, isRib ? 23 : 7);
                         }
                     }
                 }
             }
-            // Biodome Interior Soil, Hydroponics & Flora
-            for (let ix = 8; ix <= 16; ix++) {
-                for (let iz = 8; iz <= 16; iz++) {
-                    if ((ix - 12)**2 + (iz - 12)**2 <= 20) {
-                        voxels[vIndex(ix, 1, iz)] = 1; // Earth Green Grass inside protected dome!
+            for (let ix = 18; ix <= 32; ix++) {
+                for (let iz = 18; iz <= 32; iz++) {
+                    if ((ix - 25)**2 + (iz - 25)**2 <= 65) {
+                        setV(ix, 1, iz, 1);
                     }
                 }
             }
-            // Hydroponic Water Pool & Grow Light
-            voxels[vIndex(12, 1, 12)] = 7; // Water pool
-            voxels[vIndex(12, 5, 12)] = 13; // Central high-power Grow Light
-            // Interior Oxygen Tree
-            for (let ty = 2; ty <= 4; ty++) voxels[vIndex(10, ty, 10)] = 5;
-            for (let lx = 9; lx <= 11; lx++) {
-                for (let lz = 9; lz <= 11; lz++) {
-                    voxels[vIndex(lx, 4, lz)] = 6;
-                    voxels[vIndex(lx, 5, lz)] = 6;
+            buildTree(22, 22, 4);
+            buildTree(28, 28, 4);
+            setV(25, 9, 25, 13);
+
+            // Solar PV Farm
+            for (let sz = 50; sz <= 75; sz += 5) {
+                for (let sx = 10; sx <= 40; sx += 3) {
+                    setV(sx, 1, sz, 3);
+                    setV(sx, 2, sz, 22);
+                    setV(sx, 2, sz + 1, 22);
                 }
             }
 
-            // 4. Pressurized Habitation Modules & Connected Airlocks
-            // Connecting pressurized tubeway from biodome (x=18..24, z=12)
-            for (let tx = 18; tx <= 24; tx++) {
-                voxels[vIndex(tx, 1, 12)] = 3;  // Floor
-                voxels[vIndex(tx, 2, 11)] = 23; // North Hab Wall
-                voxels[vIndex(tx, 2, 13)] = 23; // South Hab Wall
-                voxels[vIndex(tx, 3, 12)] = 23; // Ceiling
-            }
-            voxels[vIndex(18, 2, 12)] = 14; // Airlock Door 1
-            voxels[vIndex(24, 2, 12)] = 14; // Airlock Door 2
+            buildCar(45, 45, true, 20);
 
-            // Hab Living Module (x = 24..28, z = 10..14)
-            for (let hx = 24; hx <= 28; hx++) {
-                for (let hz = 10; hz <= 14; hz++) {
-                    for (let hy = 1; hy <= 4; hy++) {
-                        const isOuter = (hx === 24 || hx === 28 || hz === 10 || hz === 14 || hy === 4);
-                        if (isOuter && hy > 1) {
-                            if (hy === 3 && (hx === 26 || hz === 12)) {
-                                voxels[vIndex(hx, hy, hz)] = 7; // Hab Viewport
-                            } else {
-                                voxels[vIndex(hx, hy, hz)] = 23; // Pressurized Hab Wall
-                            }
-                        } else if (hy === 1) {
-                            voxels[vIndex(hx, hy, hz)] = 3;
-                        }
-                    }
-                }
-            }
-            voxels[vIndex(26, 3, 12)] = 13; // Hab interior light
-
-            // 5. Solar Photovoltaic Power Farm (x = 4..14, z = 24..34)
-            function buildSolarRow(sz) {
-                for (let sx = 4; sx <= 14; sx += 2) {
-                    voxels[vIndex(sx, 1, sz)] = 3;  // Steel Pylon
-                    voxels[vIndex(sx, 2, sz)] = 22; // Solar PV Panel angled
-                    voxels[vIndex(sx, 2, sz + 1)] = 22;
-                }
-            }
-            buildSolarRow(25);
-            buildSolarRow(29);
-            buildSolarRow(33);
-
-            // 6. Mars Exploration Rover (x = 21, z = 21)
-            voxels[vIndex(20, 1, 20)] = 11; // Wheel FL
-            voxels[vIndex(22, 1, 20)] = 11; // Wheel FR
-            voxels[vIndex(20, 1, 22)] = 11; // Wheel BL
-            voxels[vIndex(22, 1, 22)] = 11; // Wheel BR
-            voxels[vIndex(21, 1, 21)] = 20; // Rover chassis
-            voxels[vIndex(21, 2, 21)] = 20; // Rover body
-            voxels[vIndex(21, 3, 21)] = 13; // Sensor mast & lidar lamp
-
-            // Player Spawn on Mars overlooking the colony & Starship
-            player.x = 20.5;
-            player.y = 2.5;
-            player.z = 16.5;
+            player.x = 42.0;
+            player.y = 4.0;
+            player.z = 40.0;
             player.pitch = 0.05;
             player.yaw = Math.PI * 0.35;
 
-            selectHotbarSlot(20); // Select Stainless Steel for Starship construction!
+            selectHotbarSlot(20);
         } else if (worldType === 'backrooms') {
-            // Authentic Backrooms Level 0 (75abac35c7.zip)
             document.getElementById('val-world').innerText = 'worlds/backrooms (75abac35c7.zip)';
             document.getElementById('val-biome').innerText = 'Level 0: The Lobby (Mono-yellow)';
 
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
-                    voxels[vIndex(x, 0, z)] = 17; // Damp Carpet
-                    voxels[vIndex(x, 5, z)] = 3;  // Concrete ceiling seal
+                    setV(x, 0, z, 17);
+                    setV(x, 5, z, 3);
                     if ((x % 6 === 2 || x % 6 === 3) && (z % 6 === 2 || z % 6 === 3)) {
-                        voxels[vIndex(x, 4, z)] = 13; // Fluorescent light
+                        setV(x, 4, z, 13);
                     } else {
-                        voxels[vIndex(x, 4, z)] = 18; // Ceiling tile
+                        setV(x, 4, z, 18);
                     }
                 }
             }
-            // Perimeter walls
             for (let x = 0; x < WORLD_W; x++) {
                 for (let y = 1; y <= 3; y++) {
-                    voxels[vIndex(x, y, 0)] = 16;
-                    voxels[vIndex(x, y, WORLD_D - 1)] = 16;
+                    setV(x, y, 0, 16);
+                    setV(x, y, WORLD_D - 1, 16);
                 }
             }
             for (let z = 0; z < WORLD_D; z++) {
                 for (let y = 1; y <= 3; y++) {
-                    voxels[vIndex(0, y, z)] = 16;
-                    voxels[vIndex(WORLD_W - 1, y, z)] = 16;
+                    setV(0, y, z, 16);
+                    setV(WORLD_W - 1, y, z, 16);
                 }
             }
-            // Columns
             for (let cx = 6; cx < WORLD_W; cx += 8) {
                 for (let cz = 6; cz < WORLD_D; cz += 8) {
-                    for (let y = 1; y <= 3; y++) voxels[vIndex(cx, y, cz)] = 16;
+                    for (let y = 1; y <= 3; y++) setV(cx, y, cz, 16);
                 }
             }
             player.x = 16.5; player.y = 1.8; player.z = 16.5;
             selectHotbarSlot(10);
         } else if (worldType === 'sample_world') {
-            // Skyblock
             document.getElementById('val-world').innerText = 'worlds/sample_world (Skyblock)';
             document.getElementById('val-biome').innerText = 'Skyblock Void (Seed: 90003)';
-            for (let x = 16; x <= 24; x++) {
-                for (let z = 16; z <= 24; z++) {
-                    if (Math.hypot(x - 20, z - 20) <= 4.0) {
-                        voxels[vIndex(x, 6, z)] = 3;
-                        voxels[vIndex(x, 7, z)] = 2;
-                        voxels[vIndex(x, 8, z)] = 1;
+            const cx = Math.floor(WORLD_W / 2);
+            const cz = Math.floor(WORLD_D / 2);
+            for (let x = cx - 5; x <= cx + 5; x++) {
+                for (let z = cz - 5; z <= cz + 5; z++) {
+                    if (Math.hypot(x - cx, z - cz) <= 5.0) {
+                        setV(x, 6, z, 3);
+                        setV(x, 7, z, 2);
+                        setV(x, 8, z, 1);
                     }
                 }
             }
-            for (let ty = 1; ty <= 4; ty++) voxels[vIndex(18, 8 + ty, 18)] = 5;
-            for (let lx = -1; lx <= 1; lx++) {
-                for (let lz = -1; lz <= 1; lz++) {
-                    for (let ly = 3; ly <= 5; ly++) {
-                        if (lx === 0 && lz === 0 && ly < 5) continue;
-                        const idx = vIndex(18 + lx, 8 + ly, 18 + lz);
-                        if (idx >= 0) voxels[idx] = 6;
-                    }
-                }
-            }
-            voxels[vIndex(22, 9, 20)] = 8;
-            voxels[vIndex(20, 9, 22)] = 7;
-            player.x = 20.5; player.y = 10.0; player.z = 20.5;
+            buildTree(cx - 2, cz - 2, 4);
+            setV(cx + 2, 9, cz, 8);
+            setV(cx, 9, cz + 2, 7);
+            player.x = cx + 0.5; player.y = 10.0; player.z = cz + 0.5;
             selectHotbarSlot(10);
         } else if (worldType === 'classic_hills') {
-            // Hills & Caves
             document.getElementById('val-world').innerText = 'Classic Hills (Mapgen V6)';
             document.getElementById('val-biome').innerText = 'Voxel Plains (Seed: 42)';
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
-                    const h = Math.floor(4 + 3.0 * Math.sin(x * 0.25) * Math.cos(z * 0.25) + 1.5 * Math.sin((x+z)*0.15));
+                    const h = Math.floor(5 + 4.0 * Math.sin(x * 0.15) * Math.cos(z * 0.15) + 2.0 * Math.sin((x+z)*0.1));
                     for (let y = 0; y < WORLD_H; y++) {
-                        if (y < h - 2) voxels[vIndex(x, y, z)] = 3;
-                        else if (y < h) voxels[vIndex(x, y, z)] = 2;
-                        else if (y === h) voxels[vIndex(x, y, z)] = 1;
+                        if (y < h - 2) setV(x, y, z, 3);
+                        else if (y < h) setV(x, y, z, 2);
+                        else if (y === h) setV(x, y, z, 1);
                     }
                 }
             }
-            player.x = 20.0; player.y = 10.0; player.z = 20.0;
+            player.x = 48.0; player.y = 14.0; player.z = 48.0;
             selectHotbarSlot(10);
         } else if (worldType === 'extreme_mountains') {
-            // Alpine Mountains
             document.getElementById('val-world').innerText = 'Extreme Mountains (Mapgen V7)';
             document.getElementById('val-biome').innerText = 'Alpine Summits (Seed: 777)';
+            const midX = Math.floor(WORLD_W / 2);
+            const midZ = Math.floor(WORLD_D / 2);
             for (let x = 0; x < WORLD_W; x++) {
                 for (let z = 0; z < WORLD_D; z++) {
-                    const nx = (x - 20) / 10.0;
-                    const nz = (z - 20) / 10.0;
-                    const peak = Math.max(0, 10.0 - Math.hypot(nx, nz) * 4.5);
-                    const h = Math.min(WORLD_H - 2, Math.floor(3 + peak + 2.5 * Math.sin(x * 0.4) * Math.cos(z * 0.4)));
+                    const nx = (x - midX) / 18.0;
+                    const nz = (z - midZ) / 18.0;
+                    const peak = Math.max(0, 24.0 - Math.hypot(nx, nz) * 9.0);
+                    const h = Math.min(WORLD_H - 2, Math.floor(4 + peak + 4.0 * Math.sin(x * 0.25) * Math.cos(z * 0.25)));
                     for (let y = 0; y < WORLD_H; y++) {
-                        if (y < h - 1) voxels[vIndex(x, y, z)] = 3;
-                        else if (y === h - 1) voxels[vIndex(x, y, z)] = 4;
-                        else if (y === h) voxels[vIndex(x, y, z)] = h > 9 ? 7 : 1;
+                        if (y < h - 2) setV(x, y, z, 3);
+                        else if (y < h) setV(x, y, z, 4);
+                        else if (y === h) setV(x, y, z, h > 18 ? 7 : 1);
                     }
                 }
             }
-            player.x = 20.0; player.y = 14.0; player.z = 20.0;
+            player.x = midX; player.y = 28.0; player.z = midZ;
             selectHotbarSlot(10);
         } else if (worldType === 'flat_sandbox') {
-            // Creative Flatland
             document.getElementById('val-world').innerText = 'Flatland Sandbox (Creative)';
             document.getElementById('val-biome').innerText = 'Flat Plains (Seed: 100)';
-            for (let x = 0; x < WORLD_W; x++) {
-                for (let z = 0; z < WORLD_D; z++) {
-                    voxels[vIndex(x, 0, z)] = 4;
-                    voxels[vIndex(x, 1, z)] = 3;
-                    voxels[vIndex(x, 2, z)] = 2;
-                    voxels[vIndex(x, 3, z)] = 1;
-                }
-            }
-            player.x = 20.0; player.y = 6.0; player.z = 20.0;
+            fillBox(0, 0, 0, WORLD_W - 1, 0, WORLD_D - 1, 4);
+            fillBox(0, 1, 0, WORLD_W - 1, 1, WORLD_D - 1, 3);
+            fillBox(0, 2, 0, WORLD_W - 1, 2, WORLD_D - 1, 2);
+            fillBox(0, 3, 0, WORLD_W - 1, 3, WORLD_D - 1, 1);
+            player.x = 48.0; player.y = 6.0; player.z = 48.0;
             selectHotbarSlot(10);
         }
 
@@ -1483,7 +1680,6 @@
 
         rebuildWorldMesh();
 
-        // Update active class on cards
         document.querySelectorAll('.world-card').forEach(card => {
             if (card.getAttribute('data-world') === worldType) {
                 card.classList.add('active');
@@ -1506,24 +1702,23 @@
 
     // Camera & Player Physics
     const player = {
-        x: 20.5,
-        y: 2.0,
-        z: 20.5,
+        x: 48.5,
+        y: 4.0,
+        z: 28.0,
         pitch: -0.05,
-        yaw: Math.PI * 0.75,
-        speed: 7.5,
+        yaw: 0.0,
+        speed: 8.0,
         vy: 0.0
     };
 
-    let selectedBlockId = 10; // Default Red Bricks for house building
+    let selectedBlockId = 10;
     const keys = {};
     let isLocked = false;
+    let isFlying = false;
 
-    // Pointer Lock Setup
     const btnPlay = document.getElementById('btn-play');
     const modal = document.getElementById('instructions-modal');
 
-    // Wire World Selector Cards
     document.querySelectorAll('.world-card').forEach(card => {
         card.addEventListener('click', (e) => {
             const w = card.getAttribute('data-world');
@@ -1531,7 +1726,6 @@
         });
     });
 
-    // Initialize with Metropolis City by default
     loadWorld('city');
 
     btnPlay.addEventListener('click', () => {
@@ -1548,9 +1742,6 @@
         }
     });
 
-    // ==========================================
-    // PRECISE VOXEL RAYCASTING & SURFACE NORMAL DETECTION
-    // ==========================================
     function getLookingVector() {
         return [
             -Math.sin(player.yaw) * Math.cos(player.pitch),
@@ -1561,7 +1752,7 @@
 
     function raycast() {
         const dir = getLookingVector();
-        const maxDist = 8.0;
+        const maxDist = 9.0;
         const step = 0.025;
         let dist = 0.0;
 
@@ -1581,7 +1772,6 @@
 
             const v = getVoxel(bx, by, bz);
             if (v > 0) {
-                // Determine exact surface normal (+Y, -Y, +X, -X, +Z, -Z)
                 let nx = 0, ny = 0, nz = 0;
                 if (prevBx !== bx) nx = prevBx > bx ? 1 : -1;
                 else if (prevBy !== by) ny = prevBy > by ? 1 : -1;
@@ -1600,15 +1790,11 @@
         return { hit: false };
     }
 
-    // ==========================================
-    // BLOCK ACTIONS: PLACE, BREAK, PICK (EYEDROPPER)
-    // ==========================================
     function doPlaceBlock() {
         const target = raycast();
         if (target.hit && target.place) {
             const p = target.place;
             if (p.x >= 0 && p.x < WORLD_W && p.y >= 0 && p.y < WORLD_H && p.z >= 0 && p.z < WORLD_D) {
-                // Check player collision to prevent self-suffocation
                 const pMinX = player.x - 0.35, pMaxX = player.x + 0.35;
                 const pMinY = player.y - 1.6,  pMaxY = player.y + 0.2;
                 const pMinZ = player.z - 0.35, pMaxZ = player.z + 0.35;
@@ -1643,20 +1829,14 @@
         }
     }
 
-    // Mouse Listeners
     canvas.addEventListener('mousedown', (e) => {
         if (!isLocked) return;
         e.preventDefault();
-        if (e.button === 0) {
-            doBreakBlock();
-        } else if (e.button === 2) {
-            doPlaceBlock();
-        } else if (e.button === 1) {
-            doPickBlock();
-        }
+        if (e.button === 0) doBreakBlock();
+        else if (e.button === 2) doPlaceBlock();
+        else if (e.button === 1) doPickBlock();
     });
 
-    // Pointerdown fallback
     canvas.addEventListener('pointerdown', (e) => {
         if (!isLocked) return;
         if (e.button === 2) {
@@ -1667,21 +1847,27 @@
 
     window.addEventListener('contextmenu', e => e.preventDefault());
 
-    // Keyboard Listeners (Dedicated Place Key: F and E)
     document.addEventListener('keydown', (e) => {
         keys[e.code] = true;
 
         if (e.code === 'KeyT' || e.code === 'Slash') {
-            if (isLocked) {
-                document.exitPointerLock();
-            }
+            if (isLocked) document.exitPointerLock();
             openChat(e.code === 'Slash' ? '/' : '');
             e.preventDefault();
             return;
         }
 
         if (isLocked) {
-            // Dedicated building keys
+            if (e.code === 'KeyG') {
+                isFlying = !isFlying;
+                const modeEl = document.getElementById('val-mode');
+                if (modeEl) {
+                    modeEl.innerText = isFlying ? 'Flight Mode (Active)' : 'Walk / Sprint';
+                    modeEl.style.color = isFlying ? '#38bdf8' : '#4ade80';
+                }
+                addChatMessage(`[Mode] Flight Mode ${isFlying ? 'ENABLED (Space=Up, C/Shift=Down)' : 'DISABLED'}`, 'chat-msg-sys');
+                e.preventDefault();
+            }
             if (e.code === 'KeyF' || e.code === 'KeyE') {
                 doPlaceBlock();
                 e.preventDefault();
@@ -1697,14 +1883,10 @@
         if (e.key >= '1' && e.key <= '9') {
             const slotIdx = parseInt(e.key);
             const slotEl = document.querySelector(`.hotbar-slot:nth-child(${slotIdx})`);
-            if (slotEl) {
-                selectHotbarSlot(parseInt(slotEl.getAttribute('data-id')));
-            }
+            if (slotEl) selectHotbarSlot(parseInt(slotEl.getAttribute('data-id')));
         } else if (e.key === '0') {
             const slotEl = document.querySelector(`.hotbar-slot:nth-child(10)`);
-            if (slotEl) {
-                selectHotbarSlot(parseInt(slotEl.getAttribute('data-id')));
-            }
+            if (slotEl) selectHotbarSlot(parseInt(slotEl.getAttribute('data-id')));
         }
     });
 
@@ -1720,7 +1902,6 @@
         player.pitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, player.pitch));
     });
 
-    // Hotbar click handling
     document.querySelectorAll('.hotbar-slot').forEach(slot => {
         slot.addEventListener('click', () => {
             selectHotbarSlot(parseInt(slot.getAttribute('data-id')));
@@ -1736,7 +1917,6 @@
         document.getElementById('val-selected').innerText = BLOCK_DEFS[id].name;
     }
 
-    // Chat Console Implementation
     const chatInput = document.getElementById('chat-input');
     const chatMessages = document.getElementById('chat-messages');
 
@@ -1759,9 +1939,7 @@
             const msg = chatInput.value.trim();
             chatInput.style.display = 'none';
             chatInput.value = '';
-            if (msg.length > 0) {
-                handleCommand(msg);
-            }
+            if (msg.length > 0) handleCommand(msg);
         } else if (e.key === 'Escape') {
             chatInput.style.display = 'none';
         }
@@ -1813,10 +1991,10 @@
                 } else if (w === 'flat' || w === 'creative') {
                     loadWorld('flat_sandbox');
                 } else {
-                    addChatMessage('Unknown world: ' + parts[1] + '. Options: city, mars, backrooms, sample, hills, mountains, flat', 'chat-msg-err');
+                    addChatMessage('Unknown world: ' + parts[1] + '. Options: city, london, mars, backrooms, sample, hills, mountains, flat', 'chat-msg-err');
                 }
             } else {
-                addChatMessage('Current world: ' + currentWorldType + ' | Use: /world <city|mars|backrooms|sample|hills|mountains|flat>', 'chat-msg-sys');
+                addChatMessage('Current world: ' + currentWorldType + ' | Use: /world <city|london|mars|backrooms|sample|hills|mountains|flat>', 'chat-msg-sys');
             }
         } else if (cmd.startsWith('/tp')) {
             const parts = cmd.split(' ');
@@ -1829,13 +2007,12 @@
                 addChatMessage('Usage: /tp <x> <y> <z>', 'chat-msg-err');
             }
         } else if (cmd === '/help') {
-            addChatMessage('Commands: /world <city|mars|backrooms|sample|hills|mountains|flat>, /export, /import, /status, /ping, /tp <x> <y> <z>, /clear, /help', 'chat-msg-sys');
+            addChatMessage('Commands: /world <city|london|mars|backrooms|sample|hills|mountains|flat>, /export, /import, /status, /ping, /tp <x> <y> <z>, /clear, /help', 'chat-msg-sys');
         } else {
             addChatMessage(`[Server] Unknown command: ${cmd}`, 'chat-msg-err');
         }
     }
 
-    // Live Telemetry Polling (every 3 seconds)
     function pollServer() {
         const start = performance.now();
         fetch('/api/ping')
@@ -1851,7 +2028,6 @@
     setInterval(pollServer, 3000);
     pollServer();
 
-    // Main Render & Game Loop
     let lastTime = performance.now();
     let frameCount = 0;
     let fpsTime = lastTime;
@@ -1873,27 +2049,32 @@
         if (keys['KeyD']) { moveX += right[0]; moveZ += right[2]; }
         if (keys['KeyA']) { moveX -= right[0]; moveZ -= right[2]; }
 
+        const isSprinting = (keys['ShiftLeft'] || keys['ShiftRight']) && !isFlying;
+        const currentSpeed = isFlying ? (player.speed * 2.5) : (isSprinting ? (player.speed * 2.2) : player.speed);
+
         const len = Math.hypot(moveX, moveZ);
         if (len > 0) {
-            player.x += (moveX / len) * player.speed * dt;
-            player.z += (moveZ / len) * player.speed * dt;
+            player.x += (moveX / len) * currentSpeed * dt;
+            player.z += (moveZ / len) * currentSpeed * dt;
         }
 
         const isMars = (currentWorldType === 'mars_colony');
-        const jumpSpeed = isMars ? (player.speed * 1.5) : player.speed;
-        const fallSpeed = isMars ? (player.speed * 0.7) : player.speed;
+        const jumpSpeed = isFlying ? (player.speed * 2.0) : (isMars ? (player.speed * 1.5) : player.speed);
+        const fallSpeed = isFlying ? (player.speed * 2.0) : (isMars ? (player.speed * 0.7) : player.speed);
 
         if (keys['Space']) {
             player.y += jumpSpeed * dt;
         }
-        if (keys['ShiftLeft'] || keys['ShiftRight']) {
+        if (isFlying && (keys['KeyC'] || keys['ShiftLeft'] || keys['ShiftRight'])) {
+            player.y -= fallSpeed * dt;
+        } else if (!isFlying && (keys['ShiftLeft'] || keys['ShiftRight'])) {
             player.y -= fallSpeed * dt;
         }
 
         if (currentWorldType === 'backrooms') {
             player.y = Math.max(1.2, Math.min(3.5, player.y));
         } else {
-            player.y = Math.max(1.0, Math.min(WORLD_H + 10.0, player.y));
+            player.y = Math.max(1.0, Math.min(WORLD_H + 20.0, player.y));
         }
     }
 
@@ -1901,7 +2082,6 @@
         const dt = Math.min(0.1, (currentTime - lastTime) / 1000.0);
         lastTime = currentTime;
 
-        // FPS calculation
         frameCount++;
         if (currentTime - fpsTime >= 1000.0) {
             document.getElementById('val-fps').innerText = frameCount;
@@ -1911,7 +2091,6 @@
 
         updatePhysics(dt);
 
-        // Update HUD position
         document.getElementById('val-pos').innerText = `${player.x.toFixed(1)}, ${player.y.toFixed(1)}, ${player.z.toFixed(1)}`;
         const hit = raycast();
         if (hit.hit) {
@@ -1920,7 +2099,6 @@
             document.getElementById('val-target').innerText = 'None';
         }
 
-        // Atmosphere setup depending on world
         if (currentWorldType === 'backrooms') {
             gl.clearColor(0.12, 0.11, 0.08, 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1932,10 +2110,9 @@
             gl.uniform3f(uAmbientColor, 0.65, 0.60, 0.45);
 
             gl.uniform3f(uFogColor, 0.15, 0.14, 0.09);
-            gl.uniform1f(uFogNear, 10.0);
-            gl.uniform1f(uFogFar, 28.0);
+            gl.uniform1f(uFogNear, 12.0);
+            gl.uniform1f(uFogFar, 35.0);
         } else if (currentWorldType === 'mars_colony') {
-            // Mars Reddish-Butterscotch Sky and Thin Atmospheric Fog
             gl.clearColor(0.32, 0.14, 0.07, 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.enable(gl.DEPTH_TEST);
@@ -1946,10 +2123,9 @@
             gl.uniform3f(uAmbientColor, 0.45, 0.28, 0.20);
 
             gl.uniform3f(uFogColor, 0.32, 0.14, 0.07);
-            gl.uniform1f(uFogNear, 20.0);
-            gl.uniform1f(uFogFar, 60.0);
+            gl.uniform1f(uFogNear, 45.0);
+            gl.uniform1f(uFogFar, 150.0);
         } else {
-            // Bright daylight sky for city, mountains, and hills
             gl.clearColor(0.53, 0.81, 0.98, 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.enable(gl.DEPTH_TEST);
@@ -1960,14 +2136,12 @@
             gl.uniform3f(uAmbientColor, 0.45, 0.50, 0.58);
 
             gl.uniform3f(uFogColor, 0.53, 0.81, 0.98);
-            gl.uniform1f(uFogNear, 25.0);
-            gl.uniform1f(uFogFar, 60.0);
+            gl.uniform1f(uFogNear, 65.0);
+            gl.uniform1f(uFogFar, 180.0);
         }
 
-        // View & Projection Matrices
-        mat4.perspective(projMatrix, 60 * Math.PI / 180, canvas.width / canvas.height, 0.1, 100.0);
+        mat4.perspective(projMatrix, 65 * Math.PI / 180, canvas.width / canvas.height, 0.1, 260.0);
 
-        // Camera LookAt calculation
         const dir = getLookingVector();
         const targetX = player.x + dir[0];
         const targetY = player.y + dir[1];
@@ -1992,12 +2166,10 @@
         viewMatrix[14] = -(z0 * eyex + z1 * eyey + z2 * eyez);
         viewMatrix[15] = 1;
 
-        // Bind Uniforms
         gl.uniformMatrix4fv(uProj, false, projMatrix);
         gl.uniformMatrix4fv(uView, false, viewMatrix);
         gl.uniformMatrix4fv(uModel, false, modelMatrix);
 
-        // Bind Vertex Attributes & Draw World Mesh
         gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
         const stride = 9 * 4;
         gl.enableVertexAttribArray(aPos);
