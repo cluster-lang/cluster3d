@@ -2860,45 +2860,252 @@
     function importClCity(text) {
         try {
             const lines = text.split(/\r?\n/);
+            let importedSplines = 0;
+            let importedBuildings = 0;
+            let importedProps = 0;
             let importedDeltas = 0;
             let targetPlanet = 'earth';
-            let worldName = 'Imported_City';
+            let worldName = 'Custom_City';
+            let gravity = 9.81;
 
             voxels.fill(0);
 
+            function setV(x, y, z, id) {
+                if (x >= 0 && x < WORLD_W && y >= 0 && y < WORLD_H && z >= 0 && z < WORLD_D) {
+                    voxels[x + WORLD_W * (y + WORLD_H * z)] = id;
+                }
+            }
+
+            function fillBox(x1, y1, z1, x2, y2, z2, id) {
+                const minX = Math.max(0, Math.min(x1, x2)), maxX = Math.min(WORLD_W - 1, Math.max(x1, x2));
+                const minY = Math.max(0, Math.min(y1, y2)), maxY = Math.min(WORLD_H - 1, Math.max(y1, y2));
+                const minZ = Math.max(0, Math.min(z1, z2)), maxZ = Math.min(WORLD_D - 1, Math.max(z1, z2));
+                for (let x = minX; x <= maxX; x++) {
+                    for (let y = minY; y <= maxY; y++) {
+                        for (let z = minZ; z <= maxZ; z++) {
+                            voxels[x + WORLD_W * (y + WORLD_H * z)] = id;
+                        }
+                    }
+                }
+            }
+
+            function hollowBox(x1, y1, z1, x2, y2, z2, id) {
+                const minX = Math.max(0, Math.min(x1, x2)), maxX = Math.min(WORLD_W - 1, Math.max(x1, x2));
+                const minY = Math.max(0, Math.min(y1, y2)), maxY = Math.min(WORLD_H - 1, Math.max(y1, y2));
+                const minZ = Math.max(0, Math.min(z1, z2)), maxZ = Math.min(WORLD_D - 1, Math.max(z1, z2));
+                for (let x = minX; x <= maxX; x++) {
+                    for (let y = minY; y <= maxY; y++) {
+                        for (let z = minZ; z <= maxZ; z++) {
+                            const isBorder = (x === minX || x === maxX || y === minY || y === maxY || z === minZ || z === maxZ);
+                            if (isBorder) voxels[x + WORLD_W * (y + WORLD_H * z)] = id;
+                        }
+                    }
+                }
+            }
+
+            function buildStreetLamp(lx, lz) {
+                setV(lx, 1, lz, 4);
+                setV(lx, 2, lz, 3);
+                setV(lx, 3, lz, 3);
+                setV(lx, 4, lz, 13);
+            }
+
+            function buildCar(cx, cz, isNS, colorId) {
+                if (isNS) {
+                    setV(cx - 1, 1, cz - 1, 11); setV(cx + 1, 1, cz - 1, 11);
+                    setV(cx - 1, 1, cz + 1, 11); setV(cx + 1, 1, cz + 1, 11);
+                    fillBox(cx - 1, 2, cz - 2, cx + 1, 2, cz + 2, colorId);
+                    fillBox(cx - 1, 3, cz - 1, cx + 1, 3, cz + 1, 7);
+                    setV(cx, 4, cz, colorId);
+                    setV(cx - 1, 2, cz - 2, 13); setV(cx + 1, 2, cz - 2, 13);
+                    setV(cx - 1, 2, cz + 2, 10); setV(cx + 1, 2, cz + 2, 10);
+                } else {
+                    setV(cx - 1, 1, cz - 1, 11); setV(cx - 1, 1, cz + 1, 11);
+                    setV(cx + 1, 1, cz - 1, 11); setV(cx + 1, 1, cz + 1, 11);
+                    fillBox(cx - 2, 2, cz - 1, cx + 2, 2, cz + 1, colorId);
+                    fillBox(cx - 1, 3, cz - 1, cx + 1, 3, cz + 1, 7);
+                    setV(cx, 4, cz, colorId);
+                    setV(cx + 2, 2, cz - 1, 13); setV(cx + 2, 2, cz + 1, 13);
+                    setV(cx - 2, 2, cz - 1, 10); setV(cx - 2, 2, cz + 1, 10);
+                }
+            }
+
+            function buildTownhouse(x1, z1, x2, z2, floors = 3) {
+                const h = floors * 3;
+                for (let y = 2; y <= 2 + h; y++) {
+                    for (let x = x1; x <= x2; x++) {
+                        for (let z = z1; z <= z2; z++) {
+                            const isWall = (x === x1 || x === x2 || z === z1 || z === z2);
+                            const isFloor = ((y - 2) % 3 === 0);
+                            if (isFloor) {
+                                setV(x, y, z, 5);
+                            } else if (isWall) {
+                                if ((y % 3 === 0) && (x % 3 === 0 || z % 3 === 0)) {
+                                    setV(x, y, z, 7);
+                                } else {
+                                    setV(x, y, z, 10);
+                                }
+                            }
+                        }
+                    }
+                }
+                setV(Math.floor((x1 + x2) / 2), 2, z1, 14);
+                setV(Math.floor((x1 + x2) / 2), 3, z1, 0);
+                for (let f = 1; f <= floors; f++) {
+                    setV(Math.floor((x1 + x2) / 2), 2 + f * 3 - 1, Math.floor((z1 + z2) / 2), 13);
+                }
+                const roofBaseY = 3 + h;
+                for (let r = 0; r <= 2; r++) {
+                    const rx1 = x1 + r, rx2 = x2 - r;
+                    const rz1 = z1 + r, rz2 = z2 - r;
+                    if (rx1 <= rx2 && rz1 <= rz2) {
+                        fillBox(rx1, roofBaseY + r, rz1, rx2, roofBaseY + r, rz2, 15);
+                    }
+                }
+                fillBox(x2 - 1, roofBaseY, z2 - 1, x2 - 1, roofBaseY + 4, z2 - 1, 10);
+            }
+
+            // First pass: extract CLCT header
             for (let line of lines) {
                 line = line.trim();
                 if (!line || line.startsWith('#')) continue;
-
                 const tokens = line.split(/\s+/);
-                const tag = tokens[0].toUpperCase();
-
-                if (tag === 'CLCT') {
+                if (tokens[0].toUpperCase() === 'CLCT') {
                     if (tokens.length >= 4) {
                         worldName = tokens[2];
                         targetPlanet = tokens[3].toLowerCase();
                     }
+                    if (tokens.length >= 6) {
+                        gravity = parseFloat(tokens[5]) || (targetPlanet === 'mars' ? 3.72 : 9.81);
+                    }
+                    break;
+                }
+            }
+
+            // 1. Bedrock base
+            fillBox(0, 0, 0, WORLD_W - 1, 0, WORLD_D - 1, 4);
+            // 2. Ground surface based on planet
+            if (targetPlanet === 'mars') {
+                fillBox(0, 1, 0, WORLD_W - 1, 1, WORLD_D - 1, 19);
+            } else {
+                fillBox(0, 1, 0, WORLD_W - 1, 1, 75, 1);
+                fillBox(0, 1, 76, WORLD_W - 1, 1, WORLD_D - 1, 7);
+            }
+
+            // Second pass: generate splines, buildings, props, and deltas
+            for (let line of lines) {
+                line = line.trim();
+                if (!line || line.startsWith('#')) continue;
+                const tokens = line.split(/\s+/);
+                const tag = tokens[0].toUpperCase();
+
+                if (tag === 'SPLINE') {
+                    const stype = tokens[1];
+                    const x1 = parseInt(tokens[2]), z1 = parseInt(tokens[3]);
+                    const x2 = parseInt(tokens[4]), z2 = parseInt(tokens[5]);
+                    const y = parseInt(tokens[6]) || 1;
+                    const w = parseInt(tokens[7]) || 4;
+                    const mat = parseInt(tokens[9]) || 11;
+                    const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+                    const minZ = Math.min(z1, z2), maxZ = Math.max(z1, z2);
+
+                    if (stype === 'monorail') {
+                        fillBox(minX, y, minZ, maxX + w, y, maxZ, 20);
+                        for (let px = minX; px <= maxX; px += 8) {
+                            fillBox(px, 1, minZ, px, y - 1, minZ, 3);
+                        }
+                    } else if (stype === 'suspension_bridge') {
+                        fillBox(minX, y, minZ, maxX + w, y, maxZ, mat);
+                        fillBox(minX, y, minZ + 2, minX + w, y + 10, minZ + 2, 4);
+                        fillBox(minX, y, maxZ - 2, minX + w, y + 10, maxZ - 2, 4);
+                    } else {
+                        fillBox(minX, y, minZ, maxX + w, y, maxZ, mat);
+                        if (maxX - minX > maxZ - minZ) {
+                            fillBox(minX, y, minZ - 1, maxX + w, y, minZ - 1, 3);
+                            fillBox(minX, y, maxZ + 1, maxX + w, y, maxZ + 1, 3);
+                        } else {
+                            fillBox(minX - 1, y, minZ, minX - 1, y, maxZ, 3);
+                            fillBox(maxX + w + 1, y, minZ, maxX + w + 1, y, maxZ, 3);
+                        }
+                    }
+                    importedSplines++;
+                } else if (tag === 'BUILDING') {
+                    const bname = tokens[2];
+                    const bstyle = tokens[3];
+                    const bx = parseInt(tokens[4]), bz = parseInt(tokens[5]);
+                    const bw = parseInt(tokens[6]), bd = parseInt(tokens[7]);
+                    const by = parseInt(tokens[8]) || 2;
+                    const floors = parseInt(tokens[9]) || 3;
+                    const wallMat = parseInt(tokens[10]) || 3;
+                    const winMat = parseInt(tokens[11]) || 7;
+                    const roofStyle = tokens[12] || 'flat';
+                    const roofMat = parseInt(tokens[13]) || 3;
+
+                    if (bstyle === 'townhouse') {
+                        buildTownhouse(bx, bz, bx + bw, bz + bd, floors);
+                    } else if (bstyle === 'biodome') {
+                        hollowBox(bx, by, bz, bx + bw, by + floors * 3, bz + bd, winMat);
+                        fillBox(bx + 1, by, bz + 1, bx + bw - 1, by, bz + bd - 1, 1);
+                    } else {
+                        const h = floors * 3;
+                        fillBox(bx, by, bz, bx + bw, by + h, bz + bd, wallMat);
+                        hollowBox(bx + 1, by, bz + 1, bx + bw - 1, by + h - 1, bz + bd - 1, 0);
+                        for (let f = 1; f <= floors; f++) {
+                            const fy = by + f * 3 - 1;
+                            fillBox(bx + 1, fy, bz + 1, bx + bw - 1, fy, bz + bd - 1, 5);
+                            for (let wx = bx + 2; wx <= bx + bw - 2; wx += 3) {
+                                setV(wx, fy - 1, bz, winMat);
+                                setV(wx, fy - 1, bz + bd, winMat);
+                            }
+                        }
+                        if (roofStyle === 'spire') {
+                            fillBox(bx + Math.floor(bw/2) - 1, by + h, bz + Math.floor(bd/2) - 1, bx + Math.floor(bw/2) + 1, by + h + 8, bz + Math.floor(bd/2) + 1, roofMat);
+                        } else if (roofStyle === 'pitched') {
+                            for (let r = 0; r <= 2; r++) {
+                                fillBox(bx + r, by + h + r, bz + r, bx + bw - r, by + h + r, bz + bd - r, roofMat);
+                            }
+                        } else if (roofStyle === 'dome') {
+                            hollowBox(bx, by + h, bz, bx + bw, by + h + 4, bz + bd, winMat);
+                        }
+                    }
+                    importedBuildings++;
+                } else if (tag === 'PROP') {
+                    const ptype = tokens[2];
+                    const px = parseInt(tokens[3]), py = parseInt(tokens[4]), pz = parseInt(tokens[5]);
+                    if (ptype.includes('car') || ptype.includes('cab')) {
+                        buildCar(px, pz, true, 8);
+                    } else if (ptype.includes('bus')) {
+                        buildCar(px, pz, true, 22);
+                    } else if (ptype.includes('starship')) {
+                        fillBox(px - 1, py, pz - 1, px + 1, py + 12, pz + 1, 20);
+                    } else if (ptype.includes('fountain')) {
+                        fillBox(px - 2, py, pz - 2, px + 2, py, pz + 2, 3);
+                        fillBox(px - 1, py + 1, pz - 1, px + 1, py + 1, pz + 1, 12);
+                    } else {
+                        buildStreetLamp(px, pz);
+                    }
+                    importedProps++;
                 } else if (tag === 'DELTA') {
                     if (tokens.length >= 5) {
-                        const x = parseInt(tokens[1]);
-                        const y = parseInt(tokens[2]);
-                        const z = parseInt(tokens[3]);
+                        const x = parseInt(tokens[1]), y = parseInt(tokens[2]), z = parseInt(tokens[3]);
                         const blockId = parseInt(tokens[4]);
-                        if (x >= 0 && x < WORLD_W && y >= 0 && y < WORLD_H && z >= 0 && z < WORLD_D) {
-                            voxels[vIndex(x, y, z)] = blockId;
-                            importedDeltas++;
-                        }
+                        setV(x, y, z, blockId);
+                        importedDeltas++;
                     }
                 }
             }
 
             currentWorldType = targetPlanet === 'mars' ? 'mars_colony' : 'city';
             setHudText('val-world', `Blueprint: ${worldName} (${targetPlanet})`);
-            setHudText('val-biome', `Imported .clcity (${importedDeltas} voxels)`);
-            setHudText('val-gravity', targetPlanet === 'mars' ? '0.38g (3.72 m/s²)' : '1.00g (9.81 m/s²)');
+            setHudText('val-biome', `${importedBuildings} Buildings, ${importedSplines} Transit, ${importedProps} Props`);
+            setHudText('val-gravity', `${gravity.toFixed(2)} m/s²`);
+
+            player.x = 48.5; player.y = 12.0; player.z = 28.0;
+            player.pitch = -0.15; player.yaw = 0.0;
+            isFlying = true;
 
             rebuildWorldMesh();
-            addChatMessage(`[Import] Loaded ${worldName}.clcity (${importedDeltas} voxels, planet: ${targetPlanet})`, 'chat-msg-sys');
+            addChatMessage(`[Import] Successfully generated ${worldName} (${importedBuildings} buildings, ${importedSplines} splines, ${importedProps} props, ${importedDeltas} deltas)!`, 'chat-msg-sys');
         } catch (err) {
             addChatMessage(`[Error] Failed to parse .clcity blueprint: ${err.message}`, 'chat-msg-err');
         }
