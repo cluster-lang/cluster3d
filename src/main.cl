@@ -1,5 +1,5 @@
-// Pure Cluster Luanti/Minetest Voxel Engine Entrypoint
-// Translated from Luanti src/main.cpp
+// Pure Cluster Voxel Game Engine Entrypoint
+// Cluster3D: Modern 3D Voxel Game Development Toolkit & Engine
 
 import "version" as ver
 import "config" as cfg

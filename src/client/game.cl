@@ -1,5 +1,5 @@
-// minecraft-cluster: Client Game Loop, Interaction & Input Processing
-// Ported from Luanti/Minetest (client/game.cpp) to 100% Pure Cluster Language
+// cluster3d: Client Game Loop, Interaction & Input Processing
+// Ported to 100% Pure Cluster Language
 
 import "../world/world_map" as wm
 import "../physics/raycast" as ray
@@ -24,7 +24,7 @@ model GameClient:
 fn client_new(spawn_x: float, spawn_y: float, spawn_z: float) -> GameClient:
     names: vector[string] := ["pickaxe_stone", "wood", "torch", "stone", "sand", "dirt", "", "", ""]
     counts: vector[int] := [1, 16, 32, 64, 16, 64, 0, 0, 0]
-    return GameClient(spawn_x, spawn_y, spawn_z, 0.0, 90.0, 20, 0, names, counts, "Welcome to Minecraft-Cluster!")
+    return GameClient(spawn_x, spawn_y, spawn_z, 0.0, 90.0, 20, 0, names, counts, "Welcome to Cluster3D!")
 
 fn client_get_camera(gc: GameClient) -> cam::Camera:
     c := cam::camera_new(gc.player_x, gc.player_y + 1.6, gc.player_z)

@@ -1,4 +1,4 @@
-// minecraft-cluster: Voxel Collision Detection & Step Physics
+// cluster3d: Voxel Collision Detection & Step Physics
 // Ported from Luanti/Minetest (collision.cpp / collision.h) to 100% Pure Cluster Language
 
 import "../math/aabb3d" as aabb

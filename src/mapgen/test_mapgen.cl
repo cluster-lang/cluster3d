@@ -1,4 +1,4 @@
-// Test Suite for minecraft-cluster/src/mapgen modules in Pure Cluster Language
+// Test Suite for cluster3d/src/mapgen modules in Pure Cluster Language
 
 import "math/vector3" as vec
 import "mapgen/mapgen" as mg
@@ -19,7 +19,7 @@ import "mapgen/mapgen_valleys" as m_val
 import "mapgen/mapgen_carpathian" as m_carp
 
 fn main() -> int:
-    print("Testing minecraft-cluster/src/mapgen modules...")
+    print("Testing cluster3d/src/mapgen modules...")
 
     // 1. Mapgen Parameters & Chunk Math
     params := mg::mapgen_params_new(mg::MAPGEN_V7, 123456, 1)

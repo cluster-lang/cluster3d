@@ -1,4 +1,4 @@
-// Test Suite for minecraft-cluster/src/util modules in Pure Cluster Language
+// Test Suite for cluster3d/src/util modules in Pure Cluster Language
 
 import "math/vector3" as vec
 import "util/directiontables" as dt
@@ -22,7 +22,7 @@ import "util/enum_string" as es
 import "util/ieee_float" as ieee
 
 fn main() -> int:
-    print("Testing minecraft-cluster/src/util modules...")
+    print("Testing cluster3d/src/util modules...")
 
     // 1. directiontables
     dirs6 := dt::get_6dirs()

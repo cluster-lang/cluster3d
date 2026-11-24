@@ -1,4 +1,4 @@
-// Test Suite for minecraft-cluster/src/threading modules in Pure Cluster Language
+// Test Suite for cluster3d/src/threading modules in Pure Cluster Language
 
 import "threading/event" as ev
 import "threading/semaphore" as sem
@@ -8,7 +8,7 @@ import "threading/thread" as th
 import "threading/lambda" as lmb
 
 fn main() -> int:
-    print("Testing minecraft-cluster/src/threading modules...")
+    print("Testing cluster3d/src/threading modules...")
 
     // 1. Event
     e := ev::event_new()

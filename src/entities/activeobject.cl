@@ -1,4 +1,4 @@
-// minecraft-cluster: Dynamic Active Objects, Entities, and Mobs
+// cluster3d: Dynamic Active Objects, Entities, and Mobs
 // Ported from Luanti/Minetest (activeobject.h / activeobjectmgr.h) to 100% Pure Cluster Language
 
 model ActiveObject:

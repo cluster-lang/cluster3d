@@ -6,8 +6,8 @@ import "settings" as st
 fn set_default_settings(&s: st.Settings) -> void:
     st.settings_set_value(s, "port", "30000")
     st.settings_set_value(s, "name", "")
-    st.settings_set_value(s, "default_game", "minetest")
-    st.settings_set_value(s, "motd", "Welcome to Minecraft-Cluster!")
+    st.settings_set_value(s, "default_game", "cluster3d")
+    st.settings_set_value(s, "motd", "Welcome to Cluster3D!")
     st.settings_set_value(s, "max_users", "15")
     st.settings_set_value(s, "strict_protocol_version_checking", "false")
     st.settings_set_value(s, "creative_mode", "false")

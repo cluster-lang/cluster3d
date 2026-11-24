@@ -1,4 +1,4 @@
-// minecraft-cluster: 3x3 Recipe Crafting Grid Engine
+// cluster3d: 3x3 Recipe Crafting Grid Engine
 // Ported from Luanti/Minetest (craftdef.h / craftdef.cpp) to 100% Pure Cluster Language
 
 import "itemstack" as item

@@ -1,4 +1,4 @@
-// minecraft-cluster: 3D DDA Voxel Grid Raycast & Targeting
+// cluster3d: 3D DDA Voxel Grid Raycast & Targeting
 // Ported from Luanti/Minetest (raycast.cpp / voxelalgorithms.h) to 100% Pure Cluster Language
 
 import "../voxel/mapnode" as node

@@ -1,4 +1,4 @@
-// minecraft-cluster: Player and Chest Inventory Container
+// cluster3d: Player and Chest Inventory Container
 // Ported from Luanti/Minetest (inventory.h / inventorymanager.cpp) to 100% Pure Cluster Language
 
 import "itemstack" as item

@@ -1,7 +1,7 @@
 Cluster Community & Fair-Source License (CCFL v2.0 / Strict-Distribution)
 
 Copyright (c) 2026 Mohammad Zaid (zk-mohammad) / Cluster Organization
-Official Repository: https://github.com/cluster-lang/minecraft-cluster
+Official Repository: https://github.com/cluster-lang/cluster3d
 Author Account: https://github.com/zk-mohammad
 All rights reserved.
 
@@ -25,7 +25,7 @@ To eliminate service tampering, security exploits, and unauthorized binary cloni
 - Unauthorized duplication, modified distribution, rogue forks, and third-party
   mirroring claiming official status are STRICTLY PROHIBITED.
 - Exactly ONE canonical repository distribution exists, officially published under
-  https://github.com/cluster-lang/minecraft-cluster.
+  https://github.com/cluster-lang/cluster3d.
 - All duplicate copies, unauthorized forks, or third-party mirrors are strictly
   INVALID and unauthorized.
 

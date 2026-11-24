@@ -1,4 +1,4 @@
-// minecraft-cluster: 3D Voxel Lighting and Attenuation Propagation
+// cluster3d: 3D Voxel Lighting and Attenuation Propagation
 // Ported from Luanti/Minetest (voxelalgorithms.cpp / light.h) to 100% Pure Cluster Language
 
 import "../voxel/mapblock" as mb

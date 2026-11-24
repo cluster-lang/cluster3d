@@ -1,4 +1,4 @@
-// Test Suite for minecraft-cluster/src/network modules in Pure Cluster Language
+// Test Suite for cluster3d/src/network modules in Pure Cluster Language
 
 import "math/vector3" as vec
 import "network/address" as addr
@@ -14,7 +14,7 @@ import "network/clientpackethandler" as cph
 import "network/serverpackethandler" as sph
 
 fn main() -> int:
-    print("Testing minecraft-cluster/src/network modules...")
+    print("Testing cluster3d/src/network modules...")
 
     // 1. Address
     a4 := addr::address_new_ipv4("127.0.0.1", 30000)

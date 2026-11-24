@@ -1,4 +1,4 @@
-// minecraft-cluster: Item Stack Definition & Manipulation
+// cluster3d: Item Stack Definition & Manipulation
 // Ported from Luanti/Minetest (inventory.h / inventory.cpp) to 100% Pure Cluster Language
 
 model ItemStack:

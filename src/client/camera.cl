@@ -1,4 +1,4 @@
-// minecraft-cluster: First-Person 3D Camera & View Frustum
+// cluster3d: First-Person 3D Camera & View Frustum
 // Ported from Luanti/Minetest (client/camera.cpp) to 100% Pure Cluster Language
 
 model Camera:

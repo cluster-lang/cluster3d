@@ -1,4 +1,4 @@
-// minecraft-cluster: Pure Cluster Scripting & Modding Event Engine
+// cluster3d: Pure Cluster Scripting & Modding Event Engine
 // Ported from Luanti/Minetest (script/cpp_api) to 100% Pure Cluster Language
 
 model ModEvent:

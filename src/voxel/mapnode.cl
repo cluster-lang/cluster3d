@@ -1,4 +1,4 @@
-// minecraft-cluster: Voxel Block Node Definition
+// cluster3d: Voxel Block Node Definition
 // Ported from Luanti/Minetest (mapnode.h) to 100% Pure Cluster Language
 
 model MapNode:

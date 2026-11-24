@@ -1,4 +1,4 @@
-// minecraft-cluster: 3D Vector Math Library
+// cluster3d: 3D Vector Math Library
 // Ported from Luanti/Minetest (irr_v3d.h) to 100% Pure Cluster Language
 
 model V3s16:

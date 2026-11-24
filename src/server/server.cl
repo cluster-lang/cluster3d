@@ -1,4 +1,4 @@
-// minecraft-cluster: Dedicated Server & Game Tick Engine
+// cluster3d: Dedicated Server & Game Tick Engine
 // Ported from Luanti/Minetest (server.cpp / serverenvironment.cpp) to 100% Pure Cluster Language
 
 import "../world/world_map" as wm

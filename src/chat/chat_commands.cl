@@ -1,4 +1,4 @@
-// minecraft-cluster: Chat System & Slash Command Interpreter
+// cluster3d: Chat System & Slash Command Interpreter
 // Ported from Luanti/Minetest (chat.cpp) to 100% Pure Cluster Language
 
 import "../voxel/mapnode" as node

@@ -1,4 +1,4 @@
-// minecraft-cluster: World Database & Disk Persistence Engine
+// cluster3d: World Database & Disk Persistence Engine
 // Ported from Luanti/Minetest (database/database-files.cpp) to 100% Pure Cluster Language
 
 import "../voxel/mapblock" as mb

@@ -1,4 +1,4 @@
-// minecraft-cluster: 3D Voxel Memory Stride and Area Indexing
+// cluster3d: 3D Voxel Memory Stride and Area Indexing
 // Ported from Luanti/Minetest (voxel.h / test_voxelarea.cpp) to 100% Pure Cluster Language
 
 model VoxelArea:

@@ -1,4 +1,4 @@
-// minecraft-cluster: Procedural Noise and Random Generation
+// cluster3d: Procedural Noise and Random Generation
 // Ported from Luanti/Minetest (noise.h / noise.cpp) to 100% Pure Cluster Language
 
 model PseudoRandom:

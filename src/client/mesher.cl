@@ -1,4 +1,4 @@
-// minecraft-cluster: 6-Face Hidden Surface Removal Voxel Mesher
+// cluster3d: 6-Face Hidden Surface Removal Voxel Mesher
 // Ported from Luanti/Minetest (client/mapblock_mesh.cpp) to 100% Pure Cluster Language
 
 import "../voxel/mapnode" as node

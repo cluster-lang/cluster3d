@@ -1,4 +1,4 @@
-// Test Suite for minecraft-cluster/src/database modules in Pure Cluster Language
+// Test Suite for cluster3d/src/database modules in Pure Cluster Language
 
 import "math/vector3" as vec
 import "database/database" as db_base
@@ -10,7 +10,7 @@ import "database/database_redis" as db_red
 import "database/database_postgresql" as db_pg
 
 fn main() -> int:
-    print("Testing minecraft-cluster/src/database modules...")
+    print("Testing cluster3d/src/database modules...")
 
     // 1. Spatial Coordinate Encoding / Decoding
     p1 := vec::v3s16_new(10, 5, -8)

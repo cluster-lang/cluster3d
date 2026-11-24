@@ -1,4 +1,4 @@
-// minecraft-cluster: Real-Time 3D ANSI Terminal Viewport Renderer
+// cluster3d: Real-Time 3D ANSI Terminal Viewport Renderer
 // Ported from Luanti/Minetest (client/renderingengine.cpp) to 100% Pure Cluster Language
 
 import "../world/world_map" as wm

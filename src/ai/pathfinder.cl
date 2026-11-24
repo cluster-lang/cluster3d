@@ -1,4 +1,4 @@
-// minecraft-cluster: 3D Voxel A* Pathfinding Navigation Engine
+// cluster3d: 3D Voxel A* Pathfinding Navigation Engine
 // Ported from Luanti/Minetest (pathfinder.cpp) to 100% Pure Cluster Language
 
 import "../voxel/mapnode" as node

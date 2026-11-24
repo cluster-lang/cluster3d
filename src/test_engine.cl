@@ -54,7 +54,7 @@ fn main() -> int:
     test_assert(cst.get_block_size() == 16, "MAP_BLOCKSIZE is 16")
     test_assert(cst.is_valid_position(0, 50, 0) == true, "Position (0, 50, 0) is valid")
     test_assert(cfg.get_project_name() == "Cluster3D", "Project name matches")
-    test_assert(ver.get_version_major() == 5 and ver.get_version_minor() == 10, "Version is 5.10")
+    test_assert(ver.get_version_major() == 1 and ver.get_version_minor() == 0, "Version is 1.0")
 
     let mut dbg_ctx: dbg.DebugContext = dbg.debug_context_new()
     test_assert(dbg.debug_assert_msg(dbg_ctx, true, "OK") == true, "Debug assert passed")

@@ -1,4 +1,4 @@
-// minecraft-cluster: Procedural Voxel Map Generator (Mapgen V6)
+// cluster3d: Procedural Voxel Map Generator (Mapgen V6)
 // Ported from Luanti/Minetest (mapgen/mapgen_v6.cpp) to 100% Pure Cluster Language
 
 import "../math/noise" as noise

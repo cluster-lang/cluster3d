@@ -1,4 +1,4 @@
-// minecraft-cluster: Node Metadata & Container Storage
+// cluster3d: Node Metadata & Container Storage
 // Ported from Luanti/Minetest (nodemetadata.h / content_nodemeta.cpp) to 100% Pure Cluster Language
 
 model NodeMetadata:

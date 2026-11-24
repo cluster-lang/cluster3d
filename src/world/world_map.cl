@@ -1,4 +1,4 @@
-// minecraft-cluster: Spatial Chunk Map Container
+// cluster3d: Spatial Chunk Map Container
 // Ported from Luanti/Minetest (map.h / servermap.cpp) to 100% Pure Cluster Language
 
 import "../voxel/mapblock" as mb

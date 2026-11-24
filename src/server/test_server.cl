@@ -1,4 +1,4 @@
-// Test Suite for minecraft-cluster/src/server modules in Pure Cluster Language
+// Test Suite for cluster3d/src/server modules in Pure Cluster Language
 
 import "math/vector3" as vec
 import "network/address" as addr
@@ -17,7 +17,7 @@ import "server/server_mods" as smods
 import "content/mods" as cmods
 
 fn main() -> int:
-    print("Testing minecraft-cluster/src/server modules...")
+    print("Testing cluster3d/src/server modules...")
 
     // 1. Ban Manager
     bmgr := ban::ban_manager_new()

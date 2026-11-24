@@ -1,4 +1,4 @@
-// minecraft-cluster: Binary Network Packet Framing & Serialization
+// cluster3d: Binary Network Packet Framing & Serialization
 // Ported from Luanti/Minetest (network/networkpacket.cpp) to 100% Pure Cluster Language
 
 model NetworkPacket:

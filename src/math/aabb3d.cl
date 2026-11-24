@@ -1,4 +1,4 @@
-// minecraft-cluster: 3D Axis-Aligned Bounding Box (AABB) Library
+// cluster3d: 3D Axis-Aligned Bounding Box (AABB) Library
 // Ported from Luanti/Minetest (aabbox3d.h) to 100% Pure Cluster Language
 
 model AABB3D:

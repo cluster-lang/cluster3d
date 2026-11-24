@@ -1,4 +1,4 @@
-// minecraft-cluster: 16x16x16 Voxel Chunk Block (MapBlock)
+// cluster3d: 16x16x16 Voxel Chunk Block (MapBlock)
 // Ported from Luanti/Minetest (mapblock.h / mapblock.cpp) to 100% Pure Cluster Language
 
 model MapBlock:

@@ -4,7 +4,7 @@
 
 [![Pure Cluster](https://img.shields.io/badge/Language-Pure%20Cluster%20(.cl)-6366f1.svg)](https://github.com/cluster-lang)
 [![Subsystems](https://img.shields.io/badge/Subsystems-12%20%2F%2012%20Complete-10b981.svg)](https://github.com/cluster-lang)
-[![Tests Passing](https://img.shields.io/badge/Unit%20Tests-116%20%2F%20116%20Passing-10b981.svg)](https://github.com/cluster-lang)
+[![Tests Passing](https://img.shields.io/badge/Unit%20Tests-133%20%2F%20133%20Passing-10b981.svg)](https://github.com/cluster-lang)
 [![Zero C-ABI](https://img.shields.io/badge/Foreign%20Bridges-Zero%20(Pure)-0ea5e9.svg)](https://github.com/cluster-lang)
 [![License: CCFL-2.0](https://img.shields.io/badge/License-CCFL--2.0-blue.svg)](LICENSE)
 
@@ -50,7 +50,7 @@ Output:
 ```text
 Finished build [-O3] target(s)
 ==================================================
-Minecraft-Cluster 5.10.0-dev-cluster (cluster-pure-native-2026)
+Cluster3D 1.0.0-pure-cluster (cluster-pure-native-2026)
 Pure Cluster Language Voxel Engine Bootstrap
 ==================================================
 Engine initialized and ticked 2 steps cleanly.
@@ -63,11 +63,23 @@ To execute the root subsystem test suite (50+ integration assertions):
 cl run src/test_engine.cl
 ```
 
-### 3. Run the Full Unit Test Suite (96/96 Passing)
+### 3. Run the Full Unit Test Suite (133/133 Passing)
 To run every unit test across all 12 subsystems:
 ```bash
 cl run src/unittest/run_all_unittests.cl
 ```
+
+---
+
+## 🏙️ Semantic Blueprint Format (`.clcity` / `.cl3d`)
+
+Cluster3D introduces the semantic, declarative **`.clcity`** and **`.cl3d`** blueprint formats for procedurally generating entire urban metropolitan landscapes and intricate architecture with minimal file footprints (1 KB to 3 KB) — eliminating heavy multi-megabyte binary chunk blobs.
+
+* **Full Syntax & Generation Guide:** [`chapter/how-to-build.md`](chapter/how-to-build.md)
+* **Prebuilt Blueprint Worlds:**
+  * `worlds/cities/earth_metropolis.clcity`: 38-story Apex Tower, 4-lane avenues, elevated monorail, suspension bridge over Thames, Victorian townhouses, street furniture.
+  * `worlds/cities/london_city.clcity`: City of London, monumental St Paul's Cathedral with 37m dome spire, Blackfriars Bridge, and river embankment.
+  * `worlds/cities/sofia_building.clcity`: Sofia National High School of Applied Arts architectural complex.
 
 ---
 

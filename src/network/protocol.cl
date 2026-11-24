@@ -1,4 +1,4 @@
-// minecraft-cluster: Client-Server Network Protocol
+// cluster3d: Client-Server Network Protocol
 // Ported from Luanti/Minetest (network/networkprotocol.h) to 100% Pure Cluster Language
 
 import "packet" as pkt

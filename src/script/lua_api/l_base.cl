@@ -2,7 +2,7 @@
 // Translated from Luanti src/script/lua_api/l_base.h and l_base.cpp
 
 struct LuaApiBase:
-    engine_name: string = "Minecraft-Cluster"
+    engine_name: string = "Cluster3D"
     version_major: int = 5
     version_minor: int = 10
     version_patch: int = 0

@@ -171,7 +171,7 @@ fn main() -> int:
     lsv.lua_server_add_player(l_srv, "Alice")
     lsv.lua_server_add_player(l_srv, "Bob")
     test_assert(lsv.lua_server_get_player_count(l_srv) == 2, "Server online player count is 2")
-    lsv.lua_server_chat_send_all(l_srv, "Welcome to Minecraft-Cluster!")
+    lsv.lua_server_chat_send_all(l_srv, "Welcome to Cluster3D!")
 
     let mut l_settings: lst.LuaSettingsApi = lst.lua_settings_api_new()
     lst.lua_settings_set_value(l_settings, "enable_clouds", "true")

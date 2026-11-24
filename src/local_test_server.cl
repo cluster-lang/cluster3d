@@ -11,8 +11,6 @@ import "world_loader" as wld
 fn get_html_payload() -> string:
     let mut content: string = read_file("/media/alamgir-zk/debian13-hdd/alamgir-zk/zk-company/CLUSTER-GAME/cluster3d/src/web_client.html")
     if len(content) == 0 or content == "Error: File not found":
-        content = read_file("/media/alamgir-zk/debian13-hdd/alamgir-zk/zk-company/CLUSTER-GAME/minecraft-cluster/src/web_client.html")
-    if len(content) == 0 or content == "Error: File not found":
         content = read_file("src/web_client.html")
     if len(content) == 0 or content == "Error: File not found":
         content = "<!DOCTYPE html><html><head><title>Cluster3D</title></head><body style='background:#111;color:#fff;font-family:sans-serif;padding:40px;'><h1>Cluster3D Engine Online</h1><p>Pure Cluster Language Engine running on port 8080.</p></body></html>"
@@ -26,7 +24,7 @@ fn main() -> int:
     println("Engine Build  : Pure Cluster Language Native (" + ver.get_version_hash() + ")")
     println("Status        : Initializing Voxel Engine and Loading World Data...")
 
-    // Check Backrooms World (75abac35c7.zip)
+    // Check Backrooms World
     let br_cfg: wld.WorldConfig = wld.load_world_config("worlds/backrooms")
     if br_cfg.is_valid:
         println("Primary World : " + br_cfg.world_path + " (BackroomTest - Liminal World)")
